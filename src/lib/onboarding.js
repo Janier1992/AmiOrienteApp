@@ -36,12 +36,33 @@ export function guideForPath(pathname) {
 export const guideKey = (guideId, userId) => `${guideId}:${userId || 'guest'}`;
 
 /**
+ * Guías que la cuenta ya vio en cualquier dispositivo (se guardan en los datos de la
+ * cuenta, user_metadata.onboarding_seen = { [guía]: fecha }).
+ */
+export const seenInAccount = (user, guideId) => !!user?.user_metadata?.onboarding_seen?.[guideId];
+
+/**
+ * Valor de onboarding_seen a guardar en la cuenta: lo que ya tenía más lo que se ve
+ * en este dispositivo para esa persona. Se arma de lo local para no pisar guías
+ * anotadas desde otro dispositivo mientras la sesión no se ha refrescado.
+ */
+export function buildAccountSeen(user, seen) {
+  const merged = { ...(user?.user_metadata?.onboarding_seen || {}) };
+  const sufijo = `:${user?.id}`;
+  Object.entries(seen || {}).forEach(([key, fecha]) => {
+    if (user?.id && key.endsWith(sufijo)) merged[key.slice(0, -sufijo.length)] = fecha;
+  });
+  return merged;
+}
+
+/**
  * ¿Debe lanzarse sola esta guía? La portada es para quien aún no ingresó; los
  * paneles, para la persona con cuenta, la primera vez que entra a su panel.
  */
 export function shouldAutoStart({ guideId, user, authLoading, seen }) {
   if (!guideId || authLoading) return false;
   if (guideId === GUIDE_IDS.HOME ? !!user : !user) return false;
+  if (user && seenInAccount(user, guideId)) return false;
   return !seen?.[guideKey(guideId, user?.id)];
 }
 

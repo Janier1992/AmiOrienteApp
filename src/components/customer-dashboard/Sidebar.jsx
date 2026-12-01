@@ -12,8 +12,10 @@ import {
   Ticket,
   LogOut,
   Home,
+  HelpCircle,
   X
 } from 'lucide-react';
+import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 
 const Sidebar = ({ profile, activeTab, onTabChange, onLogout, onHome, isOpen, onClose }) => {
   const menuItems = [
@@ -92,6 +94,13 @@ const Sidebar = ({ profile, activeTab, onTabChange, onLogout, onHome, isOpen, on
           <div className="p-4 border-t border-border space-y-2 bg-muted/20">
             <Button data-tour="customer-home" variant="outline" className="w-full justify-start" onClick={onHome}>
               <Home className="mr-2 h-4 w-4 shrink-0" /> Volver al inicio
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full justify-start"
+              onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new Event(ONBOARDING_REPLAY_EVENT)), 300); }}
+            >
+              <HelpCircle className="mr-2 h-4 w-4 shrink-0" /> Ver recorrido
             </Button>
             <Button variant="destructive" className="w-full justify-start" onClick={onLogout}>
               <LogOut className="mr-2 h-4 w-4 shrink-0" /> Salir
