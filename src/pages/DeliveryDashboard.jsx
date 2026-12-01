@@ -60,7 +60,7 @@ const DeliverySidebar = ({ isOpen, onClose, activeTab, onTabChange, isConnected,
           </div>
 
           <div className="p-4 space-y-4 flex-1">
-            <div id="delivery-status-card" className="p-4 bg-muted/30 rounded-lg border">
+            <div id="delivery-status-card" data-tour="delivery-connect" className="p-4 bg-muted/30 rounded-lg border">
               <p className="text-sm font-medium mb-2">Estado: <span className={isConnected ? "text-green-700 dark:text-green-400" : "text-muted-foreground"}>{isConnected ? "Conectado" : "Desconectado"}</span></p>
               <Button
                 onClick={onConnect}
@@ -298,6 +298,7 @@ const DeliveryDashboard = () => {
         size="icon"
         className="fixed top-4 left-4 z-50 lg:hidden shadow-md bg-background"
         onClick={() => setIsSidebarOpen(true)}
+        data-tour="delivery-connect"
       >
         <Menu className="h-5 w-5" />
         <span className="sr-only">Menu</span>

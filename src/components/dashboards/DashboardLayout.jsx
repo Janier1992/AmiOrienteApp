@@ -28,7 +28,7 @@ export const DashboardLayout = ({ title, navItems, children }) => {
       <DashboardSidebar title={title} navItems={navItems} />
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 transition-all duration-300 ease-in-out lg:ml-72 w-full">
+      <main data-tour="store-content" className="flex-1 min-w-0 transition-all duration-300 ease-in-out lg:ml-72 w-full">
         <div className="h-full p-4 sm:p-6 lg:p-8 mt-14 lg:mt-0 animate-in fade-in duration-500">
           {children}
         </div>

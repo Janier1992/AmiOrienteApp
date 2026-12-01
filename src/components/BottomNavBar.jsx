@@ -20,7 +20,7 @@ import React from 'react';
       const isStoreUser = user?.user_metadata?.role === 'tienda';
 
       return (
-        <nav className="fixed bottom-0 left-0 right-0 bg-background border-t border-border shadow-lg md:hidden z-30">
+        <nav data-tour="main-nav" className="fixed bottom-0 left-0 right-0 bg-background border-t border-border shadow-lg md:hidden z-30">
           <div className="flex justify-around items-center h-16">
             <NavItem to="/" icon={Home} label="Inicio" />
             <NavItem to="/productos" icon={ShoppingBag} label="Productos" />

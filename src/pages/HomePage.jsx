@@ -216,7 +216,7 @@ const HomePage = () => {
                 </h1>
                 <p className="text-sm sm:text-base font-medium mb-5">¿Qué necesitas hoy en tu región?</p>
 
-                <form onSubmit={handleSearchSubmit} className="relative">
+                <form onSubmit={handleSearchSubmit} className="relative" data-tour="home-search">
                   <Search className="absolute z-10 left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                   <input
                     type="text"
@@ -235,7 +235,7 @@ const HomePage = () => {
         <div className="flex-1 rounded-t-3xl bg-background/95 backdrop-blur-md shadow-[0_-12px_32px_-12px_rgba(0,0,0,0.35)]">
         <main className="max-w-5xl mx-auto px-5 sm:px-6 py-8 space-y-10">
           {/* Categorías */}
-          <section>
+          <section data-tour="home-categories">
             <h2 className="text-base font-bold text-foreground mb-4">Categorías</h2>
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-4">
               {SERVICE_CATEGORIES_LIST.map((name) => (
@@ -245,7 +245,7 @@ const HomePage = () => {
           </section>
 
           {/* Negocios cerca de ti */}
-          <section>
+          <section data-tour="home-nearby">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-foreground">Cerca de ti</h2>
               <Link to="/servicios" className="text-xs font-semibold text-primary">Ver todo</Link>
@@ -268,7 +268,7 @@ const HomePage = () => {
           </section>
 
           {/* Únete a AmiOriente */}
-          <section>
+          <section data-tour="home-join">
             <h2 className="text-base font-bold text-foreground mb-4">Únete a AmiOriente</h2>
             <div className="grid grid-cols-3 gap-3">
               {ROLES.map((role) => (

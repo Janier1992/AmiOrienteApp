@@ -38,7 +38,8 @@ const Sidebar = ({ profile, activeTab, onTabChange, onLogout, onHome, isOpen, on
       )}
 
       {/* Sidebar Content */}
-      <aside 
+      <aside
+        data-tour="customer-nav"
         className={`
           fixed md:relative top-0 left-0 z-50 h-full w-64 bg-card text-card-foreground border-r border-border shrink-0
           transform transition-transform duration-300 ease-in-out md:transform-none shadow-lg md:shadow-none
@@ -89,7 +90,7 @@ const Sidebar = ({ profile, activeTab, onTabChange, onLogout, onHome, isOpen, on
 
           {/* Footer Actions */}
           <div className="p-4 border-t border-border space-y-2 bg-muted/20">
-            <Button variant="outline" className="w-full justify-start" onClick={onHome}>
+            <Button data-tour="customer-home" variant="outline" className="w-full justify-start" onClick={onHome}>
               <Home className="mr-2 h-4 w-4 shrink-0" /> Volver al inicio
             </Button>
             <Button variant="destructive" className="w-full justify-start" onClick={onLogout}>
