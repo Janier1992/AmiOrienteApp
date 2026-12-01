@@ -1,144 +1,58 @@
 /**
- * Definición de los pasos para las guías de Onboarding.
- * targetId: ID del elemento HTML a resaltar (sin el #).
- * position: Preferencia de posición del tooltip ('top', 'bottom', 'left', 'right').
+ * Contenido de los recorridos de bienvenida (onboarding).
+ *
+ * Cada paso apunta a un elemento con el atributo `data-tour="..."` (o a un id).
+ * Si el elemento no existe o no se ve en esa pantalla (p. ej. el menú lateral en
+ * el celular), el paso se omite solo. Un paso sin `target` se muestra centrado.
+ *
+ * Mantén cada guía corta (3 a 5 pasos): es una vista rápida, no un manual.
  */
+import { GUIDE_IDS } from '@/lib/onboarding';
 
 export const ONBOARDING_GUIDES = {
-    // ===========================================================================
-    // PERFIL CLIENTE (Home)
-    // ===========================================================================
-    client_home: [
-        {
-            targetId: 'site-header-logo',
-            title: '¡Bienvenido a AmiOriente!',
-            content: 'Tu super app para domicilios, compras y turismo en el Oriente Antioqueño.',
-            position: 'bottom'
-        },
-        {
-            targetId: 'hero-explore-btn',
-            title: 'Empieza a Explorar',
-            content: 'Entra aquí para ver todo nuestro catálogo de productos ordenado para ti.',
-            position: 'bottom'
-        },
-        {
-            targetId: 'features-section',
-            title: 'Nuestros Servicios',
-            content: 'Descubre restaurantes, hoteles, mercados campesinos y servicios especiales.',
-            position: 'top'
-        },
-        {
-            targetId: 'cart-button',
-            title: 'Tu Carrito de Compras',
-            content: 'Aquí verás los productos que agregues. ¡Puedes pedir de múltiples tiendas a la vez!',
-            position: 'left'
-        }
-    ],
+  [GUIDE_IDS.HOME]: [
+    { target: '[data-tour="home-search"]', title: 'Busca lo que necesitas', content: 'Escribe el nombre de un negocio o de un producto y te lo mostramos.', position: 'bottom' },
+    { target: '[data-tour="home-categories"]', title: 'Explora por categorías', content: 'Restaurantes, tiendas, farmacias y más servicios del Oriente Antioqueño, a un toque.', position: 'bottom' },
+    { target: '[data-tour="home-nearby"]', title: 'Negocios cerca de ti', content: 'Te mostramos los que están más cerca para que tu pedido llegue rápido.', position: 'top' },
+    { target: '[data-tour="cart-button"]', title: 'Tu carrito', content: 'Aquí ves lo que agregaste y haces tu pedido. Puedes comprar en varios negocios a la vez.', position: 'bottom' },
+    { target: '[data-tour="main-nav"]', title: 'Muévete por la app', content: 'Productos, servicios y turismo están siempre a la mano.', position: 'top' },
+    { target: '[data-tour="home-join"]', title: 'Haz parte de AmiOriente', content: 'Regístrate como cliente, negocio o domiciliario cuando quieras.', position: 'top' },
+  ],
 
-    // ===========================================================================
-    // PERFIL NEGOCIO (Dashboard)
-    // ===========================================================================
-    store_dashboard: [
-        {
-            targetId: 'dashboard-sidebar-menu',
-            title: 'Panel de Control',
-            content: 'Tu centro de mando. Desde aquí gestionas cada aspecto de tu negocio.',
-            position: 'right'
-        },
-        {
-            targetId: 'nav-home',
-            title: 'Resumen Diario',
-            content: 'Visualiza tus ventas del día, pedidos pendientes y métricas clave de un vistazo.',
-            position: 'right'
-        },
-        {
-            targetId: 'dashboard-stats-cards',
-            title: 'Tus Métricas',
-            content: 'Analiza el rendimiento de tu tienda en tiempo real: ventas, pedidos y productos.',
-            position: 'bottom'
-        },
-        {
-            targetId: 'nav-productos',
-            title: 'Inventario',
-            content: 'Agrega, edita o pausa productos. Sube fotos y ajusta precios en segundos.',
-            position: 'right'
-        },
-        {
-            targetId: 'nav-caja',
-            title: 'Punto de Venta (POS)',
-            content: '¿Tienes tienda física? Usa esta herramienta para registrar ventas presenciales.',
-            position: 'right'
-        },
-        {
-            targetId: 'nav-pedidos',
-            title: 'Gestión de Pedidos',
-            content: 'Recibe, prepara y despacha tus pedidos online desde aquí.',
-            position: 'right'
-        },
-        {
-            targetId: 'nav-configuracion',
-            title: 'Configuración',
-            content: 'Ajusta tus horarios de atención, logo y métodos de pago.',
-            position: 'right'
-        }
-    ],
+  [GUIDE_IDS.CUSTOMER]: [
+    { target: '[data-tour="customer-nav"]', title: 'Tu menú', content: 'Desde aquí entras a tus pedidos, direcciones, favoritos y datos personales.', position: 'right' },
+    { target: '[data-tour="customer-content"]', title: 'Tus pedidos', content: 'Cuando pidas, seguirás aquí el estado del pedido, el mapa y el chat con tu domiciliario.', position: 'top' },
+    { target: '[data-tour="customer-home"]', title: 'Vuelve a pedir', content: 'Regresa al inicio para buscar negocios y hacer un nuevo pedido.', position: 'right' },
+  ],
 
-    // ===========================================================================
-    // PERFIL DOMICILIARIO (Dashboard)
-    // ===========================================================================
-    delivery_dashboard: [
-        {
-            targetId: 'delivery-status-card',
-            title: 'Tu Estado de Conexión',
-            content: '¡Recuerda conectarte! Debes estar "En Línea" para recibir notificaciones de pedidos.',
-            position: 'bottom'
-        },
-        {
-            targetId: 'tab-trigger-disponibles',
-            title: 'Pedidos Disponibles',
-            content: 'Revisa esta pestaña frecuentemente para encontrar nuevos pedidos en tu zona.',
-            position: 'bottom'
-        },
-        {
-            targetId: 'delivery-available-list',
-            title: 'Acepta tu Misión',
-            content: 'Toca un pedido para ver detalles y aceptarlo. ¡El más rápido se lo lleva!',
-            position: 'top'
-        },
-        {
-            targetId: 'tab-trigger-curso',
-            title: 'En Curso',
-            content: 'Aquí gestionas tu pedido actual: ver mapa, contactar al cliente y marcar como entregado.',
-            position: 'bottom'
-        },
-        {
-            targetId: 'tab-trigger-historial',
-            title: 'Tus Ganancias',
-            content: 'Consulta tu historial de entregas realizadas y ganancias acumuladas.',
-            position: 'bottom'
-        }
-    ]
+  [GUIDE_IDS.STORE]: [
+    { target: '[data-tour="store-nav"]', title: 'El menú de tu negocio', content: 'Desde aquí manejas productos, pedidos, equipo y configuración.', position: 'right' },
+    { target: '[data-tour="nav-productos"]', title: 'Tus productos', content: 'Agrega productos con foto y precio. Es lo primero que debes hacer para vender.', position: 'right' },
+    { target: '[data-tour="nav-pedidos"]', title: 'Tus pedidos', content: 'Aquí llegan los pedidos con aviso y sonido. Acéptalos, prepáralos y despáchalos.', position: 'right' },
+    { target: '#dashboard-stats-cards', title: 'Tus números', content: 'Ventas, pedidos y productos de un vistazo.', position: 'bottom' },
+    { target: '[data-tour="nav-configuracion"]', title: 'Configura tu negocio', content: 'Ajusta horarios, logo y datos. Complétalo antes de recibir tu primer pedido.', position: 'right' },
+  ],
+
+  [GUIDE_IDS.DELIVERY]: [
+    { target: '[data-tour="delivery-connect"]', title: 'Conéctate para trabajar', content: 'Para recibir pedidos debes estar «Conectado». Lo haces desde el menú lateral.', position: 'right' },
+    { target: '#tab-trigger-disponibles', title: 'Pedidos disponibles', content: 'Aquí aparecen los pedidos nuevos. Toca uno para ver el detalle y aceptarlo.', position: 'bottom' },
+    { target: '#tab-trigger-curso', title: 'Tu entrega en curso', content: 'Mira el mapa, llama o escribe al cliente y marca el pedido como entregado.', position: 'bottom' },
+    { target: '#tab-trigger-ganancias', title: 'Tus ganancias', content: 'Consulta cuánto has ganado por tus entregas.', position: 'bottom' },
+  ],
 };
 
-export const ROLE_WELCOME_MESSAGES = {
-    cliente: {
-        title: '¡Descubre el Oriente!',
-        message: 'Te guiamos para que encuentres los mejores productos y servicios de la región.',
-        action: 'Iniciar Tour'
-    },
-    tienda: {
-        title: 'Potencia tu Negocio',
-        message: 'Explora tu nuevo panel de administración. Todo lo que necesitas para vender más.',
-        action: 'Ver Tutorial'
-    },
-    domiciliario: {
-        title: '¡Vamos a Rodar!',
-        message: 'Aprende a usar tu app de repartidor para maximizar tus entregas y ganancias.',
-        action: 'Empezar'
-    },
-    invitado: {
-        title: '¡Bienvenido a AmiOriente!',
-        message: 'Explora nuestra plataforma y descubre todo lo que el Oriente Antioqueño tiene para ti.',
-        action: 'Dar un vistazo'
-    }
+/** Mensaje de la ventana de bienvenida de cada guía. */
+export const GUIDE_WELCOME = {
+  [GUIDE_IDS.HOME]: { title: '¡Bienvenido a AmiOriente!', message: 'Pide a los negocios de tu región. Te mostramos cómo en menos de un minuto.', action: 'Ver recorrido' },
+  [GUIDE_IDS.CUSTOMER]: { title: '¡Tu cuenta está lista!', message: 'Conoce tu panel para seguir tus pedidos y guardar tus direcciones.', action: 'Ver recorrido' },
+  [GUIDE_IDS.STORE]: { title: '¡Tu negocio ya está en AmiOriente!', message: 'Te mostramos lo básico de tu panel para que empieces a vender.', action: 'Ver recorrido' },
+  [GUIDE_IDS.DELIVERY]: { title: '¡Bienvenido, domiciliario!', message: 'Aprende a recibir pedidos y a registrar tus entregas.', action: 'Ver recorrido' },
+};
+
+/** Elemento que debe verse antes de lanzar la guía (si no aparece, no se muestra). */
+export const GUIDE_ANCHOR = {
+  [GUIDE_IDS.HOME]: '[data-tour="home-search"]',
+  [GUIDE_IDS.CUSTOMER]: '[data-tour="customer-content"]',
+  [GUIDE_IDS.STORE]: '[data-tour="store-content"]',
+  [GUIDE_IDS.DELIVERY]: '#tab-trigger-disponibles',
 };

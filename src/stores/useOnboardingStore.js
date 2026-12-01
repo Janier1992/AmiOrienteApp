@@ -2,102 +2,51 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /**
- * Store para gestionar el estado del Onboarding (Guías interactivas).
- * Utiliza persistencia para recordar qué guías ya completó el usuario.
+ * Estado del recorrido de bienvenida (onboarding).
+ *
+ * Regla principal: cada guía se muestra UNA sola vez por persona. Por eso se
+ * anota como «vista» en el momento en que aparece la ventana de bienvenida, sin
+ * esperar a que la persona la termine: si cierra la ventana, cambia de página o
+ * cierra la app a la mitad, no se le vuelve a mostrar sola. Para repetirla está el
+ * botón «Ver recorrido» (ver OnboardingController).
+ *
+ * La clave de «vista» es `${guía}:${userId|guest}` (ver guideKey en lib/onboarding).
  */
 export const useOnboardingStore = create(
-    persist(
-        (set, get) => ({
-            // Estado UI
-            isActive: false,           // Si el tour está activo
-            currentGuideId: null,      // ID de la guía actual (ej: 'client_home', 'store_dashboard')
-            currentStepIndex: 0,       // Paso actual dentro de la guía
-            isWelcomeVisible: false,   // Si mostrar el modal de bienvenida inicial
+  persist(
+    (set) => ({
+      // Estado de pantalla (no se guarda)
+      welcomeGuideId: null, // guía cuya ventana de bienvenida está abierta
+      activeGuideId: null, // guía en curso
+      stepIndex: 0,
 
-            // Estado de Progreso (Persistente)
-            completedGuides: [],       // Lista de IDs de guías completadas
-            skippedGuides: [],         // Lista de IDs de guías saltadas
+      // Persistente: { [clave]: fecha ISO en que se mostró }
+      seen: {},
 
-            // Acciones
-            // Si ya completó o saltó la guía, el controlador decide si la vuelve
-            // a iniciar (ver OnboardingController.checkAndTrigger) — esta acción
-            // siempre inicia cuando se le llama.
-            startGuide: (guideId) => {
-                set({
-                    isActive: true,
-                    currentGuideId: guideId,
-                    currentStepIndex: 0,
-                    isWelcomeVisible: false
-                });
-            },
+      /** Anota la guía como vista (no se vuelve a lanzar sola). */
+      markSeen: (key) => set((s) => (s.seen[key] ? s : { seen: { ...s.seen, [key]: new Date().toISOString() } })),
 
-            // completed=false (closed early via the X, or never finished) still
-            // records the guide as skipped — otherwise it has nowhere to persist
-            // that dismissal and re-triggers on every future visit.
-            stopGuide: (completed = false) => {
-                const { currentGuideId, completedGuides, skippedGuides } = get();
-                const updates = {
-                    isActive: false,
-                    currentGuideId: null,
-                    currentStepIndex: 0
-                };
+      openWelcome: (guideId) => set({ welcomeGuideId: guideId, activeGuideId: null, stepIndex: 0 }),
+      closeWelcome: () => set({ welcomeGuideId: null }),
 
-                if (currentGuideId) {
-                    if (completed) {
-                        updates.completedGuides = [...new Set([...completedGuides, currentGuideId])];
-                    } else {
-                        updates.skippedGuides = [...new Set([...skippedGuides, currentGuideId])];
-                    }
-                }
-
-                set(updates);
-            },
-
-            // Para "Saltar" en el modal de bienvenida: el tour aún no inició
-            // (currentGuideId sigue null), así que recibe el guideId directamente
-            // en vez de leerlo del estado.
-            skipGuideById: (guideId) => {
-                if (!guideId) return;
-                const { skippedGuides } = get();
-                set({
-                    isWelcomeVisible: false,
-                    skippedGuides: [...new Set([...skippedGuides, guideId])]
-                });
-            },
-
-            nextStep: () => {
-                set((state) => ({ currentStepIndex: state.currentStepIndex + 1 }));
-            },
-
-            prevStep: () => {
-                set((state) => ({ currentStepIndex: Math.max(0, state.currentStepIndex - 1) }));
-            },
-
-            showWelcome: () => set({ isWelcomeVisible: true }),
-            hideWelcome: () => set({ isWelcomeVisible: false }),
-
-            resetProgress: () => set({ completedGuides: [], skippedGuides: [] })
-        }),
-        {
-            name: 'amioriente-onboarding-storage', // Nombre en localStorage
-            getStorage: () => localStorage,        // Usar localStorage
-            partialize: (state) => ({              // Solo persistir lo importante
-                completedGuides: state.completedGuides,
-                skippedGuides: state.skippedGuides,
-                version: state.version
-            }),
-            version: 2, // Incrementamos versión para forzar limpieza
-            migrate: (persistedState, version) => {
-                if (version < 2) {
-                    // Si la versión es vieja, reseteamos el progreso
-                    return {
-                        completedGuides: [],
-                        skippedGuides: [],
-                        version: 2
-                    };
-                }
-                return persistedState;
-            }
+      startGuide: (guideId) => set({ welcomeGuideId: null, activeGuideId: guideId, stepIndex: 0 }),
+      goToStep: (index) => set({ stepIndex: Math.max(0, index) }),
+      stopGuide: () => set({ activeGuideId: null, welcomeGuideId: null, stepIndex: 0 }),
+    }),
+    {
+      name: 'amioriente-onboarding-storage',
+      version: 3,
+      partialize: (state) => ({ seen: state.seen }),
+      // v2 guardaba listas de guías completadas/saltadas sin distinguir personas.
+      // Lo único que se puede conservar es que el visitante ya vio la portada.
+      migrate: (persisted, version) => {
+        if (version < 3) {
+          const old = persisted || {};
+          const vistas = [...(old.completedGuides || []), ...(old.skippedGuides || [])];
+          return { seen: vistas.includes('client_home') ? { 'home:guest': new Date().toISOString() } : {} };
         }
-    )
+        return persisted;
+      },
+    },
+  ),
 );

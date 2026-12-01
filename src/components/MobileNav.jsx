@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Menu, Home, ShoppingBag, Store, Map, User, MoreHorizontal, ShieldCheck } from 'lucide-react';
+import { Menu, Home, ShoppingBag, Store, Map, User, MoreHorizontal, ShieldCheck, HelpCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useIsAdmin } from '@/hooks/use-is-admin';
+import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 
 const MobileNav = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -62,6 +63,14 @@ const MobileNav = () => {
           )}
         </nav>
         <div className="mt-auto flex flex-col space-y-2 pb-4">
+          <Button
+            onClick={() => { setIsOpen(false); setTimeout(() => window.dispatchEvent(new Event(ONBOARDING_REPLAY_EVENT)), 250); }}
+            variant="ghost"
+            className="w-full justify-start"
+          >
+            <HelpCircle className="mr-2 h-4 w-4" />
+            Ver recorrido
+          </Button>
           <Button onClick={() => closeSheetAndNavigate(getDashboardLink())} variant="outline" className="w-full">
             {isAdmin ? <ShieldCheck className="mr-2 h-4 w-4" /> : <User className="mr-2 h-4 w-4" />}
             {!user ? 'Ingresar' : isAdmin ? 'Admin' : 'Mi Cuenta'}

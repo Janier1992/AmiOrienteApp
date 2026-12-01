@@ -166,6 +166,7 @@ const CustomerDashboard = () => {
         size="icon"
         className="fixed top-4 left-4 z-50 md:hidden shadow-md bg-background"
         onClick={() => setIsSidebarOpen(true)}
+        data-tour="customer-nav"
       >
         <Menu className="h-5 w-5" />
         <span className="sr-only">Menu</span>
@@ -181,7 +182,7 @@ const CustomerDashboard = () => {
         onClose={() => setIsSidebarOpen(false)}
       />
 
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen mt-14 md:mt-0">
+      <main data-tour="customer-content" className="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen mt-14 md:mt-0">
         <div className="max-w-5xl mx-auto space-y-6">
           <TeamMembershipBanner userId={user.id} />
           {activeTab === 'pedidos' && <OrdersTab orders={orders} onOrdersChanged={() => refreshOrders(user.id)} />}

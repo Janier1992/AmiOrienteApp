@@ -41,6 +41,7 @@ export const DashboardSidebar = ({ title, navItems }) => {
             <Link
               key={item.label}
               to={fullPath}
+              data-tour={`nav-${item.path || 'inicio'}`}
               onClick={() => mobile && setOpen(false)}
               className={cn(
                 "group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 relative overflow-hidden",
@@ -84,14 +85,14 @@ export const DashboardSidebar = ({ title, navItems }) => {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:flex-col bg-white border-r border-slate-200 shadow-sm z-30">
+      <aside data-tour="store-nav" className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:flex-col bg-white border-r border-slate-200 shadow-sm z-30">
         <NavContent />
       </aside>
 
       {/* Mobile Drawer (Sheet) */}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="fixed top-4 left-4 z-40 lg:hidden bg-white shadow-md border-slate-200">
+          <Button data-tour="store-nav" variant="outline" size="icon" className="fixed top-4 left-4 z-40 lg:hidden bg-white shadow-md border-slate-200">
             <Menu className="h-5 w-5 text-slate-700" />
           </Button>
         </SheetTrigger>
