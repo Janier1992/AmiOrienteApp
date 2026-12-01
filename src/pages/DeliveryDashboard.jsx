@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Truck, LogOut, Package, History, Loader2, Menu, Home, X, DollarSign } from 'lucide-react';
+import { Truck, LogOut, Package, History, Loader2, Menu, Home, X, DollarSign, HelpCircle } from 'lucide-react';
+import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -103,6 +104,13 @@ const DeliverySidebar = ({ isOpen, onClose, activeTab, onTabChange, isConnected,
             </div>
             <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/')}>
               <Home className="mr-2 h-4 w-4" /> Ir al inicio
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full justify-start"
+              onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new Event(ONBOARDING_REPLAY_EVENT)), 300); }}
+            >
+              <HelpCircle className="mr-2 h-4 w-4" /> Ver recorrido
             </Button>
             <Button variant="ghost" className="w-full justify-start text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50" onClick={onLogout}>
               <LogOut className="mr-2 h-4 w-4" /> Cerrar Sesión

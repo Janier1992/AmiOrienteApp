@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { computeCardPosition, findVisibleTarget, GUIDE_IDS, guideForPath, guideKey, resolveSteps, shouldAutoStart } from '../onboarding';
+import { buildAccountSeen, computeCardPosition, findVisibleTarget, GUIDE_IDS, guideForPath, guideKey, resolveSteps, shouldAutoStart } from '../onboarding';
 
 const rectDe = (r) => () => ({ top: 0, left: 0, width: 0, height: 0, right: 0, bottom: 0, ...r });
 
@@ -81,5 +81,21 @@ describe('computeCardPosition', () => {
   });
   it('si no cabe abajo, la pone arriba', () => {
     expect(computeCardPosition({ top: 720, left: 500, width: 100, height: 40 }, pc, 'bottom').side).toBe('top');
+  });
+});
+
+describe('recordar en la cuenta', () => {
+  it('una guía vista en la cuenta no se lanza sola, aunque el dispositivo sea nuevo', () => {
+    const user = { id: 'u1', user_metadata: { onboarding_seen: { store_dashboard: 'x' } } };
+    expect(shouldAutoStart({ authLoading: false, seen: {}, guideId: 'store_dashboard', user })).toBe(false);
+    expect(shouldAutoStart({ authLoading: false, seen: {}, guideId: 'customer_dashboard', user })).toBe(true);
+  });
+  it('buildAccountSeen conserva lo anterior y suma lo de este dispositivo, solo de esa persona', () => {
+    const user = { id: 'u1', user_metadata: { role: 'tienda', onboarding_seen: { store_dashboard: 'a' } } };
+    const seen = { 'customer_dashboard:u1': 'b', 'home:guest': 'c', 'customer_dashboard:u2': 'd' };
+    expect(buildAccountSeen(user, seen)).toEqual({ store_dashboard: 'a', customer_dashboard: 'b' });
+  });
+  it('sin sesión no hay nada que guardar', () => {
+    expect(buildAccountSeen(null, { 'home:guest': 'c' })).toEqual({});
   });
 });

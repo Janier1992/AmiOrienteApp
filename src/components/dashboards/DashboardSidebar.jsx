@@ -2,7 +2,8 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { LogOut, Home, ChevronRight, Menu } from 'lucide-react'; // Added Menu icon for trigger
+import { LogOut, Home, ChevronRight, Menu, HelpCircle } from 'lucide-react'; // Added Menu icon for trigger
+import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'; // Import Sheet
@@ -74,6 +75,14 @@ export const DashboardSidebar = ({ title, navItems }) => {
             Ir al Inicio
           </Button>
         </Link>
+        <Button
+          variant="ghost"
+          className="w-full justify-start text-slate-600 hover:text-green-700"
+          onClick={() => { if (mobile) setOpen(false); setTimeout(() => window.dispatchEvent(new Event(ONBOARDING_REPLAY_EVENT)), 300); }}
+        >
+          <HelpCircle className="h-4 w-4 mr-3" />
+          Ver recorrido
+        </Button>
         <Button variant="ghost" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors" onClick={handleSignOut}>
           <LogOut className="h-4 w-4 mr-3" />
           Cerrar Sesión

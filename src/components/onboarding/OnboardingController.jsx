@@ -3,9 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { useOnboardingStore } from '@/stores/useOnboardingStore';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { supabase } from '@/lib/customSupabaseClient';
 import { GUIDE_ANCHOR, GUIDE_WELCOME } from '@/data/onboardingGuides';
 import { getHomeRouteForUser } from '@/lib/authRoutes';
-import { ONBOARDING_REPLAY_EVENT, findVisibleTarget, guideForPath, guideKey, shouldAutoStart } from '@/lib/onboarding';
+import { ONBOARDING_REPLAY_EVENT, buildAccountSeen, findVisibleTarget, guideForPath, guideKey, seenInAccount, shouldAutoStart } from '@/lib/onboarding';
 import { OnboardingTour } from './OnboardingTour';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -38,11 +39,22 @@ export function OnboardingWelcome() {
 }
 
 /**
+ * Con sesión iniciada, también se anota en la cuenta para no repetir la guía en otro
+ * celular o si se borran los datos del navegador. Si falla (sin red, sesión vencida),
+ * queda el registro local y no se interrumpe nada.
+ */
+function recordarEnLaCuenta(user, guideId) {
+  if (!user?.id || seenInAccount(user, guideId)) return;
+  const onboarding_seen = buildAccountSeen(user, useOnboardingStore.getState().seen);
+  Promise.resolve(supabase.auth.updateUser({ data: { onboarding_seen } })).catch(() => {});
+}
+
+/**
  * Espera a que la pantalla esté lista (el elemento ancla se ve) y abre la ventana
  * de bienvenida. Anota la guía como vista en ese momento: así aparece una sola vez.
  * Devuelve una función que cancela la espera.
  */
-function abrirCuandoEsteLista(guideId, userId) {
+function abrirCuandoEsteLista(guideId, user) {
   let cancelado = false;
   let timer;
   let intentos = 0;
@@ -51,8 +63,9 @@ function abrirCuandoEsteLista(guideId, userId) {
     const estado = useOnboardingStore.getState();
     if (estado.welcomeGuideId || estado.activeGuideId) return;
     if (findVisibleTarget(GUIDE_ANCHOR[guideId])) {
-      estado.markSeen(guideKey(guideId, userId));
+      estado.markSeen(guideKey(guideId, user?.id));
       estado.openWelcome(guideId);
+      recordarEnLaCuenta(user, guideId);
     } else if (++intentos < 24) {
       timer = setTimeout(intentar, 250); // hasta ~6 s por si la pantalla tarda en cargar
     }
@@ -87,7 +100,7 @@ export function OnboardingController() {
     const seen = useOnboardingStore.getState().seen;
     if (!repetir && !shouldAutoStart({ guideId, user, authLoading, seen })) return undefined;
     repetirAlLlegar.current = false;
-    return abrirCuandoEsteLista(guideId, user?.id);
+    return abrirCuandoEsteLista(guideId, user);
   }, [pathname, user?.id, authLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Botón «Ver recorrido»: repite la guía de la pantalla actual; si esta no tiene, lleva al inicio.
@@ -95,7 +108,7 @@ export function OnboardingController() {
     const guideId = guideForPath(pathnameRef.current);
     cancelarReplay.current?.();
     if (guideId) {
-      cancelarReplay.current = abrirCuandoEsteLista(guideId, user?.id);
+      cancelarReplay.current = abrirCuandoEsteLista(guideId, user);
       return;
     }
     repetirAlLlegar.current = true;

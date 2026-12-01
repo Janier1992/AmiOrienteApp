@@ -8,6 +8,8 @@ import { OnboardingController } from '../OnboardingController';
 
 let authState = { user: null, loading: false };
 vi.mock('@/contexts/SupabaseAuthContext', () => ({ useAuth: () => authState }));
+const updateUser = vi.fn();
+vi.mock('@/lib/customSupabaseClient', () => ({ supabase: { auth: { updateUser: (...a) => updateUser(...a) } } }));
 
 
 const PORTADA = (
@@ -42,6 +44,8 @@ beforeEach(() => {
   localStorage.clear();
   useOnboardingStore.setState({ seen: {}, welcomeGuideId: null, activeGuideId: null, stepIndex: 0 });
   authState = { user: null, loading: false };
+  updateUser.mockReset();
+  updateUser.mockResolvedValue({ data: {}, error: null });
   // jsdom no calcula posiciones: todos los elementos «se ven» en la pantalla.
   Element.prototype.getBoundingClientRect = () => ({ top: 80, left: 40, width: 220, height: 44, right: 260, bottom: 124 });
   Element.prototype.scrollIntoView = vi.fn();
@@ -159,6 +163,38 @@ describe('Recorrido de bienvenida', () => {
     act(() => { window.dispatchEvent(new Event(ONBOARDING_REPLAY_EVENT)); });
     await avanzar(1000);
     expect(screen.getByText('¡Bienvenido a AmiOriente!')).toBeTruthy();
+  });
+
+  it('con cuenta, también se anota en la cuenta (sirve en otro celular)', async () => {
+    authState = { user: { id: 'u1', user_metadata: { role: 'cliente' } }, loading: false };
+    render(app('/cliente/dashboard'));
+    await avanzar(1000);
+    expect(updateUser).toHaveBeenCalledTimes(1);
+    const { data } = updateUser.mock.calls[0][0];
+    expect(Object.keys(data.onboarding_seen)).toEqual(['customer_dashboard']);
+  });
+
+  it('en otro dispositivo (sin registro local), si la cuenta ya la vio, no se repite', async () => {
+    authState = { user: { id: 'u1', user_metadata: { role: 'cliente', onboarding_seen: { customer_dashboard: '2026-12-01' } } }, loading: false };
+    render(app('/cliente/dashboard'));
+    await avanzar(8000);
+    expect(useOnboardingStore.getState().welcomeGuideId).toBeNull();
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it('si no se puede guardar en la cuenta (sin red), el recorrido igual funciona y no se repite', async () => {
+    updateUser.mockRejectedValue(new Error('sin red'));
+    authState = { user: { id: 'u1', user_metadata: { role: 'cliente' } }, loading: false };
+    render(app('/cliente/dashboard'));
+    await avanzar(1000);
+    expect(screen.getByText('¡Tu cuenta está lista!')).toBeTruthy();
+    expect(useOnboardingStore.getState().seen['customer_dashboard:u1']).toBeTruthy();
+  });
+
+  it('el visitante sin cuenta no escribe nada en el servidor', async () => {
+    render(app('/'));
+    await avanzar(1000);
+    expect(updateUser).not.toHaveBeenCalled();
   });
 
   it('si la pantalla no carga, no queda ninguna ventana abierta', async () => {
