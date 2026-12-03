@@ -3,10 +3,21 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ThemeProvider } from '@/contexts/ThemeContext';
+import { supabase } from '@/lib/customSupabaseClient';
+import { iniciarRegistroDeErrores } from '@/lib/errorReporter';
 import './index.css';
 
 // Service worker registration is handled automatically by vite-plugin-pwa
 // (injectRegister: 'auto' in vite.config.js) — no manual registration needed.
+
+// Errores que ven los usuarios → Panel de Administración (solo en la app publicada;
+// en desarrollo ya se ven en la consola). Ver src/lib/errorReporter.js.
+if (import.meta.env.PROD) {
+  iniciarRegistroDeErrores({
+    enviar: (datos) => supabase.rpc('log_client_error', datos),
+    version: import.meta.env.VITE_APP_VERSION,
+  });
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <>

@@ -36,6 +36,12 @@ export default defineConfig({
         // Habilitar variables globales de test (describe, it, expect)
         globals: true,
 
+        // Las pruebas de pantallas completas (p. ej. el registro del domiciliario)
+        // tardan 2-4 s en un equipo normal, pero superaban los 5 s por defecto
+        // cuando la suite entera corre en paralelo en un equipo cargado: fallaban
+        // por tiempo, no por lógica. 15 s deja margen sin ocultar bloqueos reales.
+        testTimeout: 15000,
+
         // Configuración de cobertura
         coverage: {
             provider: 'v8',

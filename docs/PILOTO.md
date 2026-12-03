@@ -1,0 +1,111 @@
+# Guía del piloto cerrado
+
+Qué hacer antes de llevar AmiOriente a campo, cómo recorrerla con cuentas reales y qué
+revisar cada día mientras dura el piloto. Complementa `docs/ESTADO_DEL_PROYECTO.md`
+(qué funciona) y el plan de implementación (fases 0 a 5).
+
+Alcance del piloto: 3 a 5 negocios conocidos, sus domiciliarios y clientes invitados,
+con pago en efectivo o transferencia (todavía no hay pasarela en línea).
+
+---
+
+## 1. Base de datos (Supabase → SQL Editor)
+
+1. Haz una copia de seguridad (Database → Backups) antes de tocar nada.
+2. Ejecuta `docs/supabase/03_verificar_migraciones.sql` (solo lectura). Cada fila dice
+   `true` si esa migración ya está aplicada.
+3. Aplica **en orden** las que salgan en `false`. Cada script es idempotente: si dudas,
+   ejecutarlo otra vez no hace daño.
+
+   | Orden | Archivo en `database_updates/` | Qué habilita |
+   |---|---|---|
+   | 9 | `20261015_order_chat.sql` | Chat cliente–domiciliario |
+   | 10 | `20261016_chat_reports_admin.sql` | Reportes del chat en el panel del administrador |
+   | 11 | `20261017_driver_contact_and_location.sql` | Botón «Llamar» y borrado de la ubicación al terminar |
+   | 12 | `20261018_client_error_log.sql` | Registro de errores de la app («Errores de la app» en el panel del administrador) |
+
+   Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
+4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
+   `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
+   los borrados automáticos de chats y errores a los 30 días. La fila 13 del verificador
+   debe salir en `true`.
+5. Vuelve a ejecutar el verificador: las 13 filas deben salir en `true`.
+
+> Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
+> se ejecutan en el Supabase real: borran y crean registros de prueba.
+
+## 2. Configuración
+
+**Supabase → Authentication → URL Configuration**
+- *Site URL*: la dirección pública de la app (la de Vercel o el dominio propio).
+- *Redirect URLs*: la misma dirección. Sin esto, los correos de confirmación y de
+  recuperar contraseña llevan a una dirección vieja.
+
+**Vercel → Settings → Environment Variables** (luego, volver a desplegar: se leen al compilar)
+- `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` del proyecto vigente.
+- `VITE_LEGAL_NAME`, `VITE_LEGAL_NIT`, `VITE_LEGAL_ADDRESS`, `VITE_LEGAL_PHONE`,
+  `VITE_LEGAL_EMAIL`. Mientras falten, Términos y Privacidad muestran «[POR DEFINIR]».
+- Deja activada la opción *Automatically expose System Environment Variables*: con ella
+  cada error registrado lleva la versión (commit) en la que ocurrió.
+
+**Cuenta de administrador**: en Supabase → Table Editor → `profiles`, la cuenta de quien
+administre debe tener `role = admin`.
+
+## 3. Recorrido con cuentas reales (antes de invitar a nadie)
+
+Hazlo en celulares reales (al menos un Android y un iPhone) con datos móviles, no solo wifi.
+Marca cada paso; si algo falla, revisa «Errores de la app» en el panel del administrador.
+
+**Negocio**
+- [ ] Registrarse, confirmar el correo e iniciar sesión: abre el panel del negocio.
+- [ ] Completar el perfil (horario, dirección, teléfono) y crear 3 productos con foto y stock.
+- [ ] Configurar Envíos e Impuestos.
+- [ ] Al llegar un pedido: suena el aviso, aparece el contador y se puede confirmar y marcar «Listo para recogida».
+
+**Domiciliario**
+- [ ] Registrarse, firmar la declaración y tomarse la foto.
+- [ ] Conectarse: ve los pedidos listos y acepta uno.
+- [ ] Con la entrega en curso aparece el aviso verde «La pantalla se mantiene encendida». Si sale el aviso amarillo, ese celular no lo permite: debe dejar la app abierta.
+- [ ] «Llamar» marca el teléfono del cliente; el chat envía y recibe mensajes.
+- [ ] Marcar recogido y entregado: el pedido pasa a «Entregado» y la ubicación deja de enviarse.
+
+**Cliente**
+- [ ] Navegar como invitado, agregar al carrito, iniciar sesión y conservar el carrito.
+- [ ] Hacer el pedido: el total coincide con el resumen (productos, envío, impuestos).
+- [ ] Ver el pedido en vivo: foto, nombre y placa del domiciliario, y su posición en el mapa.
+- [ ] Escribir por el chat y reportar una conversación de prueba.
+- [ ] Cancelar un segundo pedido antes de que el negocio empiece a prepararlo (hasta «Confirmado»): el inventario vuelve.
+
+**Administrador**
+- [ ] Entrar a `/#/admin`: ver negocios, declaraciones de domiciliarios, soporte, reportes del chat y errores de la app.
+- [ ] Resolver el reporte de prueba con una nota.
+- [ ] Cambiar el plan de un negocio.
+
+Al terminar, borra los pedidos y las cuentas de prueba o márcalos claramente.
+
+## 4. Durante el piloto: rutina diaria (10 minutos)
+
+1. Panel de administración → **Errores de la app**: lo nuevo desde ayer. Un error que
+   afecta a varias personas o a la compra es prioridad del día.
+2. **Reportes de conversaciones** y **Soporte**: responder y resolver.
+3. Anotar en una hoja: pedidos del día, tiempo desde el pedido hasta la entrega,
+   cancelaciones (y por qué), pedidos que nadie tomó y llamadas de soporte.
+4. Una vez por semana: hablar 10 minutos con cada negocio y con 2 o 3 domiciliarios.
+
+## 5. Si algo sale mal
+
+| Situación | Qué hacer |
+|---|---|
+| La app no carga datos («No pudimos cargar…») | Seguir «Diagnóstico» en `docs/ESTADO_DEL_PROYECTO.md` (proyecto pausado, variables, red). |
+| Una publicación nueva rompió algo | Vercel → Deployments → la publicación anterior → *Instant Rollback*. Luego se corrige con calma. |
+| El cliente no ve al domiciliario en el mapa | Pedir al domiciliario que deje la app abierta y la pantalla encendida (el aviso del panel lo indica). |
+| Un pedido quedó sin domiciliario | Llamar al negocio y a un domiciliario conocido; anotarlo en la hoja del piloto. |
+| Sospecha de cuenta comprometida o abuso | Bloquear la cuenta desde Supabase → Authentication, guardar la evidencia y avisar a soporte. |
+
+## 6. Cuándo dar el piloto por terminado
+
+- 2 semanas seguidas sin errores críticos abiertos (que impidan comprar, aceptar o entregar).
+- Cancelaciones funcionando y quejas atendidas el mismo día.
+- Los negocios quieren seguir usándola.
+
+Con eso, el siguiente paso es la pasarela de pagos (fase 2 del plan) y abrir a más negocios.

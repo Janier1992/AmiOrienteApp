@@ -2,6 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
+import { reportarError } from '@/lib/errorReporter';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -15,6 +16,7 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("Uncaught error:", error, errorInfo);
+    reportarError(error, 'pantalla');
   }
 
   componentDidUpdate(prevProps) {

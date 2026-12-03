@@ -27,6 +27,16 @@ export const getHomeRouteForUser = (user, isAdmin = false) => {
 };
 
 /**
+ * Caracteres que el navegador descarta o reinterpreta al normalizar una URL:
+ * controles (tabulador, saltos de línea…) y la barra invertida. Con ellos,
+ * «/\t/sitio.com» o «/\sitio.com» terminan convertidos en «//sitio.com», es
+ * decir, en un sitio externo (variantes de redirección abierta publicadas para
+ * react-router). Ninguna ruta legítima de la app los necesita.
+ */
+// eslint-disable-next-line no-control-regex
+const CARACTERES_PELIGROSOS = /[\u0000-\u001F\u007F\\]/;
+
+/**
  * Lee el parámetro ?redirect= y solo lo acepta si es una ruta interna
  * (evita open-redirect hacia sitios externos).
  * @param {string} search - location.search
@@ -35,7 +45,8 @@ export const getHomeRouteForUser = (user, isAdmin = false) => {
 export const getSafeRedirect = (search) => {
   const target = new URLSearchParams(search || '').get('redirect');
   if (!target) return null;
-  if (!target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\')) return null;
+  if (!target.startsWith('/') || target.startsWith('//')) return null;
+  if (CARACTERES_PELIGROSOS.test(target)) return null;
   return target;
 };
 
