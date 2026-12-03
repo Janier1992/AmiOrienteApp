@@ -34,6 +34,18 @@ describe('getSafeRedirect', () => {
     expect(getSafeRedirect('?redirect=/\\evil.com')).toBeNull();
     expect(getSafeRedirect('?redirect=javascript:alert(1)')).toBeNull();
   });
+  it('rechaza variantes que el navegador convierte en «//sitio-externo»', () => {
+    // Tabulador, saltos de línea y barra invertida en cualquier posición (codificados en la URL).
+    expect(getSafeRedirect('?redirect=/%09/evil.com')).toBeNull();
+    expect(getSafeRedirect('?redirect=/%0A/evil.com')).toBeNull();
+    expect(getSafeRedirect('?redirect=/%0D/evil.com')).toBeNull();
+    expect(getSafeRedirect('?redirect=/%5Cevil.com')).toBeNull();
+    expect(getSafeRedirect('?redirect=/ok/..%5C..%5Cevil.com')).toBeNull();
+    expect(getSafeRedirect('?redirect=/%00/evil.com')).toBeNull();
+  });
+  it('sigue aceptando rutas internas con parámetros', () => {
+    expect(getSafeRedirect('?redirect=%2Fcliente%2Fdashboard%3Ftab%3Dpedidos')).toBe('/cliente/dashboard?tab=pedidos');
+  });
   it('devuelve null si no hay parámetro', () => {
     expect(getSafeRedirect('')).toBeNull();
     expect(getSafeRedirect(undefined)).toBeNull();
