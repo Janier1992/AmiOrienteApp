@@ -8,9 +8,9 @@
  *
  * Reglas:
  *   - Nunca rompe la app: si el envío falla, se descarta en silencio.
- *   - Privacidad: la ruta va sin parámetros y con los identificadores reemplazados por
- *     «:id»; del mensaje y la traza se quitan correos y números largos (teléfonos,
- *     documentos). La cuenta la identifica el servidor, no el navegador.
+ *   - Privacidad: la ruta va sin parámetros ni fragmento (puede traer tokens) y con los
+ *     identificadores reemplazados por «:id»; del mensaje y la traza se quitan correos,
+ *     números largos (teléfonos, documentos) y credenciales (JWT, access_token=…). La cuenta la identifica el servidor, no el navegador.
  *   - Límite: el mismo error se envía una vez por sesión, y como máximo 10 por sesión.
  *     El servidor aplica sus propios frenos.
  *   - Ruido: se ignoran los errores de extensiones del navegador y los genéricos sin
@@ -28,11 +28,17 @@ const EXTENSIONES = /(chrome|moz|safari(-web)?)-extension:\/\//i;
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const CORREO = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
-const NUMERO_LARGO = /\d{7,}/g;
+// 8 o más dígitos aunque vengan separados por espacios, puntos o guiones (teléfonos, documentos).
+const NUMERO_LARGO = /\+?\d(?:[\s.-]?\d){7,}/g;
+// Credenciales que pueden colarse en un mensaje o en una ruta: JWT y parámetros de sesión.
+const JWT = /\beyJ[\w-]+\.[\w-]+\.[\w-]*/g;
+const PARAMETRO_SECRETO = /\b(access_token|refresh_token|token_hash|token|apikey|api_key|code)=[^&\s#"']+/gi;
 
 /** Quita datos personales evidentes de un texto libre. */
 export const limpiarTexto = (texto, max) =>
   String(texto ?? '')
+    .replace(JWT, '[token]')
+    .replace(PARAMETRO_SECRETO, '$1=[oculto]')
     .replace(CORREO, '[correo]')
     .replace(NUMERO_LARGO, '[número]')
     .slice(0, max);
@@ -42,7 +48,9 @@ export const limpiarTexto = (texto, max) =>
  * identificadores reemplazados, para que el mismo error en distintos pedidos se agrupe.
  */
 export const rutaActual = (loc = window.location) => {
-  const ruta = (loc.hash || '').replace(/^#/, '').split('?')[0] || '/';
+  // Se corta en «?» (parámetros) y en un segundo «#»: ahí Supabase puede dejar
+  // «#access_token=…» después de la ruta, y eso nunca debe llegar al registro.
+  const ruta = (loc.hash || '').replace(/^#/, '').split('?')[0].split('#')[0] || '/';
   return ruta.replace(UUID, ':id').replace(/\/\d+(?=\/|$)/g, '/:id').slice(0, 200);
 };
 

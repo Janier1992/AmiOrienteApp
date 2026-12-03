@@ -15,6 +15,10 @@ describe('rutaActual', () => {
     expect(rutaActual({ hash: '#/pedido/0a1b2c3d-1111-2222-3333-444455556666/detalle' })).toBe('/pedido/:id/detalle');
     expect(rutaActual({ hash: '#/tienda/123' })).toBe('/tienda/:id');
   });
+  it('nunca incluye el fragmento con tokens que deja Supabase tras la ruta', () => {
+    expect(rutaActual({ hash: '#/actualizar-contrasena#access_token=eyJabc.def.ghi&refresh_token=x&type=recovery' })).toBe('/actualizar-contrasena');
+    expect(rutaActual({ hash: '#/auth/confirm?token_hash=abc#access_token=zzz' })).toBe('/auth/confirm');
+  });
   it('sin hash es la portada', () => {
     expect(rutaActual({ hash: '' })).toBe('/');
   });
@@ -23,6 +27,17 @@ describe('rutaActual', () => {
 describe('limpiarTexto', () => {
   it('quita correos y números largos (teléfonos, documentos)', () => {
     expect(limpiarTexto('Falló para ana@correo.com tel 3001234567', 500)).toBe('Falló para [correo] tel [número]');
+  });
+  it('quita teléfonos con separadores', () => {
+    expect(limpiarTexto('tel 300 123 4567 y 300-123-4567', 500)).toBe('tel [número] y [número]');
+  });
+  it('quita credenciales: JWT y parámetros de sesión', () => {
+    const texto = limpiarTexto('Fallo con eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.firma y #access_token=abc123&refresh_token=def456', 500);
+    expect(texto).not.toMatch(/eyJ|abc123|def456/);
+    expect(texto).toContain('[token]');
+  });
+  it('no destruye cifras cortas útiles (líneas de código, versiones)', () => {
+    expect(limpiarTexto('error en app.js:12:345 versión 1.2.3', 500)).toBe('error en app.js:12:345 versión 1.2.3');
   });
   it('recorta al máximo indicado', () => {
     expect(limpiarTexto('x'.repeat(900), 500)).toHaveLength(500);

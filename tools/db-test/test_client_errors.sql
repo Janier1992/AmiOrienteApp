@@ -94,3 +94,38 @@ SELECT test.assert('ERR la purga borra lo que tiene más de 30 días y conserva 
   :purgados = 1
   AND (SELECT count(*) FROM public.client_errors WHERE message = 'Fallo al cargar') = 0
   AND (SELECT count(*) FROM public.client_errors WHERE message = 'Pantalla rota') = 2);
+
+-- ===================== endurecimiento (20261019) =====================
+DELETE FROM public.client_errors;
+SELECT test.run('ERR una ruta con fragmento de tokens se guarda sin él', 'anon', NULL,
+  $q$ SELECT public.log_client_error('Fallo en recuperación', 'error', '/actualizar-contrasena#access_token=eyJabc.def.ghi&type=recovery') $q$, false);
+SELECT test.assert('ERR la ruta guardada no contiene «#» ni el token',
+  (SELECT route = '/actualizar-contrasena' AND route NOT LIKE '%#%' AND route NOT LIKE '%access_token%'
+     FROM public.client_errors WHERE message = 'Fallo en recuperación'));
+
+DELETE FROM public.client_errors;
+DO $$
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  FOR i IN 1..90 LOOP
+    PERFORM public.log_client_error('Visitante ' || i, 'error', '/productos');
+  END LOOP;
+END $$;
+SELECT test.assert('ERR los visitantes sin sesión no pasan de 60 errores por hora',
+  (SELECT count(*) FROM public.client_errors WHERE user_id IS NULL) = 60);
+SELECT test.run('ERR con el cupo de visitantes agotado, una cuenta sí puede reportar', 'authenticated', :'cu',
+  $q$ SELECT public.log_client_error('Error de cuenta tras inundación', 'error', '/cliente/dashboard') $q$, false);
+SELECT test.assert('ERR el error de la cuenta quedó registrado',
+  (SELECT count(*) FROM public.client_errors WHERE message = 'Error de cuenta tras inundación' AND user_id = :'cu') = 1);
+
+-- Cupo global: 300 por hora. Se llena directamente (como administrador de la base).
+DELETE FROM public.client_errors;
+INSERT INTO public.client_errors (user_id, source, message, fingerprint, created_at)
+SELECT :'cu2', 'error', 'Relleno ' || g, md5('relleno' || g), now() - interval '30 minutes'
+  FROM generate_series(1, 300) g;
+SELECT test.run('ERR con 300 errores en la última hora, otro error se descarta', 'authenticated', :'cu',
+  $q$ SELECT public.log_client_error('Error número 301', 'error', '/') $q$, false);
+SELECT test.assert('ERR el cupo global frena (no se guardó el 301)',
+  (SELECT count(*) FROM public.client_errors WHERE message = 'Error número 301') = 0
+  AND (SELECT count(*) FROM public.client_errors) = 300);
+DELETE FROM public.client_errors;
