@@ -87,7 +87,10 @@ SELECT test.run('ERR resolver de nuevo sin apariciones abiertas -> error', 'auth
   format($q$ SELECT public.resolve_client_errors(%L) $q$, :'fp'), true);
 
 UPDATE public.client_errors SET created_at = now() - interval '31 days' WHERE message = 'Fallo al cargar';
+-- La purga va en su propia sentencia: dentro de una sola consulta, los conteos verían
+-- la foto de los datos tomada ANTES del borrado.
+SELECT public.purge_old_client_errors() AS purgados \gset
 SELECT test.assert('ERR la purga borra lo que tiene más de 30 días y conserva lo reciente',
-  public.purge_old_client_errors() = 1
+  :purgados = 1
   AND (SELECT count(*) FROM public.client_errors WHERE message = 'Fallo al cargar') = 0
   AND (SELECT count(*) FROM public.client_errors WHERE message = 'Pantalla rota') = 2);
