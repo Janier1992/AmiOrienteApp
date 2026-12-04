@@ -18,6 +18,7 @@ import DriverDeclarationDialog from '@/components/delivery-dashboard/DriverDecla
 import DriverPhotoDialog from '@/components/delivery-dashboard/DriverPhotoDialog';
 import { useDriverLocationSharing } from '@/hooks/use-driver-location-sharing';
 import { driverDeclarationService } from '@/services/driverDeclarationService';
+import { formatearEntregaActual, formatearHistorial } from '@/lib/deliveryFormat';
 
 // Carga diferida: arrastra la librería de gráficos (recharts, ~350 kB) que solo se usa en 'Ganancias'
 const EarningsTab = lazy(() => import('@/components/delivery-dashboard/EarningsTab'));
@@ -153,29 +154,13 @@ const DeliveryDashboard = () => {
       // Cargar entrega actual
       const actual = await deliveryService.obtenerEntregaActual(currentUserId);
 
-      // Si hay una entrega actual, la formateamos para que coincida con lo que esperan los componentes hijos
-      // La estructura retornada por el servicio tiene `orders` anidado, pero los componentes pueden esperar la orden plana con `deliveries`
-      // Ajustamos según necesidad visual. 
-      // Si el componente InProgressOrdersTab espera una lista de ordenes, le pasamos un array con la orden actual.
-      // Pero InProgressOrdersTab espera `orders` donde la orden tiene `deliveries`.
-      // El servicio retorna el objeto `delivery` con `orders` dentro.
-      // Transformamos para compatibilidad:
-      let formattedCurrent = [];
-      if (actual && actual.orders) {
-        formattedCurrent = [{
-          ...actual.orders,
-          deliveries: [actual] // Simulamos la estructura original de array 
-        }];
-      }
+      // Las pantallas trabajan con el pedido (ver src/lib/deliveryFormat.js).
+      const formattedCurrent = formatearEntregaActual(actual);
       setCurrentDelivery(formattedCurrent);
 
       // Cargar historial
       const historial = await deliveryService.obtenerHistorialEntregas(currentUserId);
-      // Historial retorna deliveries con orders anidados. Transformamos a orders.
-      const formattedHistory = historial.map(h => ({
-        ...h.orders,
-        deliveries: [h]
-      }));
+      const formattedHistory = formatearHistorial(historial);
       setHistoryOrders(formattedHistory);
 
     } catch (error) {
