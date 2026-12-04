@@ -290,7 +290,7 @@ def manual_negocio():
         '<p><b>¿Puedo cancelar un pedido?</b> Hasta que el domiciliario lo recoja. Usa «Cancelar», no la papelera.</p>'
         '<p><b>¿Quién paga al domiciliario?</b> Tú, el 70 % del domicilio, y lo marcas en Finanzas.</p>'
         '<p><b>¿Cuánto cuesta usar AmiOriente?</b> Plan Básico gratis con 10 % de comisión por venta, o Profesional con cuota mensual y sin comisión.</p>'
-        '<p><b>¿Un domiciliario puede aceptar mi pedido antes de confirmarlo?</b> Sí: hoy los pedidos «Pendiente» aparecen en «Disponibles». Por eso conviene confirmar en pocos minutos.</p>'
+        '<p><b>¿Un domiciliario puede aceptar mi pedido antes de que esté listo?</b> No: solo ven y aceptan los pedidos que marcaste «Listo para recogida». Marca «Listo» en cuanto lo termines.</p>'
         '<p><b>Un producto se agotó, ¿qué hago?</b> Actualiza las existencias; un producto agotado se bloquea al comprar.</p>'
         '<p><b>¿Quién ve mi panel de pagos y plan?</b> Solo el dueño; los colaboradores no.</p></div>'
         '<div><h3>Datos personales</h3>' + checks(['El operador es responsable de los datos de sus usuarios; SYNFLOW IA los protege como encargado.', 'Usa el teléfono y la dirección del cliente solo para entregar el pedido.', 'No compartas datos de tus clientes con terceros.'])
@@ -366,7 +366,7 @@ def manual_dom():
         '<p><b>¿Cuándo comparto mi ubicación?</b> Solo mientras llevas una entrega en curso.</p>'
         '<p><b>¿Cuánto gano?</b> El 70 % del valor del domicilio por entrega completada; lo ves en «Ganancias».</p>'
         '<p><b>¿Puedo dejar un pedido que ya acepté?</b> Hoy no desde la app: avisa a Soporte.</p>'
-        '<p><b>¿Qué pedidos debo aceptar?</b> Acepta solo los que el negocio ya confirmó o dejó «Listo para recogida»; sigue la regla de tu operador.</p>'
+        '<p><b>¿Por qué no veo un pedido nuevo?</b> En «Disponibles» solo aparecen los pedidos que el negocio ya dejó «Listo para recogida».</p>'
         '<p><b>¿Soy empleado de AmiOriente?</b> No: eres trabajador independiente, como firmaste en tu declaración.</p></div>'
         '<div><h3>Tus datos personales</h3>' + checks(['Tu fotografía se trata con tu autorización y el cliente la ve junto a tu nombre y placa.', 'Tu ubicación se guarda solo durante la entrega y se borra al completarla.', 'Tu declaración queda guardada con el texto exacto que firmaste.', 'Puedes pedir consultar o corregir tus datos en /#/datos-personales.'])
         + '<h3>Glosario</h3>' + tabla(['Término', 'Significado'], [

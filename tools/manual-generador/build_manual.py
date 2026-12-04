@@ -413,7 +413,7 @@ add(cap('08', 'Parte B · Paso 3', 'El domiciliario ve y toma el pedido',
     'Pulsa <b>Aceptar Pedido</b>. El sistema confirma que nadie más lo tomó, crea la entrega y pone el pedido «En curso» en un solo paso.',
     'Si otro domiciliario fue más rápido, la app avisa «Este pedido ya fue tomado por otro domiciliario» y el pedido desaparece de la lista.']) + fin())
 
-add('<section class="cap" style="break-before:auto">' + box('Qué pedidos aparecen hoy en «Disponibles»', 'La lista muestra los pedidos en estado <b>«Listo para recogida»</b> (el caso normal: el negocio ya lo preparó) y también los pedidos <b>nuevos que el negocio aún no ha confirmado</b> («Pendiente»). Los que están «Confirmado» o «En preparación» no se muestran. El sistema no impide aceptar un pedido pendiente; por eso el operador debe acordar con sus domiciliarios una regla simple, por ejemplo: <i>«aceptar solo los pedidos que el negocio ya confirmó o dejó listos»</i>. Esta regla está pendiente de ajustarse en la plataforma si el operador lo decide.', 'aviso') + '''
+add('<section class="cap" style="break-before:auto">' + box('Qué pedidos aparecen en «Disponibles»', 'La lista muestra <b>solo los pedidos en estado «Listo para recogida»</b>, es decir, los que el negocio ya confirmó, preparó y dejó listos. Mientras el pedido esté «Pendiente», «Confirmado» o «En preparación», ningún domiciliario lo ve ni puede aceptarlo (el sistema lo impide). Por eso, el negocio que marca «Listo» a tiempo consigue domiciliario más rápido.', 'clave') + '''
 <h3>Qué le pasa a cada perfil cuando el domiciliario acepta</h3>''' + tabla(['Perfil', 'Qué ve', 'Qué puede hacer'], [
     [R_DOM, 'El pedido en la pestaña «En curso» con «Recoger en» y «Entregar a», el mapa y los botones.', 'Navegar, escribir, llamar y completar.'],
     [R_CLI, 'Su pedido pasa a «Tu pedido va en camino». Aparecen la fotografía, el nombre, el documento parcial, la placa y el vehículo del domiciliario, y el mapa de rastreo.', 'Escribir al domiciliario (Mensajes) y seguirlo en el mapa. Ya no puede cancelar.'],
@@ -591,7 +591,7 @@ add(cap('17', 'Parte D · Operar el ecosistema', 'Incorporar negocios y domicili
     'Se registra, firma la declaración y se toma la fotografía.',
     'Verifica que sus documentos estén vigentes (licencia, SOAT y revisión técnico-mecánica si usa vehículo motorizado) y que esté afiliado a seguridad social.',
     'Explica cómo conectarse, aceptar, navegar, escribir y completar.',
-    'Acuerda la regla de aceptación (solo pedidos confirmados o listos) y cómo recibe su liquidación.',
+    'Explica que solo verá los pedidos que el negocio deje «Listo para recogida», y acuerda cómo recibe su liquidación.',
     'Haz con él una entrega de prueba.']) + '</div></div>' + '''
 <h3>Suspender o reactivar un negocio</h3>
 <p>En el Panel de Administración, junto al negocio, pulsa <b>Suspender</b> (o <b>Reactivar</b>). Úsalo cuando el negocio incumpla las reglas del operador o a petición suya. Antes de suspender, asegúrate de que no tenga pedidos en curso.</p>
