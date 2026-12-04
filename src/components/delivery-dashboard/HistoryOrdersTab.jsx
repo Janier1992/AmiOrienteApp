@@ -19,7 +19,7 @@ const HistoryOrdersTab = ({ orders }) => {
           <div className="flex justify-between items-center">
             <div>
               <p className="font-bold text-foreground">Pedido #{order.id.substring(0, 8)}</p>
-              <p className="text-sm text-muted-foreground">Entregado el {new Date(order.created_at).toLocaleDateString()}</p>
+              <p className="text-sm text-muted-foreground">Entregado el {new Date(order.delivered_at || order.created_at).toLocaleDateString()}</p>
             </div>
             <p className="text-lg font-bold text-green-700 dark:text-green-400">${Number(order.total).toLocaleString()}</p>
           </div>
