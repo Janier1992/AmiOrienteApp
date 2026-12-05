@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, Marker, Popup } from 'react-leaflet';
+import MapTileLayer from '@/components/maps/MapTileLayer';
 import { X, Phone, Globe, Star, BedDouble, UtensilsCrossed, MapPin, Navigation, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import HotelBookingForm from './HotelBookingForm';
@@ -131,10 +132,7 @@ const TourismSpotModal = ({ spot, isOpen, onClose }) => {
               <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Ubicación</p>
               <div className="h-48 w-full rounded-lg overflow-hidden border bg-slate-100 relative z-0">
                 <MapContainer center={position} zoom={15} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
+                  <MapTileLayer />
                   <Marker position={position}>
                     <Popup>{spot.name}</Popup>
                   </Marker>

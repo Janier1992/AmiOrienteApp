@@ -1,4 +1,5 @@
 
+import { ciudadDesdeCoordenadas } from '@/lib/maps/geocoder';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import marinillaPhoto from '@/assets/marinilla.jpg';
@@ -148,16 +149,8 @@ const HomePage = () => {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=12&addressdetails=1`,
-            { headers: { 'Accept-Language': 'es' } }
-          );
-          const data = await res.json();
-          const addr = data?.address || {};
-          const place = addr.city || addr.town || addr.village || addr.municipality || addr.county;
-          if (place) {
-            setLocationLabel(addr.state ? `${place}, ${addr.state}` : place);
-          }
+          const etiqueta = await ciudadDesdeCoordenadas(latitude, longitude);
+          if (etiqueta) setLocationLabel(etiqueta);
         } catch (error) {
           console.warn('No se pudo determinar la ubicación legible:', error);
         } finally {
