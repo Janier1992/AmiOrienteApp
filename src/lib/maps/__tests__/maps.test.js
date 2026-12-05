@@ -1,0 +1,50 @@
+import { describe, it, expect, vi } from 'vitest';
+import { proveedorActivo, configuracionDeMapa } from '../config';
+import { ciudadDesdeCoordenadas, etiquetaDesdeMapTiler, etiquetaDesdeNominatim } from '../geocoder';
+
+describe('proveedor de mapas', () => {
+  it('usa OpenStreetMap solo como respaldo cuando no hay llave', () => {
+    expect(proveedorActivo({})).toBe('osm');
+    expect(configuracionDeMapa({}).url).toContain('tile.openstreetmap.org');
+  });
+  it('usa MapTiler cuando hay llave', () => {
+    const c = configuracionDeMapa({ VITE_MAPTILER_KEY: 'abc 123' });
+    expect(c.proveedor).toBe('maptiler');
+    expect(c.url).toBe('https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=abc%20123');
+    expect(c.attribution).toContain('MapTiler');
+    expect(c.attribution).toContain('OpenStreetMap');
+  });
+  it('respeta el proveedor forzado y el estilo', () => {
+    expect(proveedorActivo({ VITE_MAPTILER_KEY: 'k', VITE_MAP_PROVIDER: 'osm' })).toBe('osm');
+    expect(configuracionDeMapa({ VITE_MAPTILER_KEY: 'k', VITE_MAPTILER_STYLE: 'basic-v2' }).url).toContain('/maps/basic-v2/');
+  });
+  it('un servidor propio tiene prioridad', () => {
+    const c = configuracionDeMapa({ VITE_MAPTILER_KEY: 'k', VITE_MAP_TILES_URL: 'https://mapas.ejemplo.co/{z}/{x}/{y}.png' });
+    expect(c.proveedor).toBe('custom');
+    expect(c.url).toBe('https://mapas.ejemplo.co/{z}/{x}/{y}.png');
+  });
+});
+
+describe('búsqueda inversa de direcciones', () => {
+  it('interpreta MapTiler: municipio y departamento', () => {
+    const data = { features: [{ text: 'Calle 1', place_type: ['address'] }, { text: 'Marinilla', place_type: ['municipality'], context: [{ id: 'region.1', text: 'Antioquia' }] }] };
+    expect(etiquetaDesdeMapTiler(data)).toBe('Marinilla, Antioquia');
+    expect(etiquetaDesdeMapTiler({ features: [] })).toBeNull();
+  });
+  it('interpreta Nominatim', () => {
+    expect(etiquetaDesdeNominatim({ address: { town: 'Marinilla', state: 'Antioquia' } })).toBe('Marinilla, Antioquia');
+    expect(etiquetaDesdeNominatim({})).toBeNull();
+  });
+  it('consulta MapTiler con la llave y devuelve la etiqueta', async () => {
+    const fetchFn = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ features: [{ text: 'Rionegro', place_type: ['municipality'], context: [{ id: 'region.2', text: 'Antioquia' }] }] }) });
+    const r = await ciudadDesdeCoordenadas(6.15, -75.37, { env: { VITE_MAPTILER_KEY: 'k' }, fetchFn });
+    expect(r).toBe('Rionegro, Antioquia');
+    expect(fetchFn.mock.calls[0][0]).toContain('api.maptiler.com/geocoding/-75.37,6.15.json');
+  });
+  it('no lanza si falla la red o la respuesta', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await ciudadDesdeCoordenadas(1, 2, { env: {}, fetchFn: vi.fn().mockRejectedValue(new Error('x')) })).toBeNull();
+    expect(await ciudadDesdeCoordenadas(1, 2, { env: {}, fetchFn: vi.fn().mockResolvedValue({ ok: false }) })).toBeNull();
+    warn.mockRestore();
+  });
+});
