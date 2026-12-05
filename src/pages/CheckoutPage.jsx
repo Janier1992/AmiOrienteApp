@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/use-toast';
-import { Loader2, ArrowLeft, AlertTriangle, MapPin, Tag, X, Truck } from 'lucide-react';
+import { Loader2, ArrowLeft, Banknote, MapPin, Tag, X, Truck } from 'lucide-react';
 import orderService from '@/services/orderService';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -443,12 +443,12 @@ const CheckoutPage = () => {
                 <CardTitle>Resumen de Pago</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Warning de Modo Simulación */}
-                <div className="p-3 border border-yellow-200 bg-yellow-50 rounded-md text-xs text-yellow-800">
+                {/* Hoy solo se paga en efectivo al recibir (el pago en línea llegará después). */}
+                <div className="p-3 border border-green-200 bg-green-50 rounded-md text-xs text-green-900">
                   <p className="font-bold flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3" /> Modo Simulación
+                    <Banknote className="h-3 w-3" /> Pago en efectivo al recibir
                   </p>
-                  <p>Las órdenes se registrarán en el sistema como <strong>Pendientes de Pago</strong>.</p>
+                  <p>Pagas cuando el domiciliario te entregue el pedido. Por ahora no se cobra nada en línea.</p>
                 </div>
 
                 <div className="space-y-2 text-sm">
