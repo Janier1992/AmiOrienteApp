@@ -25,8 +25,8 @@ describe('encabezados de seguridad (vercel.json)', () => {
     expect(directiva('form-action')).toBe("form-action 'self'");
   });
 
-  it('solo se conecta a la propia app, Supabase y el geocodificador', () => {
+  it('solo se conecta a la propia app, Supabase y los geocodificadores (MapTiler y respaldo de pruebas)', () => {
     const origenes = directiva('connect-src').split(' ').slice(1);
-    expect(origenes).toEqual(["'self'", 'https://*.supabase.co', 'wss://*.supabase.co', 'https://nominatim.openstreetmap.org']);
+    expect(origenes).toEqual(["'self'", 'https://*.supabase.co', 'wss://*.supabase.co', 'https://nominatim.openstreetmap.org', 'https://api.maptiler.com']);
   });
 });
