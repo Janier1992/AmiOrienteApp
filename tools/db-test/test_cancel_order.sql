@@ -7,7 +7,7 @@ INSERT INTO auth.users(id, email, raw_user_meta_data) VALUES
  (:'cu', 'cancel1@t.co', '{"role":"cliente"}'), (:'cu2', 'cancel2@t.co', '{"role":"cliente"}');
 SELECT id AS sid FROM public.stores WHERE owner_id = :'own' \gset
 INSERT INTO public.products(id, store_id, name, price, stock) VALUES ('00000000-0000-0000-0000-00000000ca10', :'sid', 'Producto cancelable', 1000, 10) ON CONFLICT DO NOTHING;
-UPDATE public.products SET stock = 10 WHERE id = '00000000-0000-0000-0000-00000000ca10';
+UPDATE public.products SET stock = 25 WHERE id = '00000000-0000-0000-0000-00000000ca10';  -- 10 + las 15 que van a descontar los 5 pedidos
 INSERT INTO public.orders(id, customer_id, store_id, status, total) VALUES
  ('00000000-0000-0000-0000-00000000cb01', :'cu', :'sid', 'Pendiente', 3000),
  ('00000000-0000-0000-0000-00000000cb02', :'cu', :'sid', 'En preparación', 3000),
@@ -17,8 +17,7 @@ INSERT INTO public.orders(id, customer_id, store_id, status, total) VALUES
 INSERT INTO public.order_items(order_id, product_id, quantity, price)
 SELECT o, '00000000-0000-0000-0000-00000000ca10', 3, 1000 FROM (VALUES
  ('00000000-0000-0000-0000-00000000cb01'::uuid),('00000000-0000-0000-0000-00000000cb02'),('00000000-0000-0000-0000-00000000cb03'),('00000000-0000-0000-0000-00000000cb04'),('00000000-0000-0000-0000-00000000cb05')) t(o);
--- (en la réplica no hay trigger de existencias: simulamos que ya se descontaron las 5 x 3)
-UPDATE public.products SET stock = 10 - 15 + 15 WHERE id = '00000000-0000-0000-0000-00000000ca10';
+-- El trigger de existencias (réplica = producción) ya descontó las 5 x 3: quedan 10.
 
 SELECT test.run('CANCEL el cliente cancela su pedido pendiente', 'authenticated', :'cu',
   $q$ SELECT public.cancel_order('00000000-0000-0000-0000-00000000cb01', 'Me equivoqué de dirección') $q$, false);
@@ -50,9 +49,10 @@ SELECT test.run('CANCEL la tienda cancela un pedido en preparación', 'authentic
 SELECT test.assert('CANCEL ...y el inventario vuelve a subir', (SELECT stock FROM public.products WHERE id='00000000-0000-0000-0000-00000000ca10')=16);
 SELECT test.run('CANCEL el administrador puede cancelar', 'authenticated', :'adm',
   $q$ SELECT public.cancel_order('00000000-0000-0000-0000-00000000cb04', 'x') $q$, false);
+-- El pedido se crea como lo haría create_order (el cliente ya no inserta directo en orders).
+INSERT INTO public.orders(id, customer_id, store_id, status, total) SELECT '00000000-0000-0000-0000-00000000cb06', '00000000-0000-0000-0000-00000000ca01', id, 'Pendiente', 1 FROM public.stores WHERE owner_id='00000000-0000-0000-0000-0000000000b1';
 SELECT test.run('CANCEL el motivo se recorta a 300 caracteres', 'authenticated', :'cu',
   $q$ DO $d$ BEGIN
-       INSERT INTO public.orders(id, customer_id, store_id, status, total) SELECT '00000000-0000-0000-0000-00000000cb06', '00000000-0000-0000-0000-00000000ca01', id, 'Pendiente', 1 FROM public.stores WHERE owner_id='00000000-0000-0000-0000-0000000000b1';
        PERFORM public.cancel_order('00000000-0000-0000-0000-00000000cb06', repeat('x', 1000));
        IF (SELECT char_length(cancellation_reason) FROM public.orders WHERE id='00000000-0000-0000-0000-00000000cb06') <> 300 THEN RAISE EXCEPTION 'no se recortó'; END IF;
      END $d$ $q$, false);

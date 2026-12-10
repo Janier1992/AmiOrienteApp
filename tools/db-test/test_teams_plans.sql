@@ -48,7 +48,8 @@ SELECT test.run('EQUIPO editor NO puede quitar al dueño', 'authenticated', :'em
 UPDATE public.orders SET status='Pendiente' WHERE id='00000000-0000-0000-0000-00000000bb01';
 SELECT test.run('SEGURIDAD persona ajena intenta cambiar un pedido (RLS lo ignora)', 'authenticated', :'out', $q$ UPDATE public.orders SET status='Entregado' WHERE id='00000000-0000-0000-0000-00000000bb01' $q$, false);
 SELECT test.assert('SEGURIDAD ...y el pedido no cambió', (SELECT status FROM public.orders WHERE id='00000000-0000-0000-0000-00000000bb01')='Pendiente');
-SELECT test.run('SEGURIDAD el cliente sigue sin poder alterar su total (A3)', 'authenticated', :'cus', $q$ UPDATE public.orders SET total=0 WHERE id='00000000-0000-0000-0000-00000000bb01' $q$, true);
+SELECT test.run('SEGURIDAD el cliente sigue sin poder alterar su total (A3)', 'authenticated', :'cus', $q$ UPDATE public.orders SET total=0 WHERE id='00000000-0000-0000-0000-00000000bb01' $q$, false);
+SELECT test.assert('SEGURIDAD ...y el total no cambió', (SELECT total FROM public.orders WHERE id='00000000-0000-0000-0000-00000000bb01') <> 0);
 SELECT test.run('EQUIPO el editor ve el perfil de un cliente del negocio', 'authenticated', :'emp', $q$ DO $d$ BEGIN IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id='00000000-0000-0000-0000-0000000000c2') THEN RAISE EXCEPTION 'no lo ve'; END IF; END $d$ $q$, false);
 SELECT test.run('SEGURIDAD una persona ajena NO ve el perfil de ese cliente', 'authenticated', :'out', $q$ DO $d$ BEGIN IF EXISTS (SELECT 1 FROM public.profiles WHERE id='00000000-0000-0000-0000-0000000000c2') THEN RAISE EXCEPTION 'lo ve'; END IF; END $d$ $q$, false);
 

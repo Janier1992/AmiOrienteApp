@@ -27,13 +27,14 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 14 | `20261020_drivers_only_see_ready_orders.sql` | Los domiciliarios solo ven y aceptan pedidos «Listo para recogida» |
    | 15 | `20261021_release_order.sql` | El domiciliario puede devolver un pedido «En curso» al negocio («No puedo entregar») |
    | 17 | `20261022_admin_delete_account.sql` | «Cuentas registradas» en el panel del administrador: eliminar una cuenta por completo (acceso, negocios, pedidos y datos), sin dejar registro |
+   | 18 | `20261023_orders_state_machine.sql` | Seguridad de pedidos y entregas: el negocio solo avanza el estado por transiciones válidas, el cliente solo crea/cancela con las funciones, el domiciliario no puede cerrar una entrega a mano, y el stock no puede quedar negativo. Historial de cambios de estado. **Hacer copia de seguridad antes.** |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
    los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
    (pg_cron) debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 17 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 18 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.
