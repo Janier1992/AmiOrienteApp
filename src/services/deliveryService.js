@@ -38,12 +38,8 @@ import { crearManejadorDeErrores } from '@/lib/serviceError';
 // CONSTANTES DEL MÓDULO
 // =============================================================================
 
-/** Estados de pedido elegibles para asignar a un domiciliario */
-const ESTADOS_DISPONIBLES_PARA_ENTREGA = [
-  'Listo para recogida',
-  'Pendiente',           // Algunos pedidos pueden requerir recogida inmediata
-  'Pendiente de pago en efectivo'
-];
+/** Estados de pedido elegibles para asignar a un domiciliario: solo los que el negocio dejó listos. */
+const ESTADOS_DISPONIBLES_PARA_ENTREGA = ['Listo para recogida'];
 
 /** Estados de entrega */
 const ESTADOS_ENTREGA = {
