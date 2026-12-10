@@ -50,6 +50,7 @@ const PrivacyPolicyPage = lazyWithPrefetch('privacy', () => import('@/pages/Priv
 const DataRequestPage = lazyWithPrefetch('data-request', () => import('@/pages/DataRequestPage'));
 const MoreServicesPage = lazyWithPrefetch('more', () => import('@/pages/MoreServicesPage'));
 const PricingPage = lazyWithPrefetch('pricing', () => import('@/pages/PricingPage'));
+const NotFoundPage = lazyWithPrefetch('not-found', () => import('@/pages/NotFoundPage'));
 const ServiceSelectionPage = lazyWithPrefetch('service-select', () => import('@/pages/ServiceSelectionPage'));
 const ForgotPasswordPage = lazyWithPrefetch('forgot-pass', () => import('@/pages/ForgotPasswordPage'));
 const UpdatePasswordPage = lazyWithPrefetch('update-pass', () => import('@/pages/UpdatePasswordPage'));
@@ -180,6 +181,9 @@ const AppContent = () => {
               <Route path="/terminos" element={<TermsPage />} />
               <Route path="/privacidad" element={<PrivacyPolicyPage />} />
               <Route path="/datos-personales" element={<DataRequestPage />} />
+
+              {/* Cualquier otra dirección */}
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

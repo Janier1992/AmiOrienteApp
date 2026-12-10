@@ -49,46 +49,17 @@ export default defineConfig({
 						type: 'image/png',
 						purpose: 'any'
 					}
-				],
-				screenshots: [
-					{
-						src: 'https://horizons-cdn.hostinger.com/9a2f1d5f-26c5-4fa8-b3e7-17e2b7bc86a9/eaa5c3ede657a14fb3f5ca74349a2d50.jpg',
-						sizes: '2070x1380',
-						type: 'image/jpeg',
-						form_factor: 'wide',
-						label: 'Vista Panorámica de Dashboard'
-					},
-					{
-						src: 'https://horizons-cdn.hostinger.com/9a2f1d5f-26c5-4fa8-b3e7-17e2b7bc86a9/eaa5c3ede657a14fb3f5ca74349a2d50.jpg',
-						sizes: '2070x1380',
-						type: 'image/jpeg',
-						form_factor: 'narrow',
-						label: 'Vista Móvil'
-					}
 				]
 			},
 			workbox: {
+				cleanupOutdatedCaches: true,
 				// Precache all JS, CSS, HTML, and JSON files
 				globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2,json}'],
 
 				// Runtime caching strategies
 				runtimeCaching: [
-					// Cache API calls with Network First strategy
-					{
-						urlPattern: /^https:\/\/.*supabase\.co\/rest\/v1\/.*/i,
-						handler: 'NetworkFirst',
-						options: {
-							cacheName: 'supabase-api-cache',
-							networkTimeoutSeconds: 10,
-							expiration: {
-								maxEntries: 100,
-								maxAgeSeconds: 60 * 5 // 5 minutes
-							},
-							cacheableResponse: {
-								statuses: [0, 200]
-							}
-						}
-					},
+					// A propósito NO se guardan respuestas de la API de datos (pedidos, perfiles,
+					// direcciones): en un teléfono compartido, el siguiente usuario podría verlas.
 					// Cache images with Cache First strategy
 					{
 						urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/i,
@@ -97,21 +68,6 @@ export default defineConfig({
 							cacheName: 'images-cache',
 							expiration: {
 								maxEntries: 200,
-								maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
-							},
-							cacheableResponse: {
-								statuses: [0, 200]
-							}
-						}
-					},
-					// Cache external images (CDN)
-					{
-						urlPattern: /^https:\/\/horizons-cdn\.hostinger\.com\/.*/i,
-						handler: 'CacheFirst',
-						options: {
-							cacheName: 'cdn-images-cache',
-							expiration: {
-								maxEntries: 100,
 								maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
 							},
 							cacheableResponse: {
