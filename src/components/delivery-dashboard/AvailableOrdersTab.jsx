@@ -1,9 +1,9 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Truck, Eye } from 'lucide-react';
+import { Truck, MapPin } from 'lucide-react';
 
-const AvailableOrdersTab = ({ isConnected, orders, onAcceptOrder, onViewDetails, onConnect }) => {
+const AvailableOrdersTab = ({ isConnected, orders, onAcceptOrder, onConnect }) => {
   if (orders.length === 0) {
     return (
       <div className="text-center py-12 bg-muted rounded-lg">
@@ -28,14 +28,18 @@ const AvailableOrdersTab = ({ isConnected, orders, onAcceptOrder, onViewDetails,
           <div className="flex justify-between items-start">
             <div>
               <p className="font-bold">Pedido #{order.id.substring(0, 8)}</p>
-              <p className="text-sm text-muted-foreground">De: <span className="font-semibold">{order.stores?.name || 'N/A'}</span></p>
-              <p className="text-sm text-muted-foreground">Cliente: <span className="font-semibold">{order.profiles?.full_name || 'N/A'}</span></p>
-              <p className="text-lg font-bold text-green-700 dark:text-green-400 mt-1">${Number(order.total).toLocaleString()}</p>
-              {order.status === 'Pendiente de pago en efectivo' && <p className="text-xs font-semibold text-white bg-blue-600 px-2 py-1 rounded-full inline-block mt-2">Pago en Efectivo</p>}
+              <p className="text-sm text-muted-foreground">Recoger en: <span className="font-semibold">{order.stores?.name || 'N/A'}</span></p>
+              {order.stores?.address && (
+                <p className="text-xs text-muted-foreground"><MapPin className="inline h-3 w-3 mr-1" />{order.stores.address}</p>
+              )}
+              {order.zone_name && <p className="text-sm text-muted-foreground">Zona de entrega: <span className="font-semibold">{order.zone_name}</span></p>}
+              <p className="text-sm text-muted-foreground mt-1">Domicilio: <span className="font-semibold">${Number(order.delivery_fee).toLocaleString()}</span></p>
+              <p className="text-lg font-bold text-green-700 dark:text-green-400">Ganas ${Number(order.driver_earning).toLocaleString()}</p>
+              {order.pay_cash && <p className="text-xs font-semibold text-white bg-blue-600 px-2 py-1 rounded-full inline-block mt-2">Cobrar en efectivo</p>}
+              <p className="text-xs text-muted-foreground mt-2">La dirección y los datos del cliente los ves al aceptar.</p>
             </div>
             <div className="flex flex-col items-end gap-2">
               <Button onClick={() => onAcceptOrder(order.id)} disabled={!isConnected} title={isConnected ? undefined : 'Conéctate para aceptar pedidos'}>Aceptar Pedido</Button>
-              <Button variant="outline" size="sm" onClick={() => onViewDetails(order)}><Eye className="mr-2 h-4 w-4" />Ver Detalles</Button>
             </div>
           </div>
         </Card>

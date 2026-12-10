@@ -13,7 +13,6 @@ import { Helmet } from 'react-helmet';
 import AvailableOrdersTab from '@/components/delivery-dashboard/AvailableOrdersTab';
 import InProgressOrdersTab from '@/components/delivery-dashboard/InProgressOrdersTab';
 import HistoryOrdersTab from '@/components/delivery-dashboard/HistoryOrdersTab';
-import OrderDetailsModal from '@/components/delivery-dashboard/OrderDetailsModal';
 import DriverDeclarationDialog from '@/components/delivery-dashboard/DriverDeclarationDialog';
 import DriverPhotoDialog from '@/components/delivery-dashboard/DriverPhotoDialog';
 import { useDriverLocationSharing } from '@/hooks/use-driver-location-sharing';
@@ -136,17 +135,15 @@ const DeliveryDashboard = () => {
   const [historyOrders, setHistoryOrders] = useState([]);
 
   const [loading, setLoading] = useState(true);
-  const [selectedOrderForDetails, setSelectedOrderForDetails] = useState(null);
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // Requisitos para operar: null = aún no se sabe; si no, { declaration, photo } (true = ya lo tiene)
   const [compliance, setCompliance] = useState(null);
   const [isDeclarationOpen, setIsDeclarationOpen] = useState(false);
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
 
-  const fetchData = useCallback(async (currentUserId) => {
+  const fetchData = useCallback(async (currentUserId, { silencioso = false } = {}) => {
     if (!currentUserId) return;
-    setLoading(true);
+    if (!silencioso) setLoading(true);
     try {
       // Cargar pedidos disponibles
       const disponibles = await deliveryService.obtenerPedidosDisponibles();
@@ -197,6 +194,21 @@ const DeliveryDashboard = () => {
 
     return () => {
       supabase.removeChannel(channel);
+    };
+  }, [user, fetchData]);
+
+  // El domiciliario ya no puede leer los pedidos de otros, así que la base no le avisa en vivo de
+  // pedidos nuevos: se actualiza sola cada 20 s mientras la pantalla está visible y al volver a ella.
+  useEffect(() => {
+    if (!user) return undefined;
+    const refrescar = () => {
+      if (document.visibilityState === 'visible') fetchData(user.id, { silencioso: true });
+    };
+    const intervalo = setInterval(refrescar, 20000);
+    document.addEventListener('visibilitychange', refrescar);
+    return () => {
+      clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', refrescar);
     };
   }, [user, fetchData]);
 
@@ -300,11 +312,6 @@ const DeliveryDashboard = () => {
     }
   };
 
-  const handleViewDetails = (order) => {
-    setSelectedOrderForDetails(order);
-    setIsDetailsModalOpen(true);
-  };
-
   if (authLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -406,7 +413,6 @@ const DeliveryDashboard = () => {
                         isConnected={isConnected}
                         orders={availableOrders}
                         onAcceptOrder={handleAcceptOrder}
-                        onViewDetails={handleViewDetails}
                         onConnect={() => setIsConnected(true)}
                       />
                     </TabsContent>
@@ -437,11 +443,6 @@ const DeliveryDashboard = () => {
           </Card>
         </div>
       </main>
-      <OrderDetailsModal
-        order={selectedOrderForDetails}
-        open={isDetailsModalOpen}
-        onOpenChange={setIsDetailsModalOpen}
-      />
       {user && (
         <DriverDeclarationDialog
           open={isDeclarationOpen}

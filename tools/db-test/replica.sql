@@ -249,6 +249,27 @@ CREATE POLICY "Allow customers to view their delivery person's location" ON publ
            WHERE o.customer_id = auth.uid() AND d.delivery_person_id = delivery_locations.delivery_person_id AND o.status = 'En curso'));
 CREATE POLICY "Allow delivery personnel to manage their location" ON public.delivery_locations FOR ALL USING (auth.uid() = delivery_person_id);
 
+-- Liquidaciones de domicilio (como en producción): se crean al marcar la entrega «Entregado».
+CREATE TABLE public.delivery_payouts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  delivery_id uuid NOT NULL UNIQUE REFERENCES public.deliveries(id) ON DELETE CASCADE,
+  amount numeric NOT NULL, status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid')),
+  paid_at timestamptz, created_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.delivery_payouts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Delivery person can view own payouts" ON public.delivery_payouts FOR SELECT
+  USING (delivery_id IN (SELECT id FROM public.deliveries WHERE delivery_person_id = auth.uid()));
+CREATE FUNCTION public.handle_delivery_completed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $f$
+DECLARE v_fee numeric;
+BEGIN
+  IF NEW.status = 'Entregado' AND (OLD.status IS DISTINCT FROM 'Entregado') THEN
+    SELECT COALESCE(delivery_fee, 0) INTO v_fee FROM public.orders WHERE id = NEW.order_id;
+    INSERT INTO public.delivery_payouts (delivery_id, amount, status) VALUES (NEW.id, ROUND(v_fee * 0.70), 'pending') ON CONFLICT (delivery_id) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END; $f$;
+CREATE TRIGGER trg_delivery_completed AFTER UPDATE ON public.deliveries FOR EACH ROW EXECUTE FUNCTION public.handle_delivery_completed();
+
 -- Envíos, impuestos y cupones (forma mínima de producción; RLS de lectura pública como en Supabase).
 CREATE TABLE public.shipping_zones (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE, name text NOT NULL);
 CREATE TABLE public.shipping_rates (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), zone_id uuid NOT NULL REFERENCES public.shipping_zones(id) ON DELETE CASCADE, name text NOT NULL, price numeric NOT NULL);
@@ -258,6 +279,10 @@ CREATE TABLE public.discounts (
   code text NOT NULL, discount_type text NOT NULL, value numeric NOT NULL, expires_at timestamptz NOT NULL,
   usage_limit integer, usage_count integer NOT NULL DEFAULT 0
 );
+ALTER TABLE public.discounts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Store members can manage their own discounts" ON public.discounts FOR ALL USING (is_store_member(store_id, auth.uid()));
+CREATE POLICY "Allow public read for discounts" ON public.discounts FOR SELECT USING (true);
+CREATE POLICY "Anyone can view active discounts" ON public.discounts FOR SELECT USING (true);
 CREATE FUNCTION public.redeem_discount(p_code text, p_store_id uuid) RETURNS TABLE (id uuid, discount_type text, value numeric)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $f$
 DECLARE v_discount record;

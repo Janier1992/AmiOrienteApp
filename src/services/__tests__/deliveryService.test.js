@@ -123,3 +123,51 @@ describe('deliveryService.obtenerUltimaDevolucion', () => {
         releaseResult = { data: { reason: 'Se dañó la moto', picked_up: false }, error: null };
     });
 });
+
+
+describe('deliveryService · lo que ve el domiciliario (privacidad)', () => {
+    it('pedidos disponibles: usa get_available_orders y entrega solo tienda, zona, domicilio y ganancia', async () => {
+        mockRpc.mockResolvedValueOnce({
+            data: [{
+                order_id: 'o1', ordered_at: '2026-12-01T10:00:00Z', store_id: 's1', store_name: 'Restaurante Prueba',
+                store_address: 'Calle 2 # 3-4', zone_name: 'Centro', delivery_fee: 5000, driver_earning: 3500, pay_cash: true,
+            }],
+            error: null,
+        });
+        const lista = await deliveryService.obtenerPedidosDisponibles();
+        expect(mockRpc).toHaveBeenCalledWith('get_available_orders');
+        expect(lista).toEqual([{
+            id: 'o1', created_at: '2026-12-01T10:00:00Z',
+            stores: { id: 's1', name: 'Restaurante Prueba', address: 'Calle 2 # 3-4' },
+            zone_name: 'Centro', delivery_fee: 5000, driver_earning: 3500, pay_cash: true,
+        }]);
+        expect(lista[0]).not.toHaveProperty('delivery_address');
+        expect(lista[0]).not.toHaveProperty('profiles');
+        expect(lista[0]).not.toHaveProperty('total');
+    });
+
+    it('pedidos disponibles: sin pedidos devuelve lista vacía; un error del servidor se informa', async () => {
+        mockRpc.mockResolvedValueOnce({ data: null, error: null });
+        expect(await deliveryService.obtenerPedidosDisponibles()).toEqual([]);
+        mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'Solo los domiciliarios pueden ver los pedidos disponibles.' } });
+        await expect(deliveryService.obtenerPedidosDisponibles()).rejects.toThrow('Solo los domiciliarios');
+    });
+
+    it('entrega en curso: la entrega la sirve get_my_active_delivery (no lee la tabla de pedidos)', async () => {
+        const entrega = { id: 'd1', status: 'Asignado', orders: { id: 'o1', delivery_address: 'Calle 9 # 8-7' } };
+        mockRpc.mockResolvedValueOnce({ data: entrega, error: null });
+        expect(await deliveryService.obtenerEntregaActual('driver-1')).toEqual(entrega);
+        expect(mockRpc).toHaveBeenCalledWith('get_my_active_delivery');
+        mockRpc.mockResolvedValueOnce({ data: null, error: null });
+        expect(await deliveryService.obtenerEntregaActual('driver-1')).toBeNull();
+    });
+
+    it('historial: lo sirve get_my_delivery_history con el límite pedido', async () => {
+        mockRpc.mockResolvedValueOnce({ data: [{ id: 'd1' }], error: null });
+        expect(await deliveryService.obtenerHistorialEntregas('driver-1', 5)).toEqual([{ id: 'd1' }]);
+        expect(mockRpc).toHaveBeenCalledWith('get_my_delivery_history', { p_limit: 5 });
+        mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'x' } });
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(await deliveryService.obtenerHistorialEntregas('driver-1')).toEqual([]);
+    });
+});
