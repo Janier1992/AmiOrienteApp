@@ -100,7 +100,7 @@ const DevolverPedido = ({ order, onRelease }) => {
   );
 };
 
-const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder }) => {
+const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder, onPickedUp }) => {
   if (orders.length === 0) {
     return (
       <div className="text-center py-12 bg-muted rounded-lg">
@@ -133,6 +133,9 @@ const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder }) => {
             <OrderChat orderId={order.id} status={order.status} role="domiciliario" />
             <LlamarCliente orderId={order.id} />
             {onReleaseOrder && <DevolverPedido order={order} onRelease={onReleaseOrder} />}
+            {onPickedUp && order.deliveries?.status === 'Asignado' && (
+              <Button size="sm" variant="outline" onClick={() => onPickedUp(order.id)}><Package className="h-4 w-4 mr-2" />Ya recogí el pedido</Button>
+            )}
             <Button size="sm" className="bg-green-700 text-white hover:bg-green-800" onClick={() => onCompleteOrder(order.id)}><Check className="h-4 w-4 mr-2" />Completar</Button>
           </div>
         </Card>

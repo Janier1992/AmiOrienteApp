@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
+import { storeService } from '@/services/storeService';
 import { Calendar as CalendarIcon, Search, Plus, User, CreditCard, Save, X } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 
@@ -148,9 +149,14 @@ const HotelReservationsTab = ({ storeId }) => {
 
       try {
           if (selectedRes && selectedRes.id) {
-              // Update
-              const { error } = await supabase.from('orders').update(payload).eq('id', selectedRes.id);
+              // Update: los datos se guardan sin el estado; si cambió, el cambio de estado
+              // lo valida el servidor (no se puede retroceder una reserva ni saltar pasos).
+              const { status: nuevoEstado, ...datos } = payload;
+              const { error } = await supabase.from('orders').update(datos).eq('id', selectedRes.id);
               if(error) throw error;
+              if (nuevoEstado && nuevoEstado !== selectedRes.status) {
+                  await storeService.actualizarEstadoPedido(selectedRes.id, nuevoEstado);
+              }
               toast({ title: "Reserva actualizada" });
           } else {
               // Create

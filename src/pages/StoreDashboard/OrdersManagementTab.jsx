@@ -11,7 +11,16 @@ import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { pluralizar } from '@/lib/plural';
 import CancelOrderDialog from '@/components/shared/CancelOrderDialog';
-import { STORE_CANCELABLE_STATUSES } from '@/lib/orderRules';
+import { STORE_CANCELABLE_STATUSES, nextStoreStatuses, orderChannel } from '@/lib/orderRules';
+
+// Lo que el negocio ve en la lista de cambios de estado.
+const ETIQUETA_ESTADO = {
+  'Confirmado': 'Confirmar',
+  'En preparación': 'En preparación',
+  'Listo para recogida': 'Listo para recogida',
+  'En curso': 'En curso',
+  'Entregado': 'Entregado',
+};
 
 const OrdersTab = ({ storeId, terminology = {} }) => {
   // Using granular loading state
@@ -62,7 +71,7 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
         setSelectedOrder({ ...selectedOrder, status: newStatus });
       }
     } catch (error) {
-      toast({ title: "Error", description: "No se pudo actualizar el estado.", variant: "destructive" });
+      toast({ title: "No se pudo actualizar el estado", description: error?.message || 'Intenta de nuevo.', variant: "destructive" });
     }
   };
 
@@ -364,20 +373,28 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
 
             <div className="flex justify-end gap-2 border-t pt-4">
               <Button variant="outline" onClick={() => setIsDetailsOpen(false)}>Cerrar</Button>
-              {selectedOrder?.status !== 'Cancelado' && selectedOrder?.status !== 'Entregado' && (
-                <Select onValueChange={(val) => handleUpdateStatus(selectedOrder.id, val)}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Cambiar Estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Confirmado">Confirmar</SelectItem>
-                    <SelectItem value="En preparación">En preparación</SelectItem>
-                    <SelectItem value="Listo para recogida">Listo para recogida</SelectItem>
-                    <SelectItem value="Entregado">Entregado</SelectItem>
-                    <SelectItem value="Cancelado">Cancelar {T.order}</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
+              {selectedOrder && (() => {
+                const siguientes = nextStoreStatuses(selectedOrder);
+                const puedeCancelar = STORE_CANCELABLE_STATUSES.includes(selectedOrder.status);
+                if (siguientes.length === 0 && !puedeCancelar) {
+                  return selectedOrder.status === 'En curso' && orderChannel(selectedOrder) === 'domicilio'
+                    ? <p className="text-sm text-muted-foreground self-center">El domiciliario cierra la entrega.</p>
+                    : null;
+                }
+                return (
+                  <Select onValueChange={(val) => (val === 'Cancelado' ? setOrderToCancel(selectedOrder) : handleUpdateStatus(selectedOrder.id, val))}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Cambiar Estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {siguientes.map((estado) => (
+                        <SelectItem key={estado} value={estado}>{ETIQUETA_ESTADO[estado] || estado}</SelectItem>
+                      ))}
+                      {puedeCancelar && <SelectItem value="Cancelado">Cancelar {T.order}</SelectItem>}
+                    </SelectContent>
+                  </Select>
+                );
+              })()}
             </div>
           </DialogContent>
         </Dialog>

@@ -73,3 +73,24 @@ describe('InProgressOrdersTab · No puedo entregar', () => {
     expect(screen.getByRole('button', { name: /devolver pedido/i })).toBeTruthy();
   });
 });
+
+describe('InProgressOrdersTab · «Ya recogí el pedido»', () => {
+  const asignado = { ...pedido, deliveries: { ...pedido.deliveries, status: 'Asignado' } };
+
+  it('aparece mientras la entrega está «Asignado» y registra la recogida', async () => {
+    deliveryService.obtenerContactoDelCliente.mockResolvedValue(null);
+    const onPickedUp = vi.fn();
+    render(<InProgressOrdersTab orders={[asignado]} onCompleteOrder={() => {}} onPickedUp={onPickedUp} />);
+    fireEvent.click(screen.getByRole('button', { name: /ya recogí el pedido/i }));
+    expect(onPickedUp).toHaveBeenCalledWith(pedido.id);
+    await waitFor(() => expect(deliveryService.obtenerContactoDelCliente).toHaveBeenCalled());
+  });
+
+  it('desaparece cuando ya recogió (no se puede recoger dos veces)', async () => {
+    deliveryService.obtenerContactoDelCliente.mockResolvedValue(null);
+    const recogido = { ...pedido, deliveries: { ...pedido.deliveries, status: 'Recogido' } };
+    render(<InProgressOrdersTab orders={[recogido]} onCompleteOrder={() => {}} onPickedUp={() => {}} />);
+    expect(screen.queryByRole('button', { name: /ya recogí el pedido/i })).toBeNull();
+    await waitFor(() => expect(deliveryService.obtenerContactoDelCliente).toHaveBeenCalled());
+  });
+});

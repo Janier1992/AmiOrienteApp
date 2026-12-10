@@ -16,5 +16,34 @@ export const STORE_CANCELABLE_STATUSES = [...CUSTOMER_CANCELABLE_STATUSES, 'En p
 /** Estados finales: el pedido ya no está en curso. */
 export const FINAL_STATUSES = ['Entregado', 'Cancelado'];
 
+/**
+ * Tipo de pedido: «domicilio» (lo crea el cliente desde el carrito y lo entrega un
+ * domiciliario) o «mostrador» (punto de venta, mesas y reservas de hotel que registra el
+ * negocio). La base de datos guarda el valor en orders.channel; si falta (datos cargados
+ * antes de la migración 20261023) se deduce igual que hace ella.
+ */
+export const orderChannel = (order) => {
+  if (order?.channel) return order.channel;
+  const sinCliente = !order?.customer_id;
+  const dirJson = String(order?.delivery_address ?? '').trim().startsWith('{');
+  return sinCliente || dirJson ? 'mostrador' : 'domicilio';
+};
+
+const ORDEN_DE_ESTADOS = ['Confirmado', 'En preparación', 'Listo para recogida', 'En curso', 'Entregado'];
+
+/**
+ * Estados a los que el NEGOCIO puede llevar un pedido desde el actual (solo hacia adelante).
+ * A domicilio llega hasta «Listo para recogida»: «En curso» y «Entregado» los marca el
+ * domiciliario. En mostrador puede cerrar la venta. Es el mismo mapa que valida la base de
+ * datos (order_staff_transition_allowed); aquí solo decide qué opciones se muestran.
+ */
+export const nextStoreStatuses = (order) => {
+  const esNuevo = NEW_ORDER_STATUSES.includes(order?.status);
+  const actual = esNuevo ? -1 : ORDEN_DE_ESTADOS.indexOf(order?.status);
+  if (!esNuevo && actual === -1) return []; // «Cancelado» o un estado desconocido: nada que avanzar
+  const tope = orderChannel(order) === 'mostrador' ? ORDEN_DE_ESTADOS.length - 1 : 2;
+  return ORDEN_DE_ESTADOS.slice(actual + 1, tope + 1);
+};
+
 export const isActiveOrder = (order) => !FINAL_STATUSES.includes(order?.status);
 export const isNewOrder = (order) => NEW_ORDER_STATUSES.includes(order?.status);
