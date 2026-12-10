@@ -31,6 +31,11 @@ describe('búsqueda inversa de direcciones', () => {
     expect(etiquetaDesdeMapTiler(data)).toBe('Marinilla, Antioquia');
     expect(etiquetaDesdeMapTiler({ features: [] })).toBeNull();
   });
+  it('interpreta MapTiler cuando viene un solo resultado con sus ancestros en el contexto', () => {
+    const data = { features: [{ id: 'address.1', place_type: ['address'], text: 'Calle 30', context: [{ id: 'neighbourhood.2', text: 'Centro' }, { id: 'municipality.3', text: 'Marinilla' }, { id: 'region.4', text: 'Antioquia' }] }] };
+    expect(etiquetaDesdeMapTiler(data)).toBe('Marinilla, Antioquia');
+    expect(etiquetaDesdeMapTiler({ features: [{ id: 'region.4', place_type: ['region'], text: 'Antioquia' }] })).toBe('Antioquia');
+  });
   it('interpreta Nominatim', () => {
     expect(etiquetaDesdeNominatim({ address: { town: 'Marinilla', state: 'Antioquia' } })).toBe('Marinilla, Antioquia');
     expect(etiquetaDesdeNominatim({})).toBeNull();
@@ -40,6 +45,14 @@ describe('búsqueda inversa de direcciones', () => {
     const r = await ciudadDesdeCoordenadas(6.15, -75.37, { env: { VITE_MAPTILER_KEY: 'k' }, fetchFn });
     expect(r).toBe('Rionegro, Antioquia');
     expect(fetchFn.mock.calls[0][0]).toContain('api.maptiler.com/geocoding/-75.37,6.15.json');
+  });
+  it('si MapTiler falla, usa Nominatim como respaldo', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ address: { town: 'La Ceja', state: 'Antioquia' } }) });
+    const r = await ciudadDesdeCoordenadas(6.03, -75.43, { env: { VITE_MAPTILER_KEY: 'k' }, fetchFn });
+    expect(r).toBe('La Ceja, Antioquia');
+    expect(fetchFn.mock.calls[1][0]).toContain('nominatim.openstreetmap.org');
   });
   it('no lanza si falla la red o la respuesta', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -9,6 +9,7 @@ import {
   Croissant, Sprout, Hotel, Store, Loader2, User, Truck, ArrowRight
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { toast } from '@/components/ui/use-toast';
 import { customerService } from '@/services/customerService';
 import { SERVICE_CATEGORIES_LIST } from '@/data/sample-data';
 
@@ -137,33 +138,48 @@ const HomePage = () => {
     loadNearby();
   }, []);
 
-  // Geolocalización real del navegador + geocodificación inversa (Nominatim/
-  // OpenStreetMap, gratuita, sin API key) para mostrar la ubicación real de
-  // quien abre la app. Si no hay permiso o falla, se queda en el municipio
-  // base de la plataforma — nunca se inventa un lugar.
-  useEffect(() => {
-    if (!navigator.geolocation) return;
+  // Geolocalización real del navegador + geocodificación inversa (MapTiler o, de respaldo, Nominatim)
+  // para mostrar la ubicación real de quien abre la app. Si no hay permiso o falla, se queda en el
+  // municipio base de la plataforma — nunca se inventa un lugar — y se avisa para poder reintentar.
+  const [ubicacionEstado, setUbicacionEstado] = useState('buscando'); // buscando | ok | denegada | error
 
+  const detectarUbicacion = React.useCallback((manual = false) => {
+    if (!navigator.geolocation) { setUbicacionEstado('error'); return; }
     setLocatingUser(true);
+    setUbicacionEstado('buscando');
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
           const etiqueta = await ciudadDesdeCoordenadas(latitude, longitude);
-          if (etiqueta) setLocationLabel(etiqueta);
+          if (etiqueta) { setLocationLabel(etiqueta); setUbicacionEstado('ok'); }
+          else setUbicacionEstado('error');
         } catch (error) {
           console.warn('No se pudo determinar la ubicación legible:', error);
+          setUbicacionEstado('error');
         } finally {
           setLocatingUser(false);
         }
       },
-      () => {
-        // Permiso denegado o no disponible: se mantiene DEFAULT_LOCATION.
+      (err) => {
         setLocatingUser(false);
+        const denegada = err?.code === 1;
+        setUbicacionEstado(denegada ? 'denegada' : 'error');
+        if (manual) {
+          toast({
+            title: denegada ? 'La ubicación está bloqueada' : 'No pudimos obtener tu ubicación',
+            description: denegada
+              ? 'Actívala en los permisos del sitio de tu navegador (candado junto a la dirección) y vuelve a tocar.'
+              : 'Revisa que el GPS esté encendido y vuelve a intentarlo.',
+            variant: 'destructive',
+          });
+        }
       },
-      { timeout: 8000 }
+      { timeout: 15000, maximumAge: 300000, enableHighAccuracy: false }
     );
   }, []);
+
+  useEffect(() => { detectarUbicacion(false); }, [detectarUbicacion]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -200,10 +216,18 @@ const HomePage = () => {
             <div className="relative overflow-hidden rounded-3xl bg-primary/10 backdrop-blur-[2px] ring-1 ring-white/25 p-5 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.7),0_2px_12px_rgba(0,0,0,0.5)]">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/20" aria-hidden="true" />
               <div className="relative">
-                <div className="flex items-center gap-1.5 text-sm font-semibold mb-3">
+                <button
+                  type="button"
+                  onClick={() => detectarUbicacion(true)}
+                  className="flex items-center gap-1.5 text-sm font-semibold mb-3 text-left"
+                  aria-label={ubicacionEstado === 'ok' ? `Tu ubicación: ${locationLabel}` : `Ubicación por defecto: ${locationLabel}. Toca para usar tu ubicación`}
+                >
                   {locatingUser ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
-                  {locationLabel}
-                </div>
+                  <span>{locationLabel}</span>
+                  {(ubicacionEstado === 'denegada' || ubicacionEstado === 'error') && (
+                    <span className="text-xs font-normal underline decoration-dotted">· toca para usar tu ubicación</span>
+                  )}
+                </button>
                 <h1 className="text-2xl sm:text-3xl font-bold mb-1">
                   {firstName ? `Hola, ${firstName}` : 'Hola'}
                 </h1>
