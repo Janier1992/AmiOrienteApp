@@ -1,7 +1,18 @@
 # Estado del proyecto AmiOriente
 
 Documento de traspaso: qué funciona, cómo se verificó y qué falta para comercializar.
-Última revisión: 2 de diciembre de 2026. Para llevarla a campo, ver `docs/PILOTO.md`.
+Última revisión: diciembre de 2026 (tras la auditoría integral). Para llevarla a campo, ver `docs/PILOTO.md`.
+
+## Auditoría integral (diciembre 2026)
+Se auditó la app y la base de datos real y se corrigió por lotes (PR #48 a #52, migraciones `20261023` a `20261026`):
+máquina de estados de pedidos y entregas validada en el servidor con historial, `create_order` como única vía para crear pedidos
+(con validaciones y clave anti-duplicado), checkout con ubicación del cliente, privacidad del domiciliario antes de aceptar,
+cupones protegidos, subida de imágenes y logo por negocio con límites, avisos en vivo e índices, y resiliencia de la app
+(sin caché de datos personales, página 404, sin servidores de terceros en lo esencial).
+- Informe y nivel de confianza: `docs/INFORME_PREPARACION_LANZAMIENTO.md`. Lo que queda: `docs/BACKLOG.md`.
+- Referencias: `docs/ESTADOS_DEL_PEDIDO.md`, `docs/ROLES_Y_PERMISOS.md`, `docs/ENTORNO_Y_DESPLIEGUE.md`.
+- Verificación real de la base: `docs/supabase/03_verificar_migraciones.sql` (21 filas) y `docs/supabase/05b_auditoria_en_una_consulta.sql`.
+- Importante: **el flujo completo con cuentas reales aún debe repetirse sobre esta versión** (`docs/PILOTO.md`, sección 3).
 
 ## Cómo se verifica
 - `npm run lint`, `npm test`, `npm run build` (también corren en el CI antes de desplegar).
@@ -84,7 +95,7 @@ Ordenado por prioridad. Los cuatro primeros dependen de decisiones o trámites d
 4. **Supabase de pago** (copias de seguridad, sin pausa por inactividad, correos de confirmación sin límite del plan gratuito).
 5. **Prueba de punta a punta con cuentas reales** (cliente, negocio, domiciliario, administrador): las pruebas actuales usan una réplica local y un Supabase simulado.
 6. Cargar los primeros negocios, productos y sitios turísticos reales; confirmar precios y comisiones de los planes.
-7. Un responsable de soporte y de revisar a diario «Errores de la app» (el registro ya existe; falta aplicar `20261018_client_error_log.sql` y `20261019_client_error_log_hardening.sql`). Avisos automáticos de caída del servicio, cuando el volumen lo justifique.
+7. Un responsable de soporte y de revisar a diario «Errores de la app» (el registro ya existe y sus migraciones están aplicadas). Avisos automáticos de caída del servicio, cuando el volumen lo justifique.
 8. RNBD ante la SIC y consulta a la DIAN (facturación y retenciones).
 9. Consolidar `database_updates/` en una migración base, un proyecto de Supabase para ensayos (staging) y pruebas de la autenticación. Actualizar las herramientas de desarrollo (Vite 4 → 5 o superior, ESLint 8 → 9) después del piloto.
 10. Consentimientos de las cuentas creadas antes de las autorizaciones (pedirlos al volver a entrar).

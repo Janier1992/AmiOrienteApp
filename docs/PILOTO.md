@@ -117,6 +117,18 @@ Marca cada paso; si algo falla, revisa «Errores de la app» en el panel del adm
 - [ ] Resolver el reporte de prueba con una nota.
 - [ ] Cambiar el plan de un negocio.
 
+**Ensayo tras la auditoría integral (versión de diciembre)** — hazlo una vez más, completo, antes de invitar a nadie
+- [ ] Cliente: pide con dirección completa y **«Usar mi ubicación actual»**; el total mostrado coincide con el del pedido.
+- [ ] Cliente: toca «Reintentar»/pide dos veces seguidas el mismo carrito y confirma que **no** se crean dos pedidos.
+- [ ] Negocio: en «Pedidos» solo aparecen los pasos válidos (confirmar → preparación → listo); en un domicilio no hay «Entregado».
+- [ ] Domiciliario: en «Disponibles» ve tienda, zona, domicilio y «Ganas $…» (sin dirección ni nombre del cliente); al aceptar ve la dirección y el mapa con el punto.
+- [ ] Domiciliario: «Ya recogí el pedido» y luego «Completar»; el cliente y el negocio ven «Entregado».
+- [ ] Negocio: una venta de punto de venta queda «Entregada» directamente; una reserva de hotel hace check-in y check-out.
+- [ ] Negocio: sube el logo y una foto de producto desde el celular (acepta fotos de varios MB; rechaza GIF/PDF con un mensaje claro).
+- [ ] Un cupón creado por el negocio se aplica en el checkout.
+- [ ] Cerrar sesión y entrar con otra cuenta en el mismo teléfono: no queda nada de la anterior.
+- [ ] Una dirección inexistente (`/#/esto-no-existe`) muestra «No encontramos esa página».
+
 Al terminar, borra los pedidos y las cuentas de prueba o márcalos claramente.
 
 ## 4. Durante el piloto: rutina diaria (10 minutos)
