@@ -1,5 +1,11 @@
 
 import { supabase } from '@/lib/customSupabaseClient';
+import { crearManejadorDeErrores } from '@/lib/serviceError';
+
+const manejarError = crearManejadorDeErrores('adminService');
+
+/** Prefijo con el que el servidor avisa que la cuenta tiene pedidos sin terminar. */
+export const PEDIDOS_ACTIVOS = 'PEDIDOS_ACTIVOS:';
 
 /**
  * Operaciones exclusivas del panel de super-administrador de la
@@ -79,6 +85,32 @@ export const adminService = {
             throw new Error('La actualización no tuvo efecto (sesión de administrador inválida o expirada). Cierra sesión y vuelve a entrar.');
         }
         return data[0];
+    },
+
+    /**
+     * Todas las cuentas de acceso (también las que quedaron sin perfil), con su correo,
+     * rol, negocios y pedidos sin terminar. Migración 20261022_admin_delete_account.sql.
+     */
+    async listarCuentas(busqueda = '') {
+        const termino = busqueda.trim();
+        const { data, error } = await supabase.rpc('admin_list_accounts', { p_search: termino || null });
+        if (error) manejarError(error, 'No se pudieron cargar las cuentas');
+        return data || [];
+    },
+
+    /**
+     * Elimina la cuenta y todo lo ligado a ella (negocios, pedidos, declaraciones…) sin
+     * dejar registro. Si tiene pedidos sin terminar el servidor lo rechaza con un mensaje
+     * que empieza por PEDIDOS_ACTIVOS; para continuar se vuelve a llamar con forzar = true.
+     */
+    async eliminarCuenta(idUsuario, { forzar = false } = {}) {
+        if (!idUsuario) throw new Error('La cuenta es requerida');
+        const { data, error } = await supabase.rpc('admin_delete_account', {
+            p_user_id: idUsuario,
+            p_force: forzar,
+        });
+        if (error) manejarError(error, 'No se pudo eliminar la cuenta');
+        return data;
     },
 };
 

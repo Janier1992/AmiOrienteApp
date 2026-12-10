@@ -43,4 +43,23 @@ describe('adminService', () => {
     m.estado.result = { data: null, error: new Error('boom') };
     await expect(adminService.actualizarModulosTienda('s1', [])).rejects.toThrow('boom');
   });
+  it('listarCuentas: llama a admin_list_accounts con el término (o null) y propaga errores', async () => {
+    m.estado.rpc.mockResolvedValue({ data: [{ id: 'u1' }], error: null });
+    expect(await adminService.listarCuentas('  ana ')).toEqual([{ id: 'u1' }]);
+    expect(m.estado.rpc).toHaveBeenLastCalledWith('admin_list_accounts', { p_search: 'ana' });
+    await adminService.listarCuentas();
+    expect(m.estado.rpc).toHaveBeenLastCalledWith('admin_list_accounts', { p_search: null });
+    m.estado.rpc.mockResolvedValue({ data: null, error: { message: 'Solo el administrador' } });
+    await expect(adminService.listarCuentas()).rejects.toThrow('Solo el administrador');
+  });
+  it('eliminarCuenta: envía la cuenta y si se fuerza; exige la cuenta', async () => {
+    m.estado.rpc.mockResolvedValue({ data: { stores_deleted: 1 }, error: null });
+    expect(await adminService.eliminarCuenta('u9')).toEqual({ stores_deleted: 1 });
+    expect(m.estado.rpc).toHaveBeenLastCalledWith('admin_delete_account', { p_user_id: 'u9', p_force: false });
+    await adminService.eliminarCuenta('u9', { forzar: true });
+    expect(m.estado.rpc).toHaveBeenLastCalledWith('admin_delete_account', { p_user_id: 'u9', p_force: true });
+    await expect(adminService.eliminarCuenta('')).rejects.toThrow('requerida');
+    m.estado.rpc.mockResolvedValue({ data: null, error: { message: 'PEDIDOS_ACTIVOS: x' } });
+    await expect(adminService.eliminarCuenta('u9')).rejects.toThrow('PEDIDOS_ACTIVOS');
+  });
 });

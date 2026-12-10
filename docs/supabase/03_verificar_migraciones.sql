@@ -65,6 +65,11 @@ FROM (
         AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                      WHERE n.nspname = 'public' AND p.proname = 'release_order')),
     (16, 'pg_cron activa (borrado automático de chats y errores a los 30 días)',
-        EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron'))
+        EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')),
+    (17, '20261022_admin_delete_account (eliminar cuentas por completo desde el portal admin)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'admin_delete_account')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'admin_list_accounts'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

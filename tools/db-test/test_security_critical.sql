@@ -194,6 +194,7 @@ DELETE FROM public.deliveries;
   \ir test_driver_contact_location.sql
   \ir test_client_errors.sql
   \ir test_release_order.sql
+  \ir test_admin_delete_account.sql
 \endif
 
 -- ================================= resultado =================================

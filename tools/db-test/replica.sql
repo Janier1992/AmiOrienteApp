@@ -16,7 +16,9 @@ CREATE SCHEMA IF NOT EXISTS auth;
 CREATE TABLE auth.users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email text,
-  raw_user_meta_data jsonb DEFAULT '{}'::jsonb
+  raw_user_meta_data jsonb DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_sign_in_at timestamptz
 );
 -- Igual que Supabase: lee el usuario de los claims del JWT de la petición
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
