@@ -26,13 +26,14 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 13 | `20261019_client_error_log_hardening.sql` | Cupo propio para visitantes sin sesión y ruta sin fragmento (revisión de seguridad); ejecutar **después** de la 12 |
    | 14 | `20261020_drivers_only_see_ready_orders.sql` | Los domiciliarios solo ven y aceptan pedidos «Listo para recogida» |
    | 15 | `20261021_release_order.sql` | El domiciliario puede devolver un pedido «En curso» al negocio («No puedo entregar») |
+   | 17 | `20261022_admin_delete_account.sql` | «Cuentas registradas» en el panel del administrador: eliminar una cuenta por completo (acceso, negocios, pedidos y datos), sin dejar registro |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
    los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
    (pg_cron) debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 16 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 17 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.
@@ -131,6 +132,7 @@ Al terminar, borra los pedidos y las cuentas de prueba o márcalos claramente.
 | Una publicación nueva rompió algo | Vercel → Deployments → la publicación anterior → *Instant Rollback*. Luego se corrige con calma. |
 | El cliente no ve al domiciliario en el mapa | Pedir al domiciliario que deje la app abierta y la pantalla encendida (el aviso del panel lo indica). |
 | Un pedido quedó sin domiciliario | Llamar al negocio y a un domiciliario conocido; anotarlo en la hoja del piloto. Si un domiciliario no puede entregar, usa «No puedo entregar» (el pedido vuelve al negocio). |
+| Una cuenta de prueba (o una que lo pide) debe desaparecer del todo | Panel del administrador → **Cuentas registradas** → *Eliminar* → escribir el correo para confirmar. Borra la cuenta, su negocio, pedidos y datos, y libera el correo. No se puede deshacer. Si tiene pedidos sin terminar, pide confirmar de nuevo. Las fotos de productos subidas a Storage no se borran solas. |
 | Sospecha de cuenta comprometida o abuso | Bloquear la cuenta desde Supabase → Authentication, guardar la evidencia y avisar a soporte. |
 
 ## 6. Cuándo dar el piloto por terminado
