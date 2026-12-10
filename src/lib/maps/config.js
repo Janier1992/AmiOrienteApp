@@ -54,3 +54,16 @@ export function configuracionDeMapa(env) {
       return { proveedor: 'osm', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: ATRIBUCION_OSM, maxZoom: 19 };
   }
 }
+
+/**
+ * Imagen de mapa estática de un lugar (para tarjetas que no tienen foto): solo con MapTiler y llave.
+ * Devuelve null si no hay proveedor compatible o las coordenadas no son válidas.
+ */
+export function urlMapaEstatico(lat, lng, { zoom = 16, ancho = 600, alto = 400 } = {}, env) {
+  if (proveedorActivo(env) !== 'maptiler') return null;
+  if (lat === null || lat === undefined || lat === '' || lng === null || lng === undefined || lng === '') return null;
+  const la = Number(lat), lo = Number(lng);
+  if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
+  const { llaveMapTiler, estilo } = leerEntorno(env);
+  return `https://api.maptiler.com/maps/${encodeURIComponent(estilo)}/static/${lo},${la},${zoom}/${ancho}x${alto}.png?key=${encodeURIComponent(llaveMapTiler)}`;
+}

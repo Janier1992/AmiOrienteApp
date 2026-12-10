@@ -12,6 +12,7 @@ import { isDemoMode } from '@/lib/demoMode';
 import { motion, AnimatePresence } from 'framer-motion';
 import marinillaPhoto from '@/assets/marinilla.jpg';
 import TourismSpotModal from '@/components/tourism/TourismSpotModal';
+import { urlMapaEstatico } from '@/lib/maps/config';
 
 const categoryIcons = {
   'Hoteles': Hotel,
@@ -19,6 +20,37 @@ const categoryIcons = {
   'Sitios de Interés': Landmark,
   'Naturaleza': Mountain,
   'Actividades': Star,
+};
+
+/**
+ * Foto del lugar. Orden: foto real cargada → mapa de su ubicación (si hay MapTiler) → fondo neutro.
+ * Si una imagen falla, pasa sola a la siguiente opción.
+ */
+const FotoDelLugar = ({ spot }) => {
+  const opciones = React.useMemo(() => {
+    const lista = [];
+    if (spot.image_urls?.[0]) lista.push({ src: spot.image_urls[0], mapa: false });
+    const mapa = urlMapaEstatico(spot.latitude, spot.longitude);
+    if (mapa) lista.push({ src: mapa, mapa: true });
+    lista.push({ src: imagenSinFoto, mapa: false });
+    return lista;
+  }, [spot.image_urls, spot.latitude, spot.longitude]);
+  const [i, setI] = React.useState(0);
+  const actual = opciones[Math.min(i, opciones.length - 1)];
+  return (
+    <>
+      <img
+        alt={actual.mapa ? `Ubicación de ${spot.name}` : spot.name}
+        className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
+        src={actual.src}
+        loading="lazy"
+        onError={() => setI((n) => Math.min(n + 1, opciones.length - 1))}
+      />
+      {actual.mapa && (
+        <MapPin className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full h-8 w-8 text-red-600 drop-shadow fill-red-600/30" aria-hidden="true" />
+      )}
+    </>
+  );
 };
 
 const TourismCard = ({ spot, onSelect }) => (
@@ -34,13 +66,7 @@ const TourismCard = ({ spot, onSelect }) => (
     <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-all duration-300 cursor-pointer group border-slate-200 bg-white/90 backdrop-blur-sm">
       <div className="relative h-56 overflow-hidden">
         <div className="absolute inset-0 bg-slate-200 animate-pulse" /> {/* Loading skeleton placeholder */}
-        <img 
-          alt={spot.name}
-          className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
-          src={spot.image_urls?.[0] || imagenSinFoto}
-          loading="lazy"
-          onError={(e) => { if (e.currentTarget.src !== new URL(imagenSinFoto, window.location.href).href) e.currentTarget.src = imagenSinFoto; }}
-        />
+        <FotoDelLugar spot={spot} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
         
         {Number(spot.rating) > 0 && (

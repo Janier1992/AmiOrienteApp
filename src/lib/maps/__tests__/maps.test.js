@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { proveedorActivo, configuracionDeMapa } from '../config';
+import { proveedorActivo, configuracionDeMapa, urlMapaEstatico } from '../config';
 import { ciudadDesdeCoordenadas, etiquetaDesdeMapTiler, etiquetaDesdeNominatim } from '../geocoder';
 
 describe('proveedor de mapas', () => {
@@ -46,5 +46,18 @@ describe('búsqueda inversa de direcciones', () => {
     expect(await ciudadDesdeCoordenadas(1, 2, { env: {}, fetchFn: vi.fn().mockRejectedValue(new Error('x')) })).toBeNull();
     expect(await ciudadDesdeCoordenadas(1, 2, { env: {}, fetchFn: vi.fn().mockResolvedValue({ ok: false }) })).toBeNull();
     warn.mockRestore();
+  });
+});
+
+describe('mapa estático de un lugar', () => {
+  it('arma la imagen con MapTiler (longitud primero) y la llave', () => {
+    const u = urlMapaEstatico(6.1766, -75.3373, { zoom: 15, ancho: 400, alto: 300 }, { VITE_MAPTILER_KEY: 'k1' });
+    expect(u).toBe('https://api.maptiler.com/maps/streets-v2/static/-75.3373,6.1766,15/400x300.png?key=k1');
+  });
+  it('no devuelve nada sin MapTiler, con coordenadas vacías o fuera de rango', () => {
+    expect(urlMapaEstatico(6.1, -75.3, {}, {})).toBeNull();
+    expect(urlMapaEstatico(null, null, {}, { VITE_MAPTILER_KEY: 'k' })).toBeNull();
+    expect(urlMapaEstatico(95, -75, {}, { VITE_MAPTILER_KEY: 'k' })).toBeNull();
+    expect(urlMapaEstatico(6.1, -75.3, {}, { VITE_MAPTILER_KEY: 'k', VITE_MAP_PROVIDER: 'osm' })).toBeNull();
   });
 });
