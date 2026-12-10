@@ -23,13 +23,14 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 10 | `20261016_chat_reports_admin.sql` | Reportes del chat en el panel del administrador |
    | 11 | `20261017_driver_contact_and_location.sql` | Botón «Llamar» y borrado de la ubicación al terminar |
    | 12 | `20261018_client_error_log.sql` | Registro de errores de la app («Errores de la app» en el panel del administrador) |
+   | 13 | `20261019_client_error_log_hardening.sql` | Cupo propio para visitantes sin sesión y ruta sin fragmento (revisión de seguridad); ejecutar **después** de la 12 |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
-   los borrados automáticos de chats y errores a los 30 días. La fila 13 del verificador
+   los borrados automáticos de chats y errores a los 30 días. La fila 14 del verificador
    debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 13 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 14 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.
