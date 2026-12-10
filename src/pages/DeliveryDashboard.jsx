@@ -1,3 +1,4 @@
+import { useNewDeliveryAlerts } from '@/hooks/use-new-delivery-alerts';
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -133,6 +134,8 @@ const DeliveryDashboard = () => {
   const [availableOrders, setAvailableOrders] = useState([]);
   const [currentDelivery, setCurrentDelivery] = useState(null);
   const [historyOrders, setHistoryOrders] = useState([]);
+  const [availableLoaded, setAvailableLoaded] = useState(false);
+  useNewDeliveryAlerts(availableOrders, availableLoaded);
 
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -144,29 +147,26 @@ const DeliveryDashboard = () => {
   const fetchData = useCallback(async (currentUserId, { silencioso = false } = {}) => {
     if (!currentUserId) return;
     if (!silencioso) setLoading(true);
-    try {
-      // Cargar pedidos disponibles
-      const disponibles = await deliveryService.obtenerPedidosDisponibles();
-      setAvailableOrders(disponibles || []);
-
-      // Cargar entrega actual
-      const actual = await deliveryService.obtenerEntregaActual(currentUserId);
-
-      // Las pantallas trabajan con el pedido (ver src/lib/deliveryFormat.js).
-      const formattedCurrent = formatearEntregaActual(actual);
-      setCurrentDelivery(formattedCurrent);
-
-      // Cargar historial
-      const historial = await deliveryService.obtenerHistorialEntregas(currentUserId);
-      const formattedHistory = formatearHistorial(historial);
-      setHistoryOrders(formattedHistory);
-
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast({ title: "Error", description: "No se pudieron cargar los datos.", variant: "destructive" });
-    } finally {
-      setLoading(false);
+    // Cada lista se carga por separado: si una falla, las otras se siguen mostrando.
+    const [disponibles, actual, historial] = await Promise.allSettled([
+      deliveryService.obtenerPedidosDisponibles(),
+      deliveryService.obtenerEntregaActual(currentUserId),
+      deliveryService.obtenerHistorialEntregas(currentUserId),
+    ]);
+    if (disponibles.status === 'fulfilled') {
+      setAvailableOrders(disponibles.value || []);
+      setAvailableLoaded(true);
     }
+    if (actual.status === 'fulfilled') setCurrentDelivery(formatearEntregaActual(actual.value));
+    if (historial.status === 'fulfilled') setHistoryOrders(formatearHistorial(historial.value));
+    if (disponibles.status === 'rejected') {
+      console.error("Error cargando pedidos disponibles:", disponibles.reason);
+      // Solo se avisa en la carga normal; el refresco silencioso no molesta cada 20 s.
+      if (!silencioso) {
+        toast({ title: "No se pudieron cargar los pedidos disponibles", description: disponibles.reason?.message || "Intenta de nuevo en un momento.", variant: "destructive" });
+      }
+    }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
