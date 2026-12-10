@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import CheckoutPage from '../CheckoutPage';
 
 vi.mock('react-helmet', () => ({ Helmet: () => null }));
 
@@ -32,7 +33,6 @@ vi.mock('@/lib/customSupabaseClient', () => {
   return { supabase: { from: (t) => cadena(t === 'profiles' ? { address: '' } : []) } };
 });
 
-import CheckoutPage from '../CheckoutPage';
 
 const producto = (extra) => ({ id: 'p1', name: 'Bandeja paisa', price: 25000, quantity: 1, store_id: 's1', stores: { name: 'Restaurante Prueba' }, ...extra });
 const abrir = () => render(<MemoryRouter><CheckoutPage /></MemoryRouter>);
