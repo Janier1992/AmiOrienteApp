@@ -41,8 +41,32 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
 
 **Supabase → Authentication → URL Configuration**
 - *Site URL*: la dirección pública de la app (la de Vercel o el dominio propio).
-- *Redirect URLs*: la misma dirección. Sin esto, los correos de confirmación y de
-  recuperar contraseña llevan a una dirección vieja.
+- *Redirect URLs*: `https://TU-DIRECCION/**` (con los dos asteriscos). Sin esto, los correos de
+  confirmación y de recuperar contraseña llevan a una dirección vieja o son rechazados.
+
+**Supabase → Authentication → Emails (plantillas)** — recomendado para el piloto. Algunos programas de correo
+(Gmail, Outlook, antivirus) «abren» los enlaces para revisarlos y los **gastan antes de que la persona los use**: entonces
+la app dice que el enlace venció. Con estas plantillas el enlace solo se valida cuando la persona toca el botón en la app.
+- *Reset Password* (asunto: «Restablece tu contraseña · AmiOriente»):
+  ```html
+  <h2>Restablece tu contraseña</h2>
+  <p>Recibimos una solicitud para cambiar la contraseña de tu cuenta de AmiOriente.</p>
+  <p><a href="{{ .SiteURL }}#/actualizar-contrasena?token_hash={{ .TokenHash }}&type=recovery">Crear nueva contraseña</a></p>
+  <p>El enlace sirve una sola vez y vence en 1 hora. Si no fuiste tú, ignora este mensaje.</p>
+  ```
+- *Confirm signup* (asunto: «Confirma tu cuenta · AmiOriente»):
+  ```html
+  <h2>Confirma tu cuenta</h2>
+  <p><a href="{{ .SiteURL }}#/auth/confirm?token_hash={{ .TokenHash }}&type=signup">Confirmar mi cuenta</a></p>
+  <p>Si no creaste una cuenta en AmiOriente, ignora este mensaje.</p>
+  ```
+  `{{ .SiteURL }}` debe ser exactamente la *Site URL* de arriba (termina en `/`).
+- Revisa en *Authentication → Sign In / Providers → Email* que *Email OTP Expiration* sea de **3600** segundos (1 hora).
+- El correo integrado de Supabase permite muy pocos envíos por hora: para registrar varias cuentas el mismo día, configura
+  un proveedor de correo propio (*Authentication → SMTP Settings*) o confirma las cuentas a mano durante el piloto.
+
+**Cuentas de prueba que hay que repetir**: si borras negocios o perfiles en las tablas, la cuenta de acceso sigue existiendo y
+el correo «ya está registrado». Bórrala en *Authentication → Users* (selecciona el usuario → Delete user); su perfil se borra con ella.
 
 **Vercel → Settings → Environment Variables** (luego, volver a desplegar: se leen al compilar)
 - `VITE_MAPTILER_KEY`: llave de MapTiler, **restringida a tu dominio** en el panel de MapTiler. Sin ella los mapas usan
