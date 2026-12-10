@@ -114,6 +114,11 @@
   height: 100%;
   width: 100%;
   border-radius: 0.5rem;
+  /* Crea su propio «nivel» para que las capas internas del mapa (z-index 400+) no se pongan
+     por encima de menús laterales, diálogos y avisos de la aplicación. */
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
 
 .soy-del-campo-badge {

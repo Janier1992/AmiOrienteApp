@@ -5,7 +5,7 @@ import InProgressOrdersTab from '../InProgressOrdersTab';
 import { deliveryService } from '@/services/deliveryService';
 
 vi.mock('../DeliveryMap', () => ({ default: () => null }));
-vi.mock('@/components/shared/OrderChat', () => ({ default: () => null }));
+vi.mock('@/components/shared/OrderChat', () => ({ default: () => <button type="button">Mensajes</button> }));
 vi.mock('@/services/deliveryService', () => ({ deliveryService: { obtenerContactoDelCliente: vi.fn() } }));
 
 const pedido = {
@@ -92,5 +92,12 @@ describe('InProgressOrdersTab · «Ya recogí el pedido»', () => {
     render(<InProgressOrdersTab orders={[recogido]} onCompleteOrder={() => {}} onPickedUp={() => {}} />);
     expect(screen.queryByRole('button', { name: /ya recogí el pedido/i })).toBeNull();
     await waitFor(() => expect(deliveryService.obtenerContactoDelCliente).toHaveBeenCalled());
+  });
+});
+
+describe('InProgressOrdersTab · Mensajes', () => {
+  it('muestra el botón «Mensajes» del chat con el cliente', () => {
+    render(<InProgressOrdersTab orders={[{ id: 'abcdef123456', total: 1000, status: 'En curso', deliveries: {} }]} onCompleteOrder={() => {}} />);
+    expect(screen.getByRole('button', { name: /mensajes/i })).toBeTruthy();
   });
 });
