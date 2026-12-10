@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, MapPin, Navigation, Phone, Check } from 'lucide-react';
+import { Package, MapPin, Navigation, Phone, Check, Undo2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import DeliveryMap from './DeliveryMap';
 import OrderChat from '@/components/shared/OrderChat';
 import { deliveryService } from '@/services/deliveryService';
@@ -29,7 +31,76 @@ const LlamarCliente = ({ orderId }) => {
   );
 };
 
-const InProgressOrdersTab = ({ orders, onCompleteOrder }) => {
+const MOTIVOS = [
+  'Se me dañó la moto o el vehículo',
+  'No puedo llegar a la dirección',
+  'Tengo una emergencia personal',
+  'El pedido o la dirección tienen un problema',
+];
+
+/**
+ * «No puedo entregar»: devuelve el pedido al negocio con un motivo. Si el domiciliario ya lo recogió,
+ * el negocio lo recibe de vuelta y lo marca «Listo» otra vez.
+ */
+const DevolverPedido = ({ order, onRelease }) => {
+  const [abierto, setAbierto] = useState(false);
+  const [motivo, setMotivo] = useState('');
+  const [yaRecogido, setYaRecogido] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const texto = motivo.trim();
+
+  const confirmar = async () => {
+    setEnviando(true);
+    try {
+      await onRelease(order.id, texto, yaRecogido);
+      setAbierto(false);
+      setMotivo('');
+      setYaRecogido(false);
+    } catch {
+      // El panel ya muestra el error; el diálogo queda abierto para reintentar.
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <>
+      <Button variant="outline" size="sm" className="text-red-700 border-red-300 hover:bg-red-50" onClick={() => setAbierto(true)}>
+        <Undo2 className="h-4 w-4 mr-2" />No puedo entregar
+      </Button>
+      <Dialog open={abierto} onOpenChange={(v) => !enviando && setAbierto(v)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Devolver el pedido #{order.id.substring(0, 8)}?</DialogTitle>
+            <DialogDescription>
+              El pedido vuelve al negocio y deja de ser tuyo. Cuéntanos por qué, para que el negocio lo sepa.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {MOTIVOS.map((m) => (
+                <Button key={m} type="button" size="sm" variant={motivo === m ? 'default' : 'outline'} onClick={() => setMotivo(m)}>{m}</Button>
+              ))}
+            </div>
+            <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={300} rows={3} placeholder="Motivo (obligatorio)" aria-label="Motivo" />
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={yaRecogido} onChange={(e) => setYaRecogido(e.target.checked)} />
+              <span>Ya recogí el pedido en el negocio (lo devolveré yo)</span>
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAbierto(false)} disabled={enviando}>Cancelar</Button>
+            <Button className="bg-red-700 text-white hover:bg-red-800" onClick={confirmar} disabled={texto.length < 3 || enviando}>
+              {enviando ? 'Devolviendo…' : 'Devolver pedido'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder }) => {
   if (orders.length === 0) {
     return (
       <div className="text-center py-12 bg-muted rounded-lg">
@@ -61,6 +132,7 @@ const InProgressOrdersTab = ({ orders, onCompleteOrder }) => {
             </a>
             <OrderChat orderId={order.id} status={order.status} role="domiciliario" />
             <LlamarCliente orderId={order.id} />
+            {onReleaseOrder && <DevolverPedido order={order} onRelease={onReleaseOrder} />}
             <Button size="sm" className="bg-green-700 text-white hover:bg-green-800" onClick={() => onCompleteOrder(order.id)}><Check className="h-4 w-4 mr-2" />Completar</Button>
           </div>
         </Card>

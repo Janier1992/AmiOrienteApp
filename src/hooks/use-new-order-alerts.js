@@ -3,6 +3,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import { toast } from '@/components/ui/use-toast';
 import { isNewOrder } from '@/lib/orderRules';
+import { deliveryService } from '@/services/deliveryService';
 import {
   getSoundPreference,
   notificationPermission,
@@ -61,6 +62,18 @@ export const useNewOrderAlerts = (storeId) => {
     }
     cancelled.forEach((o) => {
       toast({ title: 'Pedido cancelado', description: `Se canceló el pedido #${o.id.substring(0, 8)}.`, variant: 'destructive' });
+    });
+    // Un domiciliario devolvió el pedido: estaba «En curso» y vuelve a «Listo para recogida» o «En preparación».
+    const returned = orders.filter((o) => known.current.get(o.id) === 'En curso' && (o.status === 'Listo para recogida' || o.status === 'En preparación'));
+    returned.forEach(async (o) => {
+      let motivo = '';
+      try { motivo = (await deliveryService.obtenerUltimaDevolucion(o.id))?.reason || ''; } catch { /* sin motivo */ }
+      const detalle = o.status === 'En preparación'
+        ? 'El domiciliario ya lo había recogido: cuando lo tengas de vuelta, márcalo «Listo».'
+        : 'Vuelve a estar disponible para otro domiciliario.';
+      toast({ title: 'Un domiciliario devolvió el pedido', description: `#${o.id.substring(0, 8)}${motivo ? ` · ${motivo}` : ''}. ${detalle}`, variant: 'destructive' });
+      if (soundRef.current) playNewOrderChime();
+      showBrowserNotification('Pedido devuelto', `#${o.id.substring(0, 8)}${motivo ? ` · ${motivo}` : ''}`);
     });
     known.current = current;
   }, [orders, storeId]);

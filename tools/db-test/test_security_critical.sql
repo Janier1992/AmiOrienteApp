@@ -175,8 +175,11 @@ DELETE FROM public.deliveries;
   SELECT test.run('A4 otro domiciliario (D2) intenta quitarle el pedido a D1 -> bloqueado', 'authenticated', '00000000-0000-0000-0000-0000000000d2',
     $q$ SELECT public.accept_order('00000000-0000-0000-0000-00000000f003', '00000000-0000-0000-0000-0000000000d2') $q$, true);
   SELECT test.assert('A4 la entrega sigue siendo de D1', (SELECT delivery_person_id FROM public.deliveries WHERE order_id='00000000-0000-0000-0000-00000000f003')='00000000-0000-0000-0000-0000000000d1');
-  SELECT test.run('A4 aceptar un pedido ya Confirmado por la tienda (no disponible) -> bloqueado', 'authenticated', '00000000-0000-0000-0000-0000000000d2',
+  SELECT test.run('A4 aceptar un pedido que la tienda aún no dejó «Listo para recogida» -> bloqueado', 'authenticated', '00000000-0000-0000-0000-0000000000d2',
     $q$ SELECT public.accept_order('00000000-0000-0000-0000-00000000f004', '00000000-0000-0000-0000-0000000000d2') $q$, true);
+  SELECT test.assert('DISP aceptar un pedido que aún no está listo («Confirmado») no lo cambia ni crea la entrega',
+    (SELECT status FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f004')='Confirmado'
+    AND NOT EXISTS (SELECT 1 FROM public.deliveries WHERE order_id='00000000-0000-0000-0000-00000000f004'));
 \endif
 
 \if :after
@@ -190,6 +193,7 @@ DELETE FROM public.deliveries;
   \ir test_chat_reports_admin.sql
   \ir test_driver_contact_location.sql
   \ir test_client_errors.sql
+  \ir test_release_order.sql
 \endif
 
 -- ================================= resultado =================================

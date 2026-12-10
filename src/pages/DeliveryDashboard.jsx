@@ -270,6 +270,24 @@ const DeliveryDashboard = () => {
     }
   };
 
+  const handleReleaseOrder = async (orderId, motivo, yaRecogido) => {
+    try {
+      const nuevoEstado = await deliveryService.soltarEntrega(orderId, motivo, yaRecogido);
+      await fetchData(user.id);
+      toast({
+        title: 'Pedido devuelto al negocio',
+        description: nuevoEstado === 'En preparación'
+          ? 'Llévalo de vuelta al negocio: ellos lo marcarán «Listo» otra vez.'
+          : 'Otro domiciliario podrá tomarlo.',
+      });
+      setActiveTab('disponibles');
+    } catch (error) {
+      console.error('Error releasing order:', error);
+      toast({ title: 'Error', description: error.message || 'No se pudo devolver el pedido.', variant: 'destructive' });
+      throw error;
+    }
+  };
+
   const handleViewDetails = (order) => {
     setSelectedOrderForDetails(order);
     setIsDetailsModalOpen(true);
@@ -385,6 +403,7 @@ const DeliveryDashboard = () => {
                       <InProgressOrdersTab
                         orders={currentDelivery || []}
                         onCompleteOrder={handleCompleteOrder}
+                        onReleaseOrder={handleReleaseOrder}
                       />
                     </TabsContent>
 

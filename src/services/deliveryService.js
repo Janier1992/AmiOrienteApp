@@ -38,12 +38,8 @@ import { crearManejadorDeErrores } from '@/lib/serviceError';
 // CONSTANTES DEL MÓDULO
 // =============================================================================
 
-/** Estados de pedido elegibles para asignar a un domiciliario */
-const ESTADOS_DISPONIBLES_PARA_ENTREGA = [
-  'Listo para recogida',
-  'Pendiente',           // Algunos pedidos pueden requerir recogida inmediata
-  'Pendiente de pago en efectivo'
-];
+/** Estados de pedido elegibles para asignar a un domiciliario: solo los que el negocio dejó listos. */
+const ESTADOS_DISPONIBLES_PARA_ENTREGA = ['Listo para recogida'];
 
 /** Estados de entrega */
 const ESTADOS_ENTREGA = {
@@ -248,6 +244,46 @@ export const deliveryService = {
     } catch (error) {
       manejarError(error, 'Error al aceptar la entrega');
     }
+  },
+
+  /**
+   * Devuelve al negocio un pedido «En curso» que el domiciliario no puede entregar.
+   *
+   * La función release_order (SECURITY DEFINER) valida que la entrega sea de quien llama, guarda el
+   * motivo y devuelve el pedido: a «Listo para recogida» si aún no lo había recogido, o a
+   * «En preparación» si ya lo tenía (el negocio lo marca «Listo» al recibirlo de vuelta).
+   *
+   * @param {string} idPedido - UUID del pedido
+   * @param {string} motivo - Por qué no puede entregarlo (3 a 300 caracteres)
+   * @param {boolean} yaRecogido - Si ya tenía el pedido en su poder
+   * @returns {Promise<string>} Nuevo estado del pedido
+   */
+  async soltarEntrega(idPedido, motivo, yaRecogido = false) {
+    validarId(idPedido, 'ID del pedido');
+    const texto = String(motivo || '').trim();
+    if (texto.length < 3) throw new Error('Cuéntanos por qué no puedes entregar el pedido.');
+    if (texto.length > 300) throw new Error('El motivo es demasiado largo (máximo 300 caracteres).');
+    const { data, error } = await supabase.rpc('release_order', {
+      p_order_id: idPedido,
+      p_reason: texto,
+      p_picked_up: Boolean(yaRecogido),
+    });
+    if (error) manejarError(error, 'No se pudo devolver el pedido');
+    return data;
+  },
+
+  /** Último motivo con que un domiciliario devolvió este pedido (lo ve el negocio). null si no hay. */
+  async obtenerUltimaDevolucion(idPedido) {
+    validarId(idPedido, 'ID del pedido');
+    const { data, error } = await supabase
+      .from('delivery_releases')
+      .select('reason, picked_up, created_at')
+      .eq('order_id', idPedido)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) return null;
+    return data || null;
   },
 
   /**
