@@ -547,8 +547,9 @@ export const storeService = {
    * 
    * @example
    * await storeService.actualizarEstadoPedido('uuid-pedido', 'En preparación');
+   * @param {string} [motivo] - Motivo del cambio (se guarda en el historial)
    */
-  async actualizarEstadoPedido(idPedido, nuevoEstado) {
+  async actualizarEstadoPedido(idPedido, nuevoEstado, motivo = null) {
     validarId(idPedido, 'ID del pedido');
 
     if (!nuevoEstado || typeof nuevoEstado !== 'string') {
@@ -556,12 +557,13 @@ export const storeService = {
     }
 
     try {
-      const { data: pedidoActualizado, error } = await supabase
-        .from('orders')
-        .update({ status: nuevoEstado })
-        .eq('id', idPedido)
-        .select()
-        .single();
+      // La base valida quién puede pasar el pedido a ese estado y deja el historial
+      // (set_order_status, migración 20261023_orders_state_machine.sql).
+      const { data: pedidoActualizado, error } = await supabase.rpc('set_order_status', {
+        p_order_id: idPedido,
+        p_status: nuevoEstado,
+        p_reason: motivo,
+      });
 
       if (error) {
         manejarErrorSupabase(error, 'Error actualizando estado del pedido');

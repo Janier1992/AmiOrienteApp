@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CheckCircle, Clock, LogIn, LogOut, User } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
+import { storeService } from '@/services/storeService';
+import { toast } from '@/components/ui/use-toast';
 import { format, isSameDay, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -78,7 +80,11 @@ const HotelReceptionTab = ({ storeId }) => {
   };
 
   const updateStatus = async (orderId, newStatus) => {
-      await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+      try {
+          await storeService.actualizarEstadoPedido(orderId, newStatus);
+      } catch (error) {
+          toast({ title: 'No se pudo actualizar la reserva', description: error.message, variant: 'destructive' });
+      }
       fetchData();
   };
 

@@ -270,6 +270,18 @@ const DeliveryDashboard = () => {
     }
   };
 
+  // «Ya recogí el pedido»: deja registrada la hora de recogida (y si luego lo devuelve, el negocio sabe que ya salió).
+  const handlePickedUp = async (orderId) => {
+    try {
+      await deliveryService.actualizarEstadoEntrega(orderId, 'Recogido');
+      await fetchData(user.id);
+      toast({ title: 'Recogida registrada', description: 'Ahora llévalo al cliente.' });
+    } catch (error) {
+      console.error('Error registrando la recogida:', error);
+      toast({ title: 'No se pudo registrar la recogida', description: error.message || 'Intenta de nuevo.', variant: 'destructive' });
+    }
+  };
+
   const handleReleaseOrder = async (orderId, motivo, yaRecogido) => {
     try {
       const nuevoEstado = await deliveryService.soltarEntrega(orderId, motivo, yaRecogido);
@@ -403,6 +415,7 @@ const DeliveryDashboard = () => {
                       <InProgressOrdersTab
                         orders={currentDelivery || []}
                         onCompleteOrder={handleCompleteOrder}
+                        onPickedUp={handlePickedUp}
                         onReleaseOrder={handleReleaseOrder}
                       />
                     </TabsContent>

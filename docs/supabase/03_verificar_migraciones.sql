@@ -70,6 +70,13 @@ FROM (
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'admin_delete_account')
         AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-                     WHERE n.nspname = 'public' AND p.proname = 'admin_list_accounts'))
+                     WHERE n.nspname = 'public' AND p.proname = 'admin_list_accounts')),
+    (18, '20261023_orders_state_machine (estados de pedido validados en el servidor; entregas solo por función)',
+        EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'channel')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'set_order_status')
+        AND NOT EXISTS (SELECT 1 FROM pg_policies
+                         WHERE schemaname = 'public' AND tablename = 'deliveries' AND cmd <> 'SELECT'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

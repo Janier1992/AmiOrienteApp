@@ -107,12 +107,17 @@ describe('storeService · productos y variantes (ropa)', () => {
 });
 
 describe('storeService · pedidos', () => {
-  it('actualizarEstadoPedido cambia solo el estado del pedido indicado', async () => {
-    db().responder('orders', { data: { id: 'o1', status: 'Confirmado' }, error: null });
-    const r = await storeService.actualizarEstadoPedido('o1', 'Confirmado');
-    expect(db().paso('orders', 'update')).toEqual([{ status: 'Confirmado' }]);
-    expect(db().paso('orders', 'eq')).toEqual(['id', 'o1']);
+  it('actualizarEstadoPedido pide el cambio al servidor (set_order_status) con el motivo', async () => {
+    db().supabase.rpc.mockResolvedValue({ data: { id: 'o1', status: 'Confirmado' }, error: null });
+    const r = await storeService.actualizarEstadoPedido('o1', 'Confirmado', 'ok');
+    expect(db().supabase.rpc).toHaveBeenCalledWith('set_order_status', { p_order_id: 'o1', p_status: 'Confirmado', p_reason: 'ok' });
+    expect(db().consultas).toHaveLength(0); // ya no escribe directo en orders
     expect(r.status).toBe('Confirmado');
+  });
+
+  it('actualizarEstadoPedido muestra el mensaje real del servidor cuando rechaza la transición', async () => {
+    db().supabase.rpc.mockResolvedValue({ data: null, error: { code: 'P0001', message: 'No se puede pasar el pedido de «Confirmado» a «Entregado».' } });
+    await expect(storeService.actualizarEstadoPedido('o1', 'Entregado')).rejects.toThrow('No se puede pasar el pedido');
   });
 
   it('obtenerPedidos devuelve lista vacía cuando no hay pedidos', async () => {

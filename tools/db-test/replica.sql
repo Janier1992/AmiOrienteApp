@@ -182,6 +182,11 @@ CREATE POLICY "Allow delivery personnel to see available orders" ON public.order
 CREATE POLICY "Allow delivery personnel to create deliveries" ON public.deliveries FOR INSERT
   WITH CHECK (((SELECT profiles.role FROM profiles WHERE profiles.id = auth.uid()) = 'domiciliario'));
 CREATE POLICY "Assigned delivery personnel can see their own deliveries" ON public.deliveries FOR SELECT USING (auth.uid() = delivery_person_id);
+-- Presentes en Supabase (auditoría de pg_policies, 2026-12): el domiciliario podía actualizar su entrega directo.
+CREATE POLICY "Delivery personnel can accept a delivery" ON public.deliveries FOR UPDATE
+  USING (status = 'Buscando' AND auth.uid() = delivery_person_id);
+CREATE POLICY "Delivery personnel can update their assigned delivery status" ON public.deliveries FOR UPDATE
+  USING (auth.uid() = delivery_person_id);
 -- Presente en Supabase (consulta de pg_policies, 2026-11); la foto de la auditoría de octubre no la traía.
 CREATE POLICY "Customers can view deliveries for their orders" ON public.deliveries FOR SELECT
   USING (auth.uid() = (SELECT orders.customer_id FROM orders WHERE orders.id = deliveries.order_id));
@@ -212,6 +217,13 @@ BEGIN
   RETURN NEW;
 END; $f$;
 CREATE TRIGGER on_order_item_created AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION public.handle_new_order_transaction();
+-- Trigger de stock tal como está en Supabase (pg_get_functiondef, 2026-12): resta sin condiciones, sin search_path.
+CREATE FUNCTION public.update_product_stock() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $f$
+BEGIN
+    UPDATE public.products SET stock = stock - NEW.quantity WHERE id = NEW.product_id;
+    RETURN NEW;
+END; $f$;
+CREATE TRIGGER on_order_item_created_update_stock AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION public.update_product_stock();
 CREATE FUNCTION public.is_store_admin(store_id_to_check uuid, user_id_to_check uuid) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER AS $f$
 BEGIN RETURN EXISTS (SELECT 1 FROM store_members WHERE store_id = store_id_to_check AND user_id = user_id_to_check AND role = 'admin'); END; $f$;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;

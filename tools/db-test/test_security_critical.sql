@@ -54,6 +54,10 @@ INSERT INTO public.orders(id, customer_id, store_id, status, total, delivery_add
 INSERT INTO public.orders(id, customer_id, store_id, status, total, delivery_address) SELECT
   '00000000-0000-0000-0000-00000000f005', '00000000-0000-0000-0000-0000000000b1', s.id, 'Confirmado', 99000, '{"guest":"x"}' FROM public.stores s;  -- reserva de hotel (dueño como cliente)
 
+\if :after
+  UPDATE public.orders SET channel = 'mostrador' WHERE id = '00000000-0000-0000-0000-00000000f005';  -- reserva de hotel = venta de mostrador
+\endif
+
 -- ============================ A1 · registro como admin =======================
 INSERT INTO auth.users(id, email, raw_user_meta_data) VALUES
  ('00000000-0000-0000-0000-0000000000e1', 'evil@t.co', '{"role":"admin"}');
@@ -93,34 +97,45 @@ SELECT test.assert('LEGÍTIMO el cambio de perfil se guardó', (SELECT phone FRO
 -- ============================ A3 · pedidos ===================================
 SELECT test.run('A3 cliente pone total=0 en su pedido ' || CASE WHEN :attack THEN '(vulnerable)' ELSE '-> bloqueado' END,
   'authenticated', '00000000-0000-0000-0000-0000000000c1',
-  $q$ UPDATE public.orders SET total = 0 WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, NOT :attack);
+  $q$ UPDATE public.orders SET total = 0 WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, false);  -- DESPUÉS: la política UPDATE del cliente ya no existe (0 filas, sin error); lo que cuenta es el assert de abajo
 SELECT test.assert('A3 total del pedido ' || CASE WHEN :attack THEN 'quedó en 0 (vulnerable)' ELSE 'intacto (50000)' END,
   (SELECT total FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f001') = CASE WHEN :attack THEN 0 ELSE 50000 END);
 UPDATE public.orders SET total = 50000 WHERE id='00000000-0000-0000-0000-00000000f001';
 SELECT test.run('A3 cliente marca su pedido como Entregado ' || CASE WHEN :attack THEN '(vulnerable)' ELSE '-> bloqueado' END,
   'authenticated', '00000000-0000-0000-0000-0000000000c1',
-  $q$ UPDATE public.orders SET status = 'Entregado' WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, NOT :attack);
+  $q$ UPDATE public.orders SET status = 'Entregado' WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, false);
+SELECT test.assert('A3 el pedido ' || CASE WHEN :attack THEN 'quedó Entregado (vulnerable)' ELSE 'sigue pendiente' END,
+  (SELECT status FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f001') = CASE WHEN :attack THEN 'Entregado' ELSE 'Pendiente de pago en efectivo' END);
 UPDATE public.orders SET status = 'Pendiente de pago en efectivo' WHERE id='00000000-0000-0000-0000-00000000f001';
 SELECT test.run('A3 cliente se aplica descuento de 99999 ' || CASE WHEN :attack THEN '(vulnerable)' ELSE '-> bloqueado' END,
   'authenticated', '00000000-0000-0000-0000-0000000000c1',
-  $q$ UPDATE public.orders SET discount_amount = 99999, delivery_fee = 0 WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, NOT :attack);
+  $q$ UPDATE public.orders SET discount_amount = 99999, delivery_fee = 0 WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, false);
+SELECT test.assert('A3 el descuento ' || CASE WHEN :attack THEN 'se aplicó (vulnerable)' ELSE 'no se aplicó' END,
+  (SELECT coalesce(discount_amount,0) FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f001') = CASE WHEN :attack THEN 99999 ELSE 0 END);
 UPDATE public.orders SET discount_amount = 0, delivery_fee = 0 WHERE id='00000000-0000-0000-0000-00000000f001';
 SELECT test.run('A3 cliente crea un pedido ya Entregado ' || CASE WHEN :attack THEN '(vulnerable)' ELSE '-> bloqueado' END,
   'authenticated', '00000000-0000-0000-0000-0000000000c1',
   $q$ INSERT INTO public.orders(customer_id, store_id, status, total) SELECT '00000000-0000-0000-0000-0000000000c1', id, 'Entregado', 1 FROM public.stores LIMIT 1 $q$, NOT :attack);
 SELECT test.run('A3 cliente cancela un pedido YA en preparación ' || CASE WHEN :attack THEN '(vulnerable)' ELSE '-> bloqueado' END,
   'authenticated', '00000000-0000-0000-0000-0000000000c1',
-  $q$ UPDATE public.orders SET status = 'Cancelado' WHERE id = '00000000-0000-0000-0000-00000000f002' $q$, NOT :attack);
+  $q$ UPDATE public.orders SET status = 'Cancelado' WHERE id = '00000000-0000-0000-0000-00000000f002' $q$, false);
+SELECT test.assert('A3 el pedido en preparación ' || CASE WHEN :attack THEN 'quedó Cancelado (vulnerable)' ELSE 'sigue en preparación' END,
+  (SELECT status FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f002') = CASE WHEN :attack THEN 'Cancelado' ELSE 'En preparación' END);
 UPDATE public.orders SET status = 'En preparación' WHERE id='00000000-0000-0000-0000-00000000f002';
 -- Un cliente no puede tocar el pedido de otro (RLS: 0 filas, sin efecto)
 SELECT test.run('A3 cliente C2 intenta tocar el pedido de C1 (sin efecto)', 'authenticated', '00000000-0000-0000-0000-0000000000c2',
   $q$ UPDATE public.orders SET total = 1 WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, false);
 SELECT test.assert('A3 el pedido de C1 sigue intacto tras el intento de C2', (SELECT total FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f001')=50000);
 -- LEGÍTIMO cliente
-SELECT test.run('LEGÍTIMO cliente crea un pedido pendiente', 'authenticated', '00000000-0000-0000-0000-0000000000c1',
-  $q$ INSERT INTO public.orders(customer_id, store_id, status, total, delivery_address, payment_method) SELECT '00000000-0000-0000-0000-0000000000c1', id, 'Pendiente de pago en efectivo', 12000, 'Calle 5', 'efectivo' FROM public.stores LIMIT 1 $q$, false);
-SELECT test.run('LEGÍTIMO cliente cancela su pedido pendiente', 'authenticated', '00000000-0000-0000-0000-0000000000c1',
-  $q$ UPDATE public.orders SET status = 'Cancelado' WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, false);
+SELECT test.run('A3 cliente ' || CASE WHEN :after THEN 'ya no crea pedidos directo (solo con create_order)' ELSE 'crea un pedido pendiente (vulnerable: total libre)' END, 'authenticated', '00000000-0000-0000-0000-0000000000c1',
+  $q$ INSERT INTO public.orders(customer_id, store_id, status, total, delivery_address, payment_method) SELECT '00000000-0000-0000-0000-0000000000c1', id, 'Pendiente de pago en efectivo', 12000, 'Calle 5', 'efectivo' FROM public.stores LIMIT 1 $q$, :after);
+\if :after
+  SELECT test.run('LEGÍTIMO cliente cancela su pedido pendiente (cancel_order)', 'authenticated', '00000000-0000-0000-0000-0000000000c1',
+    $q$ SELECT public.cancel_order('00000000-0000-0000-0000-00000000f001', 'prueba') $q$, false);
+\else
+  SELECT test.run('LEGÍTIMO cliente cancela su pedido pendiente', 'authenticated', '00000000-0000-0000-0000-0000000000c1',
+    $q$ UPDATE public.orders SET status = 'Cancelado' WHERE id = '00000000-0000-0000-0000-00000000f001' $q$, false);
+\endif
 SELECT test.assert('LEGÍTIMO el pedido quedó Cancelado', (SELECT status FROM public.orders WHERE id='00000000-0000-0000-0000-00000000f001')='Cancelado');
 -- LEGÍTIMO dueño de tienda
 SELECT test.run('LEGÍTIMO dueño confirma un pedido', 'authenticated', '00000000-0000-0000-0000-0000000000b1',
@@ -195,6 +210,7 @@ DELETE FROM public.deliveries;
   \ir test_client_errors.sql
   \ir test_release_order.sql
   \ir test_admin_delete_account.sql
+  \ir test_state_machine.sql
 \endif
 
 -- ================================= resultado =================================
