@@ -83,6 +83,14 @@ FROM (
                  WHERE n.nspname = 'public' AND p.proname = 'create_order'
                    AND pg_get_function_identity_arguments(p.oid) LIKE '%p_client_key%')
         AND EXISTS (SELECT 1 FROM information_schema.columns
-                     WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'client_key'))
+                     WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'client_key')),
+    (20, '20261025_driver_privacy_and_coupons (el domiciliario solo ve lo necesario; cupones protegidos)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'get_available_orders')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'get_my_active_delivery')
+        AND NOT EXISTS (SELECT 1 FROM pg_policies
+                         WHERE schemaname = 'public' AND tablename = 'orders'
+                           AND policyname = 'Allow delivery personnel to see available orders'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

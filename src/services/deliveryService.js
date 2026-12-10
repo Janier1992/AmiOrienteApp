@@ -38,9 +38,6 @@ import { crearManejadorDeErrores } from '@/lib/serviceError';
 // CONSTANTES DEL MÓDULO
 // =============================================================================
 
-/** Estados de pedido elegibles para asignar a un domiciliario: solo los que el negocio dejó listos. */
-const ESTADOS_DISPONIBLES_PARA_ENTREGA = ['Listo para recogida'];
-
 /** Estados de entrega */
 const ESTADOS_ENTREGA = {
   BUSCANDO: 'Buscando',
@@ -99,46 +96,22 @@ export const deliveryService = {
    */
   async obtenerPedidosDisponibles() {
     try {
-      // Primero obtenemos pedidos que están listos
-      const { data: pedidosListos, error } = await supabase
-        .from('orders')
-        .select(`
-          id, 
-          created_at, 
-          total, 
-          status, 
-          delivery_address,
-          delivery_lat,
-          delivery_lng,
-          stores (id, name, address, contact_phone),
-          profiles (full_name, phone)
-        `)
-        .in('status', ESTADOS_DISPONIBLES_PARA_ENTREGA)
-        .order('created_at', { ascending: false });
-
+      // La función del servidor (get_available_orders) devuelve solo lo que un domiciliario puede ver
+      // ANTES de aceptar: tienda, zona, valor del domicilio y lo que ganaría. La dirección y los
+      // datos del cliente llegan al aceptar (ver obtenerEntregaActual).
+      const { data, error } = await supabase.rpc('get_available_orders');
       if (error) {
         manejarError(error, ERRORES.PEDIDOS_NO_CARGADOS);
       }
-
-      // Filtrar pedidos que ya tienen una entrega asignada
-      // Esto se haría idealmente con una subconsulta, pero por simplicidad:
-      const pedidosSinAsignar = [];
-
-      for (const pedido of (pedidosListos || [])) {
-        const { data: entrega } = await supabase
-          .from('deliveries')
-          .select('id')
-          .eq('order_id', pedido.id)
-          .in('status', [ESTADOS_ENTREGA.ASIGNADO, ESTADOS_ENTREGA.RECOGIDO, ESTADOS_ENTREGA.EN_CAMINO])
-          .maybeSingle();
-
-        // Si no tiene entrega activa, está disponible
-        if (!entrega) {
-          pedidosSinAsignar.push(pedido);
-        }
-      }
-
-      return pedidosSinAsignar;
+      return (data || []).map((fila) => ({
+        id: fila.order_id,
+        created_at: fila.ordered_at,
+        stores: { id: fila.store_id, name: fila.store_name, address: fila.store_address },
+        zone_name: fila.zone_name,
+        delivery_fee: Number(fila.delivery_fee) || 0,
+        driver_earning: Number(fila.driver_earning) || 0,
+        pay_cash: Boolean(fila.pay_cash),
+      }));
     } catch (error) {
       manejarError(error, ERRORES.PEDIDOS_NO_CARGADOS);
     }
@@ -165,43 +138,19 @@ export const deliveryService = {
     validarId(idDomiciliario, 'ID del domiciliario');
 
     try {
-      const { data: entregaActiva, error } = await supabase
-        .from('deliveries')
-        .select(`
-          *,
-          orders (
-            id, 
-            total, 
-            status, 
-            delivery_address,
-            delivery_lat,
-            delivery_lng,
-            created_at,
-            stores (name, address, contact_phone),
-            profiles (full_name, phone),
-            order_items (quantity, products!order_items_product_id_fkey(name))
-          )
-        `)
-        .eq('delivery_person_id', idDomiciliario)
-        .in('status', [ESTADOS_ENTREGA.ASIGNADO, ESTADOS_ENTREGA.RECOGIDO, ESTADOS_ENTREGA.EN_CAMINO])
-        .order('created_at', { ascending: false })
-        .maybeSingle();
-
+      // get_my_active_delivery (servidor) entrega la entrega propia con los datos de su pedido:
+      // el domiciliario no puede leer la tabla de pedidos directamente.
+      const { data, error } = await supabase.rpc('get_my_active_delivery');
       if (error) {
         console.error('[deliveryService] Error obteniendo entrega actual:', error);
         return null;
       }
-
-      return entregaActiva;
+      return data || null;
     } catch (error) {
       console.error('[deliveryService] Error inesperado:', error);
       return null;
     }
   },
-
-  // ---------------------------------------------------------------------------
-  // GESTIÓN DE ENTREGAS
-  // ---------------------------------------------------------------------------
 
   /**
    * Acepta un pedido para entrega. Crea un registro en la tabla 'deliveries'.
@@ -476,33 +425,12 @@ export const deliveryService = {
     validarId(idDomiciliario, 'ID del domiciliario');
 
     try {
-      const { data: historial, error } = await supabase
-        .from('deliveries')
-        .select(`
-          *,
-          orders (
-            total,
-            delivery_fee,
-            delivery_address,
-            stores (name)
-          ),
-          delivery_payouts (
-            amount,
-            status,
-            paid_at
-          )
-        `)
-        .eq('delivery_person_id', idDomiciliario)
-        .eq('status', ESTADOS_ENTREGA.ENTREGADO)
-        .order('delivered_at', { ascending: false })
-        .limit(limite);
-
+      const { data, error } = await supabase.rpc('get_my_delivery_history', { p_limit: limite });
       if (error) {
         console.error('[deliveryService] Error:', error);
         return [];
       }
-
-      return historial || [];
+      return data || [];
     } catch (error) {
       console.error('[deliveryService] Error:', error);
       return [];
