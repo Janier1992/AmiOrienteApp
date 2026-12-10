@@ -126,17 +126,20 @@ const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder, onPicked
             </div>
           </div>
           <DeliveryMap delivery={order.deliveries} />
-          <div className="flex justify-end items-center mt-4 gap-2">
+          <div className="mt-4 space-y-2">
+            {/* El chat va en su propia fila para que en el celular nunca quede fuera de pantalla. */}
+            <div className="[&>button]:w-full"><OrderChat orderId={order.id} status={order.status} role="domiciliario" /></div>
+          <div className="flex flex-wrap justify-end items-center gap-2">
             <a href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(order.deliveries?.pickup_address || '')}&destination=${encodeURIComponent(order.deliveries?.delivery_address || '')}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm" disabled={!order.deliveries?.pickup_address || !order.deliveries?.delivery_address}><Navigation className="h-4 w-4 mr-2" />Navegar</Button>
             </a>
-            <OrderChat orderId={order.id} status={order.status} role="domiciliario" />
             <LlamarCliente orderId={order.id} />
             {onReleaseOrder && <DevolverPedido order={order} onRelease={onReleaseOrder} />}
             {onPickedUp && order.deliveries?.status === 'Asignado' && (
               <Button size="sm" variant="outline" onClick={() => onPickedUp(order.id)}><Package className="h-4 w-4 mr-2" />Ya recogí el pedido</Button>
             )}
             <Button size="sm" className="bg-green-700 text-white hover:bg-green-800" onClick={() => onCompleteOrder(order.id)}><Check className="h-4 w-4 mr-2" />Completar</Button>
+          </div>
           </div>
         </Card>
       ))}

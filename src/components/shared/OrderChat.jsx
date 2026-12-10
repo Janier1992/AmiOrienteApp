@@ -38,7 +38,7 @@ const OrderChat = ({ orderId, status, role, otraParte = role === 'cliente' ? 'tu
   // Avisa de un mensaje nuevo cuando la conversación está cerrada en pantalla.
   useEffect(() => {
     if (!visible && noLeidos > noLeidosPrevios.current) {
-      toast({ title: `Mensaje de ${otraParte}`, description: 'Ábrelo en «Mensajes».' });
+      toast({ title: `Mensaje ${otraParte.replace(/^el /, 'del ').replace(/^tu /, 'de tu ')}`, description: 'Ábrelo en «Mensajes».' });
     }
     noLeidosPrevios.current = noLeidos;
   }, [noLeidos, visible, otraParte]);
