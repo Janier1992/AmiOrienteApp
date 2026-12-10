@@ -1,7 +1,7 @@
 # Estado del proyecto AmiOriente
 
 Documento de traspaso: qué funciona, cómo se verificó y qué falta para comercializar.
-Última revisión: 28 de octubre de 2026.
+Última revisión: 2 de diciembre de 2026. Para llevarla a campo, ver `docs/PILOTO.md`.
 
 ## Cómo se verifica
 - `npm run lint`, `npm test`, `npm run build` (también corren en el CI antes de desplegar).
@@ -23,7 +23,7 @@ Documento de traspaso: qué funciona, cómo se verificó y qué falta para comer
 
 ## Seguridad y base de datos (octubre 2026)
 Auditoría en `docs/AUDITORIA_SUPABASE_2026-10-07.md`. Las correcciones están en `database_updates/` y **deben aplicarse en Supabase en este orden** (todas idempotentes; hacer backup antes):
-`20261007_*` (columnas faltantes, RLS de domiciliario, `create_order`, endurecimiento por lotes, stock, TRUNCATE) → `20261008_security_critical_fixes.sql` → `20261008_delivery_status_rpc.sql` → `20261009_teams_plans_commissions.sql` → `20261010_legal_consents.sql` → `20261011_driver_declarations.sql` → `20261012_accept_order_requires_declaration.sql` → `20261013_driver_photo.sql` → `20261014_cancel_order_and_realtime.sql` → `20261015_order_chat.sql` → `20261016_chat_reports_admin.sql` → `20261017_driver_contact_and_location.sql`.
+`20261007_*` (columnas faltantes, RLS de domiciliario, `create_order`, endurecimiento por lotes, stock, TRUNCATE) → `20261008_security_critical_fixes.sql` → `20261008_delivery_status_rpc.sql` → `20261009_teams_plans_commissions.sql` → `20261010_legal_consents.sql` → `20261011_driver_declarations.sql` → `20261012_accept_order_requires_declaration.sql` → `20261013_driver_photo.sql` → `20261014_cancel_order_and_realtime.sql` → `20261015_order_chat.sql` → `20261016_chat_reports_admin.sql` → `20261017_driver_contact_and_location.sql` → `20261018_client_error_log.sql` → `20261019_client_error_log_hardening.sql`. Para saber cuáles ya están aplicadas: `docs/supabase/03_verificar_migraciones.sql` (solo lectura).
 - El total del pedido, la comisión y el rol se calculan o protegen en el servidor (`create_order`, disparadores `protect_*`); el navegador no puede alterarlos.
 - Flujo del domiciliario: aceptar usa `accept_order` (exige declaración firmada y fotografía) y avanzar/cerrar usa `update_delivery_status`.
 - Cancelar usa `cancel_order`: valida quién y en qué estado, y devuelve el inventario una sola vez. La tabla `orders` debe estar en la publicación `supabase_realtime` (la migración lo asegura).
@@ -54,8 +54,15 @@ Auditoría en `docs/AUDITORIA_SUPABASE_2026-10-07.md`. Las correcciones están e
 
 ## Calidad automática
 - En cada pull request corre el CI (`.github/workflows/ci.yml`) con tres revisiones: **verificar** (lint, `npm test`, compilación y alerta de seguridad bloqueante para vulnerabilidades altas en producción), **base-de-datos** (`tools/db-test/run.sh` contra un PostgreSQL desechable) y **secretos** (búsqueda de claves subidas por error). El despliegue repite lint, pruebas y compilación.
-- Dependencias de producción: 0 alertas altas (`npm audit --omit=dev`). Quedan 5 moderadas; la de `react-router` (redirección abierta con barra invertida) solo se corrige pasando a la versión 7 (migración mayor, pendiente). Mientras tanto, `src/lib/authRoutes.js` solo acepta rutas internas en `?redirect=` y rechaza `//` y `/\\`.
-- Servicios con pruebas: pedidos, entrega, caja, equipo, planes, declaraciones del domiciliario, clientes (parcial), negocios (`storeService`, con un Supabase simulado en `src/services/__tests__/helpers/`) y tienda de ropa. **Sin pruebas todavía:** administración, soporte y los servicios por nicho (agro, farmacia). La autenticación vive en `src/contexts/SupabaseAuthContext.jsx` (sin pruebas propias).
+- Dependencias de producción: **0 alertas** (`npm audit --omit=dev`, 2 de diciembre). `react-router-dom` pasó a la versión 7 (cerraba las alertas de redirección abierta y de expresiones lentas); `cross-spawn` y `ws` se actualizaron dentro de su versión. Además, `src/lib/authRoutes.js` solo acepta rutas internas en `?redirect=` y rechaza `//`, la barra invertida y los caracteres de control (tabulador, saltos de línea), en cualquier posición. Las alertas que quedan son de herramientas de desarrollo (Vite 4, ESLint 8): no llegan al navegador; su actualización es mayor y queda para después del piloto.
+- Servicios con pruebas: pedidos, entrega, caja, equipo, planes, declaraciones del domiciliario, clientes (parcial), negocios (`storeService`, con un Supabase simulado en `src/services/__tests__/helpers/`), tienda de ropa, administración, soporte, agro, farmacia, chat y registro de errores. La autenticación vive en `src/contexts/SupabaseAuthContext.jsx` (sin pruebas propias).
+- Prueba de humo en navegador real: `npm run test:e2e` (ver el encabezado de `tools/e2e/humo.cjs`; requiere Playwright instalado aparte).
+- Las pruebas tienen un tiempo límite de 15 s (`vitest.config.js`): las de pantallas completas superaban los 5 s por defecto cuando la suite corría en un equipo cargado.
+
+## Preparación del piloto (diciembre 2026)
+- **Registro de errores** (`src/lib/errorReporter.js`, migración `20261018_client_error_log.sql`): en la app publicada, las excepciones sin atrapar, las promesas rechazadas y las pantallas que fallan se envían a `log_client_error`. Se envía la ruta sin parámetros ni fragmento (puede traer tokens) y con los identificadores reemplazados, y se quitan del mensaje correos, números largos y credenciales. Máximo 10 por sesión; el servidor además descarta repeticiones (mismo error, misma persona, un minuto), más de 20 por cuenta en 10 minutos, más de 60 por hora de visitantes sin sesión y más de 300 por hora en total (`20261019_client_error_log_hardening.sql`). El administrador los ve agrupados en «Errores de la app» (`ClientErrorsPanel`) y los marca resueltos; si vuelven a ocurrir, reaparecen. Se borran a los 30 días (`pg_cron`). Sin servicios externos ni cuentas nuevas.
+- **Pantalla encendida durante la entrega** (`src/hooks/use-screen-wake-lock.js`): mientras el domiciliario comparte su ubicación, la app pide al navegador mantener la pantalla encendida y lo vuelve a pedir al regresar a la app. El panel muestra un aviso verde si lo logró o uno amarillo («mantén la app abierta») si el celular no lo permite. Con la app en segundo plano el navegador sigue pausando la ubicación: eso solo se resuelve con una app nativa.
+- **Guía del piloto** (`docs/PILOTO.md`): migraciones y configuración, recorrido con cuentas reales por perfil, rutina diaria y qué hacer si algo falla.
 - Corregido en esta etapa: la gestión de productos de la tienda de ropa y de mesas del restaurante lanzaba «Deprecated» (servicios sustitutos vacíos); ahora usan `storeService`. Las pestañas Envíos e Impuestos ya están enlazadas en el panel del negocio (solo dueño); la de Carga masiva sigue sin enlazar.
 - Convenciones y flujo de trabajo: `CONTRIBUTING.md` y plantilla de pull request. Encabezados de seguridad en `vercel.json` (la política de contenido ya se **aplica**: solo scripts propios, sin `eval`, conexiones solo a la app, Supabase y el geocodificador; una prueba automática vigila que no se debilite). Se verificó en un navegador real con las rutas públicas, sin violaciones; las pantallas con sesión (mapas, cámara) se razonaron por código pero conviene recorrerlas una vez en producción. Si algo se bloquea, la consola dice qué directiva, y basta añadir ese origen en `vercel.json`. Solo aplica en Vercel: GitHub Pages no admite encabezados propios.
 
@@ -72,14 +79,14 @@ Las pantallas de negocios, productos y turismo muestran «No pudimos cargar…»
 ## Pendiente para comercializar
 Ordenado por prioridad. Los cuatro primeros dependen de decisiones o trámites del propietario, no de código.
 1. **Persona jurídica**: razón social, NIT, dirección, teléfono y correo (variables `VITE_LEGAL_*` en el hosting; hoy los Términos y la Política muestran «pendiente»).
-2. **Revisión de un abogado** de los Términos, la Política de privacidad, la declaración del domiciliario, el consentimiento de la fotografía y el cumplimiento de la Ley 2466 / Decreto 0991 sobre seguridad social de repartidores. Ver `docs/NORMATIVA_COLOMBIA.md`.
+2. **Revisión de un abogado** de los Términos, la Política de privacidad (que debe mencionar el registro técnico de errores: cuenta, navegador y pantalla, conservado 30 días), la declaración del domiciliario, el consentimiento de la fotografía y el cumplimiento de la Ley 2466 / Decreto 0991 sobre seguridad social de repartidores. Ver `docs/NORMATIVA_COLOMBIA.md`.
 3. **Pagos en línea** (Bold u otra pasarela) y cobro automático de los planes. Hoy todo es efectivo/transferencia.
 4. **Supabase de pago** (copias de seguridad, sin pausa por inactividad, correos de confirmación sin límite del plan gratuito).
 5. **Prueba de punta a punta con cuentas reales** (cliente, negocio, domiciliario, administrador): las pruebas actuales usan una réplica local y un Supabase simulado.
 6. Cargar los primeros negocios, productos y sitios turísticos reales; confirmar precios y comisiones de los planes.
-7. Monitoreo de errores y un responsable de soporte.
+7. Un responsable de soporte y de revisar a diario «Errores de la app» (el registro ya existe; falta aplicar `20261018_client_error_log.sql` y `20261019_client_error_log_hardening.sql`). Avisos automáticos de caída del servicio, cuando el volumen lo justifique.
 8. RNBD ante la SIC y consulta a la DIAN (facturación y retenciones).
-9. Pruebas de los servicios restantes, consolidar `database_updates/` en una migración base y migrar `react-router` a la versión 7.
+9. Consolidar `database_updates/` en una migración base, un proyecto de Supabase para ensayos (staging) y pruebas de la autenticación. Actualizar las herramientas de desarrollo (Vite 4 → 5 o superior, ESLint 8 → 9) después del piloto.
 10. Consentimientos de las cuentas creadas antes de las autorizaciones (pedirlos al volver a entrar).
 11. Un cupón ya no se pierde si el pedido falla (se canjea dentro de `create_order`, en la misma transacción); queda por decidir si se devuelve al cancelar un pedido.
 12. Permisos del equipo más finos por tabla e invitaciones a correos sin cuenta.
