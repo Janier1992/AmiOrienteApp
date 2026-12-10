@@ -1,3 +1,4 @@
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -32,7 +33,7 @@ const ProductCard = ({ product }) => {
         <img
           alt={product.name}
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-          src={product.image_url || "https://images.unsplash.com/photo-1556217257-aa1d0c385e62"} />
+          src={product.image_url || imagenSinFoto} />
         {isFarmerProduct && (
           <div className="absolute top-2 left-2 soy-del-campo-badge text-xs font-bold px-2 py-1 rounded-full flex items-center">
             <Leaf className="mr-1 h-3 w-3" />

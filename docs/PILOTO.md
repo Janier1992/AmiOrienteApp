@@ -24,13 +24,15 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 11 | `20261017_driver_contact_and_location.sql` | Botón «Llamar» y borrado de la ubicación al terminar |
    | 12 | `20261018_client_error_log.sql` | Registro de errores de la app («Errores de la app» en el panel del administrador) |
    | 13 | `20261019_client_error_log_hardening.sql` | Cupo propio para visitantes sin sesión y ruta sin fragmento (revisión de seguridad); ejecutar **después** de la 12 |
+   | 14 | `20261020_drivers_only_see_ready_orders.sql` | Los domiciliarios solo ven y aceptan pedidos «Listo para recogida» |
+   | 15 | `20261021_release_order.sql` | El domiciliario puede devolver un pedido «En curso» al negocio («No puedo entregar») |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
-   los borrados automáticos de chats y errores a los 30 días. La fila 14 del verificador
-   debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 14 filas deben salir en `true`.
+   los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
+   (pg_cron) debe salir en `true`.
+5. Vuelve a ejecutar el verificador: las 16 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.
@@ -43,6 +45,8 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
   recuperar contraseña llevan a una dirección vieja.
 
 **Vercel → Settings → Environment Variables** (luego, volver a desplegar: se leen al compilar)
+- `VITE_MAPTILER_KEY`: llave de MapTiler, **restringida a tu dominio** en el panel de MapTiler. Sin ella los mapas usan
+  OpenStreetMap, que solo sirve para pruebas (ver `src/lib/maps/config.js`).
 - `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` del proyecto vigente.
 - `VITE_LEGAL_NAME`, `VITE_LEGAL_NIT`, `VITE_LEGAL_ADDRESS`, `VITE_LEGAL_PHONE`,
   `VITE_LEGAL_EMAIL`. Mientras falten, Términos y Privacidad muestran «[POR DEFINIR]».
@@ -62,6 +66,7 @@ Marca cada paso; si algo falla, revisa «Errores de la app» en el panel del adm
 - [ ] Completar el perfil (horario, dirección, teléfono) y crear 3 productos con foto y stock.
 - [ ] Configurar Envíos e Impuestos.
 - [ ] Al llegar un pedido: suena el aviso, aparece el contador y se puede confirmar y marcar «Listo para recogida».
+- [ ] Si un domiciliario devuelve un pedido: llega un aviso con el motivo (y, si ya lo había recogido, hay que marcarlo «Listo» al tenerlo de vuelta).
 
 **Domiciliario**
 - [ ] Registrarse, firmar la declaración y tomarse la foto.
@@ -69,6 +74,7 @@ Marca cada paso; si algo falla, revisa «Errores de la app» en el panel del adm
 - [ ] Con la entrega en curso aparece el aviso verde «La pantalla se mantiene encendida». Si sale el aviso amarillo, ese celular no lo permite: debe dejar la app abierta.
 - [ ] «Llamar» marca el teléfono del cliente; el chat envía y recibe mensajes.
 - [ ] Marcar recogido y entregado: el pedido pasa a «Entregado» y la ubicación deja de enviarse.
+- [ ] «No puedo entregar»: en un pedido en curso, elegir el motivo y devolverlo. Sin haberlo recogido vuelve a «Listo para recogida» (otro domiciliario lo toma); si ya lo tenía, queda «En preparación» y el negocio lo marca «Listo» al recibirlo. El negocio ve el aviso con el motivo.
 
 **Cliente**
 - [ ] Navegar como invitado, agregar al carrito, iniciar sesión y conservar el carrito.
@@ -100,7 +106,7 @@ Al terminar, borra los pedidos y las cuentas de prueba o márcalos claramente.
 | La app no carga datos («No pudimos cargar…») | Seguir «Diagnóstico» en `docs/ESTADO_DEL_PROYECTO.md` (proyecto pausado, variables, red). |
 | Una publicación nueva rompió algo | Vercel → Deployments → la publicación anterior → *Instant Rollback*. Luego se corrige con calma. |
 | El cliente no ve al domiciliario en el mapa | Pedir al domiciliario que deje la app abierta y la pantalla encendida (el aviso del panel lo indica). |
-| Un pedido quedó sin domiciliario | Llamar al negocio y a un domiciliario conocido; anotarlo en la hoja del piloto. |
+| Un pedido quedó sin domiciliario | Llamar al negocio y a un domiciliario conocido; anotarlo en la hoja del piloto. Si un domiciliario no puede entregar, usa «No puedo entregar» (el pedido vuelve al negocio). |
 | Sospecha de cuenta comprometida o abuso | Bloquear la cuenta desde Supabase → Authentication, guardar la evidencia y avisar a soporte. |
 
 ## 6. Cuándo dar el piloto por terminado

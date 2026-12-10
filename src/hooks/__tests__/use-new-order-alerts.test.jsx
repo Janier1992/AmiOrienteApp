@@ -17,6 +17,7 @@ vi.mock('@/lib/customSupabaseClient', () => {
   const channel = { on: () => channel, subscribe: () => channel };
   return { supabase: { channel: () => channel, removeChannel: vi.fn() } };
 });
+vi.mock('@/services/deliveryService', () => ({ deliveryService: { obtenerUltimaDevolucion: vi.fn().mockResolvedValue({ reason: 'Se dañó la moto' }) } }));
 vi.mock('@/lib/orderAlerts', () => ({
   getSoundPreference: () => true,
   setSoundPreference: vi.fn(),
@@ -82,5 +83,24 @@ describe('useNewOrderAlerts', () => {
     setOrders([o('a', 'Cancelado')]);
     expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Pedido cancelado' }));
     expect(mocks.chime).not.toHaveBeenCalled();
+  });
+
+  it('avisa con sonido y motivo cuando un domiciliario devuelve el pedido', async () => {
+    mountAndLoad([o('a', 'En curso')]);
+    setOrders([o('a', 'Listo para recogida')]);
+    await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Un domiciliario devolvió el pedido', description: expect.stringContaining('Se dañó la moto') })));
+    expect(mocks.chime).toHaveBeenCalledTimes(1);
+  });
+
+  it('si el domiciliario ya lo había recogido, avisa que debe marcarlo «Listo» al tenerlo de vuelta', async () => {
+    mountAndLoad([o('a', 'En curso')]);
+    setOrders([o('a', 'En preparación')]);
+    await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ description: expect.stringContaining('márcalo «Listo»') })));
+  });
+
+  it('no avisa de devolución cuando el pedido avanza normalmente a Entregado', () => {
+    mountAndLoad([o('a', 'En curso')]);
+    setOrders([o('a', 'Entregado')]);
+    expect(mocks.toast).not.toHaveBeenCalled();
   });
 });

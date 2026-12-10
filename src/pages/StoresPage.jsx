@@ -1,4 +1,5 @@
 
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { useSearchParams } from 'react-router-dom';
@@ -25,7 +26,7 @@ const StoreCard = ({ store }) => (
     <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-200 group overflow-hidden border-border rounded-2xl">
       <div className="relative h-40 overflow-hidden bg-primary/5">
         <img
-          src={store.logo_url || store.image_url || 'https://images.unsplash.com/photo-1556740758-90de2742e1e2?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80'}
+          src={store.logo_url || store.image_url || imagenSinFoto}
           alt={store.name}
           className="w-full h-full object-cover"
         />

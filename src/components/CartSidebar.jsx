@@ -1,3 +1,4 @@
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -66,7 +67,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                     {items.map(item => (
                                         <div key={item.id} className="flex items-start space-x-4">
                                             <div className="w-20 h-20 rounded-lg overflow-hidden border border-border">
-                                              <img alt={item.name} className="w-full h-full object-cover" src={item.image_url || "https://images.unsplash.com/photo-1638428355339-3ae4ae63bf4e"} />
+                                              <img alt={item.name} className="w-full h-full object-cover" src={item.image_url || imagenSinFoto} />
                                             </div>
                                             <div className="flex-grow">
                                                 <h4 className="font-semibold text-foreground">{item.name}</h4>

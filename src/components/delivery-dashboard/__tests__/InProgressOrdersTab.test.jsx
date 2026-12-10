@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import InProgressOrdersTab from '../InProgressOrdersTab';
 import { deliveryService } from '@/services/deliveryService';
 
@@ -39,5 +39,37 @@ describe('InProgressOrdersTab · botón Llamar', () => {
     render(<InProgressOrdersTab orders={[pedido]} onCompleteOrder={() => {}} />);
     await waitFor(() => expect(deliveryService.obtenerContactoDelCliente).toHaveBeenCalled());
     expect(botonLlamar().disabled).toBe(true);
+  });
+});
+
+describe('InProgressOrdersTab · No puedo entregar', () => {
+  beforeEach(() => deliveryService.obtenerContactoDelCliente.mockResolvedValue(null));
+
+  it('no muestra el botón si el panel no maneja devoluciones', () => {
+    render(<InProgressOrdersTab orders={[pedido]} onCompleteOrder={() => {}} />);
+    expect(screen.queryByRole('button', { name: /no puedo entregar/i })).toBeNull();
+  });
+
+  it('exige un motivo y devuelve el pedido con el motivo y si ya lo recogió', async () => {
+    const onRelease = vi.fn().mockResolvedValue('Listo para recogida');
+    render(<InProgressOrdersTab orders={[pedido]} onCompleteOrder={() => {}} onReleaseOrder={onRelease} />);
+    fireEvent.click(screen.getByRole('button', { name: /no puedo entregar/i }));
+    const confirmar = screen.getByRole('button', { name: /devolver pedido/i });
+    expect(confirmar.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /se me dañó la moto/i }));
+    fireEvent.click(screen.getByLabelText(/ya recogí el pedido/i));
+    expect(confirmar.disabled).toBe(false);
+    fireEvent.click(confirmar);
+    await waitFor(() => expect(onRelease).toHaveBeenCalledWith(pedido.id, 'Se me dañó la moto o el vehículo', true));
+  });
+
+  it('si falla la devolución deja el diálogo abierto para reintentar', async () => {
+    const onRelease = vi.fn().mockRejectedValue(new Error('sin conexión'));
+    render(<InProgressOrdersTab orders={[pedido]} onCompleteOrder={() => {}} onReleaseOrder={onRelease} />);
+    fireEvent.click(screen.getByRole('button', { name: /no puedo entregar/i }));
+    fireEvent.change(screen.getByLabelText('Motivo'), { target: { value: 'Emergencia' } });
+    fireEvent.click(screen.getByRole('button', { name: /devolver pedido/i }));
+    await waitFor(() => expect(onRelease).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: /devolver pedido/i })).toBeTruthy();
   });
 });

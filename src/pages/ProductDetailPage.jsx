@@ -1,4 +1,5 @@
 
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import WishlistButton from '@/components/shared/WishlistButton';
@@ -81,7 +82,7 @@ const ProductDetailPage = () => {
         <div className="grid md:grid-cols-2 gap-8">
           <Card className="overflow-hidden">
             <img
-              src={product.image_url || "https://images.unsplash.com/photo-1556217257-aa1d0c385e62"}
+              src={product.image_url || imagenSinFoto}
               alt={product.name}
               className="w-full h-80 object-cover"
             />

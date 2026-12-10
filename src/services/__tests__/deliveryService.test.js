@@ -2,12 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { deliveryService } from '../deliveryService';
 
 let rpcError = null;
+let releaseResult = { data: { reason: 'Se dañó la moto', picked_up: false }, error: null };
 const mockRpc = vi.fn();
 
 vi.mock('@/lib/customSupabaseClient', () => ({
     supabase: {
         rpc: (...a) => mockRpc(...a),
         from: (table) => {
+            if (table === 'delivery_releases') {
+                return { select: () => ({ eq: () => ({ order: () => ({ limit: () => ({ maybeSingle: () => Promise.resolve(releaseResult) }) }) }) }) };
+            }
             if (table !== 'deliveries') throw new Error(`Tabla inesperada: ${table}`);
             return { select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: { id: 'd1' } }) }) }) };
         },
@@ -18,7 +22,7 @@ beforeEach(() => {
     rpcError = null;
     vi.clearAllMocks();
     mockRpc.mockImplementation((fn) =>
-        Promise.resolve(rpcError ? { data: null, error: rpcError } : { data: fn === 'update_delivery_status' ? { id: 'd1', status: 'Entregado' } : null, error: null })
+        Promise.resolve(rpcError ? { data: null, error: rpcError } : { data: fn === 'update_delivery_status' ? { id: 'd1', status: 'Entregado' } : fn === 'release_order' ? 'Listo para recogida' : null, error: null })
     );
 });
 
@@ -83,5 +87,39 @@ describe('deliveryService.obtenerContactoDelCliente', () => {
         await expect(deliveryService.obtenerContactoDelCliente('')).rejects.toThrow(/requerido/);
         mockRpc.mockResolvedValue({ data: null, error: { message: 'Debes iniciar sesión.' } });
         await expect(deliveryService.obtenerContactoDelCliente('order-1')).rejects.toThrow('Debes iniciar sesión.');
+    });
+});
+
+describe('deliveryService.soltarEntrega', () => {
+    it('devuelve el pedido mediante release_order con el motivo', async () => {
+        const nuevo = await deliveryService.soltarEntrega('order-1', '  Se dañó la moto  ', true);
+        expect(mockRpc).toHaveBeenCalledWith('release_order', { p_order_id: 'order-1', p_reason: 'Se dañó la moto', p_picked_up: true });
+        expect(nuevo).toBe('Listo para recogida');
+    });
+
+    it('exige un motivo y no llama al servidor sin él', async () => {
+        await expect(deliveryService.soltarEntrega('order-1', '  ')).rejects.toThrow('por qué');
+        await expect(deliveryService.soltarEntrega('', 'motivo válido')).rejects.toThrow();
+        expect(mockRpc).not.toHaveBeenCalled();
+    });
+
+    it('rechaza motivos de más de 300 caracteres', async () => {
+        await expect(deliveryService.soltarEntrega('order-1', 'x'.repeat(301))).rejects.toThrow('demasiado largo');
+    });
+
+    it('propaga el error del servidor (la entrega no es suya)', async () => {
+        rpcError = { code: '42501', message: 'Esta entrega no es tuya.' };
+        await expect(deliveryService.soltarEntrega('order-1', 'motivo válido')).rejects.toThrow();
+    });
+});
+
+describe('deliveryService.obtenerUltimaDevolucion', () => {
+    it('devuelve el último motivo', async () => {
+        expect((await deliveryService.obtenerUltimaDevolucion('order-1')).reason).toBe('Se dañó la moto');
+    });
+    it('devuelve null si no hay o si falla (sin romper el aviso)', async () => {
+        releaseResult = { data: null, error: { message: 'x' } };
+        expect(await deliveryService.obtenerUltimaDevolucion('order-1')).toBeNull();
+        releaseResult = { data: { reason: 'Se dañó la moto', picked_up: false }, error: null };
     });
 });

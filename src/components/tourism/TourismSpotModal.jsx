@@ -39,11 +39,13 @@ const TourismSpotModal = ({ spot, isOpen, onClose }) => {
         
         {/* Left Side: Image & Title */}
         <div className="w-full md:w-5/12 relative h-48 md:h-auto shrink-0">
-          <img 
-            alt={spot.name}
-            className="h-full w-full object-cover"
-            src={spot.image_urls?.[0] || "https://images.unsplash.com/photo-1702403847682-160bc0851819"} 
-          />
+          {spot.image_urls?.[0] ? (
+            <img alt={spot.name} className="h-full w-full object-cover" src={spot.image_urls[0]} />
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-primary/80 to-slate-800 flex items-center justify-center" role="img" aria-label={spot.name}>
+              <MapPin className="h-12 w-12 text-white/70" />
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent md:bg-gradient-to-r md:from-transparent md:to-black/10"></div>
           <div className="absolute bottom-4 left-4 right-4 text-white">
             <h2 className="text-2xl font-bold leading-tight mb-1">{spot.name}</h2>

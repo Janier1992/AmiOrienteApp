@@ -1,4 +1,5 @@
 
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet';
 import { Map as MapIcon, Hotel, Utensils, Landmark, Mountain, Star, Search, Loader2, MapPin } from 'lucide-react';
@@ -36,7 +37,7 @@ const TourismCard = ({ spot, onSelect }) => (
         <img 
           alt={spot.name}
           className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
-          src={spot.image_urls?.[0] || "https://images.unsplash.com/photo-1594201504659-ab3fb7db00dc"} 
+          src={spot.image_urls?.[0] || imagenSinFoto} 
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />

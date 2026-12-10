@@ -56,7 +56,15 @@ FROM (
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'log_client_error'
                    AND pg_get_functiondef(p.oid) LIKE '%>= 60%')),
-    (14, 'pg_cron activa (borrado automático de chats y errores a los 30 días)',
+    (14, '20261020_drivers_only_see_ready_orders (los domiciliarios solo ven pedidos «Listo para recogida»)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'accept_order'
+                   AND pg_get_functiondef(p.oid) LIKE '%<> ''Listo para recogida''%')),
+    (15, '20261021_release_order (el domiciliario puede devolver un pedido «En curso»)',
+        to_regclass('public.delivery_releases') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'release_order')),
+    (16, 'pg_cron activa (borrado automático de chats y errores a los 30 días)',
         EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

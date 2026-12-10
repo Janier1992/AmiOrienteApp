@@ -193,6 +193,7 @@ DELETE FROM public.deliveries;
   \ir test_chat_reports_admin.sql
   \ir test_driver_contact_location.sql
   \ir test_client_errors.sql
+  \ir test_release_order.sql
 \endif
 
 -- ================================= resultado =================================

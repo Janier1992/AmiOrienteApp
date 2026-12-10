@@ -67,8 +67,8 @@ EXC = [
      '<b>Negocio:</b> pulsa Cancelar con el motivo y avisa al cliente si es necesario.'),
     ('c n d', 'Nadie toma un pedido «Listo»', 'El pedido sigue en «Listo para recogida» y visible en «Disponibles».',
      '<b>Operador:</b> avisa a los domiciliarios conectados. <b>Negocio:</b> si tarda demasiado, puede cancelarlo (aún no está en curso). <b>Cliente:</b> puede llamar al negocio.'),
-    ('c n d', 'El domiciliario no puede completar un pedido «En curso»', 'La app no tiene hoy un botón para soltar un pedido ya aceptado, y «En curso» no se cancela desde la app.',
-     '<b>Domiciliario / negocio / cliente:</b> avisan a Soporte (el operador). <b>Administración:</b> contacta al equipo técnico de SYNFLOW IA, que puede resolverlo.'),
+    ('c n d', 'El domiciliario no puede entregar un pedido «En curso»', 'El domiciliario pulsa «No puedo entregar», elige el motivo e indica si ya recogió el pedido. El pedido vuelve al negocio: a «Listo para recogida» (si no lo había recogido) o a «En preparación» (si ya lo tenía). Todos ven el cambio de estado.',
+     '<b>Domiciliario:</b> devuelve el pedido desde su panel. <b>Negocio:</b> recibe un aviso con el motivo; si quedó «En preparación», lo marca «Listo» cuando tenga el producto de vuelta. <b>Cliente:</b> espera el nuevo domiciliario o llama al negocio. Si la app falla, avisan a Soporte.'),
     ('c d', 'El cliente no está o no contesta', 'El domiciliario puede usar Mensajes y Llamar.',
      '<b>Domiciliario:</b> intenta por chat y por llamada. El operador define cuánto esperar y qué hacer con el pedido. <b>Cliente:</b> mantén el teléfono a mano mientras llega.'),
     ('c d', 'Un mensaje del chat es abusivo o hay un conflicto', 'El botón «Reportar esta conversación» la envía al equipo de administración y la conserva hasta que se resuelva.',
@@ -197,7 +197,7 @@ def manual_cliente():
         + '<div class="nota"><b class="t">No compartas datos sensibles</b>Ni contraseñas, ni códigos de verificación, ni datos bancarios por el chat. AmiOriente nunca los pide.</div>')))
     ch.append(('menu', 'Tu cuenta: el menú del cliente', kick(B('c12b'), 'menu', 'Tu cuenta', 'Tu cuenta: el menú del cliente').replace('<section class="cap" style="break-before:auto">', '<section class="cap"><div class="kicker">@@menu@@ · Tu cuenta</div><h1>Tu cuenta: el menú del cliente</h1>').replace('<h3>Mi cuenta: el menú del cliente</h3>', '')))
     ch.append(('problemas', 'Si algo sale mal', nuevo('problemas', 'Excepciones', 'Si algo sale mal',
-        'No todos los pedidos salen perfectos. Esto es lo que pasa y qué puedes hacer. Cuando tu pedido ya va «En curso», solo Soporte puede resolver un problema.',
+        'No todos los pedidos salen perfectos. Esto es lo que pasa y qué puedes hacer. Si tu pedido ya va «En curso» y el domiciliario no puede entregarlo, lo devuelve al negocio; cualquier otro problema lo resuelve Soporte.',
         excepciones('c') + box('Cómo contactar a Soporte', 'Escribe al canal de soporte del operador de tu zona (aparece en la hoja de referencia al final) y cuenta <b>qué pasó, cuándo y el número de tu pedido</b>; si puedes, adjunta una captura de pantalla.'))))
     ch.append(('faq', 'Preguntas frecuentes y tus datos', nuevo('faq', 'Ayuda', 'Preguntas frecuentes y tus datos', '',
         '<div class="dos"><div><h3>Preguntas frecuentes</h3>'
@@ -282,7 +282,7 @@ def manual_negocio():
         + '<h3>Pregúntale a tu operador</h3>' + checks(['Quién cobra el efectivo al cliente (el domiciliario o tú) y cuándo se entrega el dinero.', 'Cada cuánto se liquida a los domiciliarios (por entrega, diario o semanal).', 'Qué pasa si el cliente no paga o si un pedido se pierde o se daña.', 'Qué zonas y horarios cubre el servicio.'])
         + '<p style="font-size:8.5pt;color:#6b7280">La tarifa de servicio, el domicilio base, el reparto 70/30 y los planes solo cambian a solicitud del operador con SYNFLOW IA.</p>')))
     ch.append(('problemas', 'Si algo sale mal', nuevo('problemas', 'Excepciones', 'Si algo sale mal',
-        'Qué pasa y quién actúa en las situaciones más comunes. Cuando el pedido ya está «En curso», solo Soporte puede resolver un problema.',
+        'Qué pasa y quién actúa en las situaciones más comunes. Cuando el pedido ya está «En curso», el domiciliario puede devolverlo al negocio; los demás problemas los resuelve Soporte.',
         excepciones('n') + box('Cómo contactar a Soporte', 'Desde tu panel abre <b>Soporte</b>, describe el problema (qué pasó, cuándo, número del pedido) y llega al equipo de administración. También puedes usar el canal que te dio el operador.'))))
     ch.append(('faq', 'Preguntas frecuentes y glosario', nuevo('faq', 'Ayuda', 'Preguntas frecuentes y glosario', '',
         '<div class="dos"><div><h3>Preguntas frecuentes</h3>'
@@ -299,7 +299,7 @@ def manual_negocio():
             ['Liquidación', 'Lo que debes pagar al domiciliario por una entrega (70 % del domicilio).'], ['Módulo', 'Cada sección de tu panel (Productos, Finanzas, Equipo…).'],
             ['Operador', 'Quien administra AmiOriente en la región.'], ['PWA', 'Web que se instala en el celular o computador como una app.']], ['30%', '70%']) + '</div></div>')))
     anexo = hoja(None, [
-        tarjeta('Tu flujo', checks(['<b>Confirmar → Preparar → Listo.</b>', 'Puedes cancelar hasta «Listo para recogida»; usa «Cancelar», no la papelera.', 'En curso: ya no se cancela desde la app.', 'Marca «Listo» solo cuando esté listo.'])),
+        tarjeta('Tu flujo', checks(['<b>Confirmar → Preparar → Listo.</b>', 'Puedes cancelar hasta «Listo para recogida»; usa «Cancelar», no la papelera.', 'En curso: ya no se cancela; si el domiciliario no puede entregar, lo devuelve y te llega un aviso.', 'Marca «Listo» solo cuando esté listo.'])),
         tarjeta('Avisos', checks(['Sonido activado.', 'Avisos del navegador activados.', 'Contador junto a «Pedidos»/«Comandas».'])),
         tarjeta('Dinero', checks(['Productos: efectivo al recibir.', 'Domicilio: 70 % domiciliario · 30 % plataforma.', 'Pagas y marcas «Marcar pagado» en Finanzas.', 'Comisión: 10 % Básico · 0 % Profesional.'])),
         tarjeta('Equipo', checks(['Dueño: todo.', 'Administrador: opera negocio y equipo.', 'Colaborador: pedidos, productos y caja.'])),
@@ -343,6 +343,7 @@ def manual_dom():
         + tel(('d-encurso', 'Tu entrega en curso: Navegar, Mensajes, Llamar y Completar.'), ('c-chat', 'Conversación con el cliente, con respuestas rápidas.'))
         + CHAT_TABLA + UBICACION
         + '<h3>El cobro al recibir</h3><p>El cliente paga <b>en efectivo al recibir</b>. Hoy la plataforma no mueve dinero: solo registra el pedido, el valor y tu liquidación. Pregunta a tu operador quién cobra el efectivo (tú o el negocio) y cómo se entrega ese dinero.</p>'
+        + box('Si no puedes entregar', 'Pulsa <b>«No puedo entregar»</b> en el pedido, elige el motivo y marca si <b>ya recogiste</b> el pedido. Si no lo habías recogido, vuelve a «Listo para recogida» y otro domiciliario puede tomarlo. Si ya lo tenías, llévalo de vuelta al negocio: queda en «En preparación» y el negocio lo marca «Listo» cuando lo reciba. El negocio ve tu motivo y se borra el chat de esa entrega.', 'aviso')
         + '<div class="nota"><b class="t">No compartas datos sensibles</b>Ni contraseñas, ni códigos de verificación, ni datos bancarios por el chat. AmiOriente nunca los pide.</div>')))
     cierre = nuevo('cierre', 'Paso 3', 'Cierre y tus ganancias',
         'Al pulsar «Completar» el pedido queda entregado y el sistema deja listo todo lo que viene después.',
@@ -357,7 +358,7 @@ def manual_dom():
         + box('Si no te han pagado', 'Cobra primero al negocio con tu lista de «Pendiente de pago». Si no se resuelve, avisa al operador por el canal de Soporte.', 'aviso'))
     ch.append(('cierre', 'Cierre y tus ganancias', cierre))
     ch.append(('problemas', 'Si algo sale mal', nuevo('problemas', 'Excepciones', 'Si algo sale mal',
-        'Qué pasa y quién actúa. Cuando el pedido ya está «En curso», la app no tiene un botón para soltarlo: avisa a Soporte.',
+        'Qué pasa y quién actúa. Si no puedes entregar un pedido «En curso», devuélvelo al negocio con el botón «No puedo entregar».',
         excepciones('d') + box('Cómo contactar a Soporte', 'Escribe al canal de soporte del operador (aparece en la hoja de referencia al final) con <b>qué pasó, cuándo, el número del pedido</b> y, si puedes, una captura.'))))
     ch.append(('faq', 'Preguntas frecuentes y glosario', nuevo('faq', 'Ayuda', 'Preguntas frecuentes y glosario', '',
         '<div class="dos"><div><h3>Preguntas frecuentes</h3>'
@@ -365,7 +366,7 @@ def manual_dom():
         '<p><b>¿Qué pasa si otro acepta primero?</b> La app avisa y el pedido sale de tu lista.</p>'
         '<p><b>¿Cuándo comparto mi ubicación?</b> Solo mientras llevas una entrega en curso.</p>'
         '<p><b>¿Cuánto gano?</b> El 70 % del valor del domicilio por entrega completada; lo ves en «Ganancias».</p>'
-        '<p><b>¿Puedo dejar un pedido que ya acepté?</b> Hoy no desde la app: avisa a Soporte.</p>'
+        '<p><b>¿Puedo dejar un pedido que ya acepté?</b> Sí: en «En curso» pulsa «No puedo entregar», elige el motivo e indica si ya lo recogiste. El pedido vuelve al negocio.</p>'
         '<p><b>¿Por qué no veo un pedido nuevo?</b> En «Disponibles» solo aparecen los pedidos que el negocio ya dejó «Listo para recogida».</p>'
         '<p><b>¿Soy empleado de AmiOriente?</b> No: eres trabajador independiente, como firmaste en tu declaración.</p></div>'
         '<div><h3>Tus datos personales</h3>' + checks(['Tu fotografía se trata con tu autorización y el cliente la ve junto a tu nombre y placa.', 'Tu ubicación se guarda solo durante la entrega y se borra al completarla.', 'Tu declaración queda guardada con el texto exacto que firmaste.', 'Puedes pedir consultar o corregir tus datos en /#/datos-personales.'])
@@ -374,7 +375,7 @@ def manual_dom():
             ['Liquidación', 'Lo que te deben por una entrega (70 % del domicilio).'], ['Operador', 'Quien administra AmiOriente en la región.'], ['Panel', 'Tu pantalla principal de entregas.']], ['30%', '70%']) + '</div></div>')))
     anexo = hoja(None, [
         tarjeta('Antes de aceptar', checks(['Conectado.', 'Declaración firmada.', 'Fotografía tomada.', 'Documentos al día.'])),
-        tarjeta('Tu entrega', checks(['Aceptar → pasa a «En curso».', 'Navegar, Mensajes, Llamar.', '<b>Completar</b> al entregar.', 'Mantén la app abierta y la pantalla encendida.'])),
+        tarjeta('Tu entrega', checks(['Aceptar → pasa a «En curso».', 'Navegar, Mensajes, Llamar.', '<b>Completar</b> al entregar.', 'Mantén la app abierta y la pantalla encendida.', 'Si no puedes entregar: «No puedo entregar» y el motivo.'])),
         tarjeta('Tu dinero', checks(['70 % del domicilio para ti · 30 % plataforma.', 'El negocio te paga y marca «Marcar pagado».', 'Lo ves en «Ganancias».'])),
         tarjeta('Chat y ubicación', checks(['Chat solo «En curso»; 500 caracteres; 5 mensajes cada 10 s.', 'Se guarda 30 días y se borra.', 'Ubicación solo durante la entrega, cada 30 s.'])),
     ])
