@@ -38,9 +38,9 @@ const TourismSpotModal = ({ spot, isOpen, onClose }) => {
         <DialogDescription className="sr-only">{spot.description || `Información de ${spot.name}`}</DialogDescription>
         
         {/* Left Side: Image & Title */}
-        <div className="w-full md:w-5/12 relative h-48 md:h-auto shrink-0">
+        <div className="w-full md:w-5/12 relative h-48 md:h-auto shrink-0 bg-gradient-to-br from-primary/80 to-slate-800">
           {spot.image_urls?.[0] ? (
-            <img alt={spot.name} className="h-full w-full object-cover" src={spot.image_urls[0]} />
+            <img alt={spot.name} className="h-full w-full object-cover" src={spot.image_urls[0]} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-primary/80 to-slate-800 flex items-center justify-center" role="img" aria-label={spot.name}>
               <MapPin className="h-12 w-12 text-white/70" />

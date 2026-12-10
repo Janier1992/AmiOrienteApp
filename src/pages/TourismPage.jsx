@@ -37,17 +37,20 @@ const TourismCard = ({ spot, onSelect }) => (
         <img 
           alt={spot.name}
           className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
-          src={spot.image_urls?.[0] || imagenSinFoto} 
+          src={spot.image_urls?.[0] || imagenSinFoto}
           loading="lazy"
+          onError={(e) => { if (e.currentTarget.src !== new URL(imagenSinFoto, window.location.href).href) e.currentTarget.src = imagenSinFoto; }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
         
-        <div className="absolute top-3 right-3 flex gap-2">
+        {Number(spot.rating) > 0 && (
+          <div className="absolute top-3 right-3 flex gap-2">
              <div className="bg-white/90 backdrop-blur text-xs font-bold px-2 py-1 rounded-full shadow-sm text-slate-800 flex items-center">
                 <Star className="h-3 w-3 mr-1 fill-yellow-400 text-yellow-400" />
-                {spot.rating || 4.5}
+                {Number(spot.rating)}
             </div>
-        </div>
+          </div>
+        )}
 
         <div className="absolute bottom-3 left-3 right-3">
              <span className="inline-block bg-primary/90 text-white text-[10px] uppercase font-bold px-2 py-0.5 rounded mb-1">
