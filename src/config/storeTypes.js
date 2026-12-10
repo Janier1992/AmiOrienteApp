@@ -31,6 +31,7 @@ export const STORE_TYPES = {
         terminology: {
             product: 'Plato',
             inventory: 'Ingredientes',
+            stock: 'Porciones',
             order: 'Comanda'
         }
     },
@@ -78,6 +79,7 @@ export const STORE_TYPES = {
         terminology: {
             product: 'Cosecha/Producto',
             inventory: 'Insumos/Semillas',
+            stock: 'Cantidad',
             order: 'Pedido Mayorista'
         }
     },

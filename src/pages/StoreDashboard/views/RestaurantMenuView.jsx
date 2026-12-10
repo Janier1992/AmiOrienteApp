@@ -24,11 +24,14 @@ import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 
+/** Porciones que se asignan al volver a activar un plato agotado con el interruptor. */
+const PORCIONES_POR_DEFECTO = 20;
+
 /**
  * Tarjeta de Plato / Menú
  */
 const MenuProductCard = ({ product, onEdit, onDelete, onToggleAvailability }) => {
-    // Determine if available based on stock > 0
+    // Disponible mientras queden porciones (stock > 0); cada pedido descuenta su cantidad.
     const isAvailable = product.stock > 0;
 
     return (
@@ -50,7 +53,7 @@ const MenuProductCard = ({ product, onEdit, onDelete, onToggleAvailability }) =>
                 {/* Availability Toggle Overlay */}
                 <div className="absolute top-3 left-3 z-20">
                     <Badge variant={isAvailable ? "default" : "destructive"} className={isAvailable ? "bg-green-500 hover:bg-green-700" : "bg-red-500"}>
-                        {isAvailable ? "Disponible" : "Agotado"}
+                        {isAvailable ? `Quedan ${product.stock}` : "Agotado"}
                     </Badge>
                 </div>
 
@@ -124,7 +127,7 @@ const RestaurantMenuView = () => {
         price: '',
         description: '',
         category: 'Platos Fuertes',
-        stock: true, // UI toggle mapped to 100 or 0
+        stock: String(PORCIONES_POR_DEFECTO), // porciones disponibles hoy
         image_url: ''
     });
     const [imageFile, setImageFile] = useState(null);
@@ -140,7 +143,7 @@ const RestaurantMenuView = () => {
 
     const openCreateModal = () => {
         setEditingProduct(null);
-        setFormData({ name: '', price: '', description: '', category: 'Platos Fuertes', stock: true, image_url: '' });
+        setFormData({ name: '', price: '', description: '', category: 'Platos Fuertes', stock: String(PORCIONES_POR_DEFECTO), image_url: '' });
         setImageFile(null);
         setIsAddOpen(true);
     };
@@ -152,7 +155,7 @@ const RestaurantMenuView = () => {
             price: product.price,
             description: product.description || '',
             category: product.category || 'Platos Fuertes',
-            stock: product.stock > 0,
+            stock: String(product.stock ?? 0),
             image_url: product.image_url || ''
         });
         setImageFile(null);
@@ -194,7 +197,7 @@ const RestaurantMenuView = () => {
             const productPayload = {
                 name: formData.name,
                 price: parseFloat(formData.price),
-                stock: formData.stock ? 100 : 0, // Simplified availability logic for restaurants
+                stock: Math.max(0, parseInt(formData.stock, 10) || 0),
                 product_type: 'physical',
                 requires_shipping: false, // Restaurants usually delivery via external or driver, but item itself is prepared
                 image_url: imageUrl,
@@ -213,7 +216,7 @@ const RestaurantMenuView = () => {
 
             setIsAddOpen(false);
             setEditingProduct(null);
-            setFormData({ name: '', price: '', description: '', category: 'Platos Fuertes', stock: true, image_url: '' });
+            setFormData({ name: '', price: '', description: '', category: 'Platos Fuertes', stock: String(PORCIONES_POR_DEFECTO), image_url: '' });
 
         } catch (error) {
             console.error(error);
@@ -224,7 +227,7 @@ const RestaurantMenuView = () => {
     };
 
     const handleToggleAvailability = async (product) => {
-        const newStock = product.stock > 0 ? 0 : 100;
+        const newStock = product.stock > 0 ? 0 : PORCIONES_POR_DEFECTO;
         try {
             await updateProduct(product.id, { stock: newStock });
             toast({ title: newStock > 0 ? "Plato marcado como disponible" : "Plato marcado como agotado" });
@@ -344,13 +347,23 @@ const RestaurantMenuView = () => {
                             <Textarea name="description" value={formData.description} onChange={handleInputChange} placeholder="Describe los ingredientes y la preparación..." className="rounded-xl border-orange-200 min-h-[100px]" />
                         </div>
 
-                        <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl">
-                            <Label className="cursor-pointer" htmlFor="stock-toggle">¿Disponible para ordenar hoy?</Label>
-                            <Switch
-                                id="stock-toggle"
-                                checked={formData.stock}
-                                onCheckedChange={(checked) => setFormData(p => ({ ...p, stock: checked }))}
+                        <div className="space-y-2 bg-gray-50 p-4 rounded-xl">
+                            <Label className="text-orange-900 font-bold" htmlFor="stock-porciones">Porciones disponibles hoy</Label>
+                            <Input
+                                id="stock-porciones"
+                                name="stock"
+                                type="number"
+                                min="0"
+                                step="1"
+                                required
+                                value={formData.stock}
+                                onChange={handleInputChange}
+                                className="rounded-xl border-orange-200 focus:border-orange-500"
                             />
+                            <p className="text-xs text-gray-500">
+                                Cada pedido descuenta las porciones vendidas. Cuando llegue a 0, el plato aparece como «Agotado» y
+                                nadie puede pedirlo. Ponlo en 0 para ocultarlo por hoy.
+                            </p>
                         </div>
 
                         <Button type="submit" className="w-full bg-orange-600 text-white rounded-xl py-6 font-bold text-lg hover:bg-orange-700 shadow-lg shadow-orange-200" disabled={isSubmitting}>

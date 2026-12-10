@@ -25,7 +25,10 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
   // Terminology Defaults
   const T = {
     product: terminology.product || 'Producto',
-    inventory: terminology.inventory || 'Stock'
+    inventory: terminology.inventory || 'Stock',
+    // Nombre de la cantidad que se vende (porciones, unidades…). No es el nombre de la
+    // sección de inventario: en un restaurante «Ingredientes» no es lo que se descuenta.
+    stock: terminology.stock || terminology.inventory || 'Stock'
   };
 
   // Form State
@@ -174,7 +177,7 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
                   <Input id="price" name="price" type="number" required value={formData.price} onChange={handleInputChange} placeholder="0.00" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="stock">{T.inventory} Disponible</Label>
+                  <Label htmlFor="stock">Cantidad disponible ({T.stock.toLowerCase()})</Label>
                   <Input id="stock" name="stock" type="number" required value={formData.stock} onChange={handleInputChange} />
                 </div>
               </div>
@@ -249,7 +252,7 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
 
                     <div className="flex justify-between items-center mt-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${product.stock > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                        {T.inventory}: {product.stock}
+                        {T.stock}: {product.stock}
                       </span>
 
                       <div className="flex gap-1">
@@ -276,7 +279,7 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
                 <TableHead className="w-[80px] hidden sm:table-cell">Imagen</TableHead>
                 <TableHead>Nombre</TableHead>
                 <TableHead className="text-right">Precio</TableHead>
-                <TableHead className="text-center">{T.inventory}</TableHead>
+                <TableHead className="text-center">{T.stock}</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
