@@ -297,6 +297,28 @@ END; $f$;
 
 CREATE PUBLICATION supabase_realtime;
 
+-- Storage (forma mínima de Supabase) con las políticas REALES del bucket product-images (auditoría 2026-12).
+CREATE SCHEMA storage;
+CREATE TABLE storage.buckets (id text PRIMARY KEY, name text NOT NULL, public boolean DEFAULT false, file_size_limit bigint, allowed_mime_types text[]);
+CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text REFERENCES storage.buckets(id), name text, owner uuid DEFAULT auth.uid());
+CREATE FUNCTION storage.foldername(name text) RETURNS text[] LANGUAGE plpgsql AS $f$
+DECLARE _parts text[];
+BEGIN
+  SELECT string_to_array(name, '/') INTO _parts;
+  RETURN _parts[1:array_length(_parts, 1) - 1];
+END $f$;
+INSERT INTO storage.buckets(id, name, public) VALUES ('product-images', 'product-images', true);
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow authenticated store owners to upload images" ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK ((bucket_id = 'product-images') AND ((storage.foldername(name))[1] = (SELECT (stores.id)::text FROM stores WHERE stores.owner_id = auth.uid())));
+CREATE POLICY "Allow authenticated store owners to update their images" ON storage.objects FOR UPDATE TO authenticated
+  USING ((bucket_id = 'product-images') AND ((storage.foldername(name))[1] = (SELECT (stores.id)::text FROM stores WHERE stores.owner_id = auth.uid())));
+CREATE POLICY "Allow authenticated store owners to delete their images" ON storage.objects FOR DELETE TO authenticated
+  USING ((bucket_id = 'product-images') AND ((storage.foldername(name))[1] = (SELECT (stores.id)::text FROM stores WHERE stores.owner_id = auth.uid())));
+CREATE POLICY "Allow public read access to product images" ON storage.objects FOR SELECT TO public USING (bucket_id = 'product-images');
+GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA storage TO anon, authenticated, service_role;
+
 -- Permisos por defecto de Supabase: anon y authenticated con todo; RLS es la barrera
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_role;

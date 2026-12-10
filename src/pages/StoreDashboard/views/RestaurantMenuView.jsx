@@ -22,6 +22,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
+import { subirImagenPublica } from '@/lib/imageUpload';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 
 /** Porciones que se asignan al volver a activar un plato agotado con el interruptor. */
@@ -173,14 +174,7 @@ const RestaurantMenuView = () => {
         }
     };
 
-    const uploadFile = async (file, bucket, path) => {
-        const { error: uploadError, data: uploadData } = await supabase.storage
-            .from(bucket)
-            .upload(path, file);
-        if (uploadError) throw new Error(`Error upload: ${uploadError.message}`);
-        const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(uploadData.path);
-        return urlData.publicUrl;
-    };
+    const uploadFile = (file, bucket, path) => subirImagenPublica(supabase, file, path, bucket);
 
     const handleSaveProduct = async (e) => {
         e.preventDefault();

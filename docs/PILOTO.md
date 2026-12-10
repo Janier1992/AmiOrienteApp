@@ -30,13 +30,14 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 18 | `20261023_orders_state_machine.sql` | Seguridad de pedidos y entregas: el negocio solo avanza el estado por transiciones válidas, el cliente solo crea/cancela con las funciones, el domiciliario no puede cerrar una entrega a mano, y el stock no puede quedar negativo. Historial de cambios de estado. **Hacer copia de seguridad antes.** |
    | 19 | `20261024_create_order_hardening.sql` | El pedido del cliente se valida más (tienda suspendida, dirección, ubicación, cantidades) y un reintento no lo duplica. **Aplicar ANTES de desplegar la versión nueva de la app.** |
    | 20 | `20261025_driver_privacy_and_coupons.sql` | Antes de aceptar, el domiciliario ve solo tienda, zona, valor del domicilio y su ganancia (la dirección y los datos del cliente llegan al aceptar); sus pantallas «En curso» e «Historial» se sirven por funciones propias; los cupones solo los ven clientes con sesión y nadie puede gastar cupos ajenos. **Aplicar y fusionar el PR enseguida: la app nueva necesita las funciones.** |
+   | 21 | `20261026_storage_realtime_indexes.sql` | Subir el logo y las fotos de productos (dueños con varios negocios y equipo incluidos), límite de 5 MB y solo JPG/PNG/WebP, avisos en vivo de entregas y notificaciones, e índices |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
    los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
    (pg_cron) debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 20 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 21 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.

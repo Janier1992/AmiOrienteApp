@@ -91,6 +91,11 @@ FROM (
                      WHERE n.nspname = 'public' AND p.proname = 'get_my_active_delivery')
         AND NOT EXISTS (SELECT 1 FROM pg_policies
                          WHERE schemaname = 'public' AND tablename = 'orders'
-                           AND policyname = 'Allow delivery personnel to see available orders'))
+                           AND policyname = 'Allow delivery personnel to see available orders')),
+    (21, '20261026_storage_realtime_indexes (subir imágenes y logo, límites, avisos en vivo, índices)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'can_manage_store_folder')
+        AND EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'product-images' AND file_size_limit = 5242880)
+        AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'idx_orders_status'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;
