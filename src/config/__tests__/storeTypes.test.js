@@ -34,4 +34,10 @@ describe('getStoreTypeConfig', () => {
     expect(getStoreTypeConfig(undefined)).toBe(STORE_TYPES.general);
     expect(getStoreTypeConfig('algo desconocido')).toBe(STORE_TYPES.general);
   });
+  it('todo negocio que vende productos tiene control de cantidad con nombre propio (restaurante: porciones, no ingredientes)', () => {
+    const conProductos = Object.entries(STORE_TYPES).filter(([, t]) => t.features.includes('products'));
+    expect(conProductos.length).toBeGreaterThan(0);
+    expect(STORE_TYPES.restaurante.terminology.stock).toBe('Porciones');
+    expect(STORE_TYPES.cultivos.terminology.stock).toBe('Cantidad');
+  });
 });

@@ -15,8 +15,21 @@ import WishlistButton from '@/components/shared/WishlistButton';
 const ProductCard = ({ product }) => {
   const { addToCart } = useCartActions();
 
+  const stock = product.stock === undefined || product.stock === null ? null : Number(product.stock);
+  const agotado = stock !== null && stock <= 0;
+  const pocasUnidades = stock !== null && stock > 0 && stock <= 5;
+
   const handleAddToCart = () => {
-    addToCart(product);
+    if (agotado) return;
+    // addToCart devuelve false si el carrito ya tiene todas las unidades disponibles
+    if (addToCart(product) === false) {
+      toast({
+        title: "No hay más unidades",
+        description: `Ya tienes en el carrito todo lo disponible de ${product.name}.`,
+        variant: "destructive",
+      });
+      return;
+    }
     toast({
       title: "¡Agregado al carrito!",
       description: `${product.name} ha sido añadido a tu carrito.`,
@@ -34,6 +47,11 @@ const ProductCard = ({ product }) => {
           alt={product.name}
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
           src={product.image_url || imagenSinFoto} />
+        {agotado && (
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <span className="bg-red-600 text-white text-sm font-bold px-3 py-1 rounded-full">Agotado</span>
+          </div>
+        )}
         {isFarmerProduct && (
           <div className="absolute top-2 left-2 soy-del-campo-badge text-xs font-bold px-2 py-1 rounded-full flex items-center">
             <Leaf className="mr-1 h-3 w-3" />
@@ -50,9 +68,10 @@ const ProductCard = ({ product }) => {
         <p className="text-lg font-bold text-foreground mt-2">
           ${price.toLocaleString()}
         </p>
-        <Button onClick={handleAddToCart} className="w-full mt-4">
+        {pocasUnidades && <p className="text-xs font-medium text-orange-600 mt-1">¡Quedan solo {stock}!</p>}
+        <Button onClick={handleAddToCart} disabled={agotado} className="w-full mt-4">
           <ShoppingBag className="mr-2 h-4 w-4" />
-          Añadir al Carrito
+          {agotado ? 'Agotado' : 'Añadir al Carrito'}
         </Button>
       </CardContent>
     </Card>
