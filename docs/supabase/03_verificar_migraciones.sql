@@ -47,6 +47,16 @@ FROM (
     (11, '20261017_driver_contact_and_location (Llamar y privacidad de la ubicación)',
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'get_order_customer_contact')
-        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_clear_driver_location'))
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_clear_driver_location')),
+    (12, '20261018_client_error_log (registro de errores de la app)',
+        to_regclass('public.client_errors') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'log_client_error')),
+    (13, '20261019_client_error_log_hardening (cupo propio para visitantes y ruta sin fragmento)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'log_client_error'
+                   AND pg_get_functiondef(p.oid) LIKE '%>= 60%')),
+    (14, 'pg_cron activa (borrado automático de chats y errores a los 30 días)',
+        EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

@@ -17,6 +17,7 @@ import OrderDetailsModal from '@/components/delivery-dashboard/OrderDetailsModal
 import DriverDeclarationDialog from '@/components/delivery-dashboard/DriverDeclarationDialog';
 import DriverPhotoDialog from '@/components/delivery-dashboard/DriverPhotoDialog';
 import { useDriverLocationSharing } from '@/hooks/use-driver-location-sharing';
+import { useScreenWakeLock } from '@/hooks/use-screen-wake-lock';
 import { driverDeclarationService } from '@/services/driverDeclarationService';
 import { formatearEntregaActual, formatearHistorial } from '@/lib/deliveryFormat';
 
@@ -200,11 +201,15 @@ const DeliveryDashboard = () => {
   }, [user, fetchData]);
 
   // La ubicación solo se comparte mientras hay una entrega en curso (ver el hook).
+  const compartiendoUbicacion = Boolean(user?.id && isConnected && (currentDelivery?.length ?? 0) > 0);
   useDriverLocationSharing({
     userId: user?.id,
     conectado: isConnected,
     tieneEntregaEnCurso: (currentDelivery?.length ?? 0) > 0,
   });
+  // Con la pantalla apagada el navegador pausa la ubicación: se mantiene encendida
+  // solo mientras se comparte.
+  const pantalla = useScreenWakeLock(compartiendoUbicacion);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -316,6 +321,18 @@ const DeliveryDashboard = () => {
               <p className="text-muted-foreground">Gestiona tus pedidos disponibles y entregas activas.</p>
             </div>
           </div>
+
+          {compartiendoUbicacion && (
+            pantalla.bloqueado ? (
+              <p role="status" data-testid="aviso-pantalla" className="rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-900">
+                Compartiendo tu ubicación con el cliente. La pantalla se mantiene encendida hasta que termines la entrega.
+              </p>
+            ) : (
+              <p role="alert" data-testid="aviso-pantalla" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Mantén la app abierta y la pantalla encendida durante la entrega: si la apagas o cambias de app, el cliente deja de ver tu ubicación.
+              </p>
+            )
+          )}
 
           {compliance && !compliance.declaration && (
             <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

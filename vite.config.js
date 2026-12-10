@@ -3,8 +3,15 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vite';
 
+// Versión publicada, para saber en qué despliegue apareció cada error registrado.
+// Vercel expone el commit al compilar; en otros entornos queda la versión del paquete.
+const APP_VERSION = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || process.env.npm_package_version || '';
+
 export default defineConfig({
 	base: './', // Relative base for flexible deployment
+	define: {
+		'import.meta.env.VITE_APP_VERSION': JSON.stringify(APP_VERSION),
+	},
 	plugins: [
 		react(),
 		VitePWA({
