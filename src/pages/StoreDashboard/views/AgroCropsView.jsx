@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
+import { subirImagenPublica } from '@/lib/imageUpload';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import { useAgroStore } from '@/stores/useAgroStore';
 
@@ -165,16 +166,7 @@ const AgroCropsView = () => {
         }
     };
 
-    const uploadFile = async (file, bucket, path) => {
-        const { error: uploadError, data: uploadData } = await supabase.storage
-            .from(bucket)
-            .upload(path, file);
-
-        if (uploadError) throw new Error(`Error al subir imagen: ${uploadError.message}`);
-
-        const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(uploadData.path);
-        return urlData.publicUrl;
-    };
+    const uploadFile = (file, bucket, path) => subirImagenPublica(supabase, file, path, bucket);
 
     const handleSaveProduct = async (e) => {
         e.preventDefault();

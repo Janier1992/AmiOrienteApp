@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/use-toast';
 import { pluralizar } from '@/lib/plural';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { supabase } from '@/lib/customSupabaseClient';
+import { subirImagenPublica } from '@/lib/imageUpload';
 
 const ProductsTab = ({ storeId, terminology = {} }) => {
   // Using granular loading state
@@ -48,18 +49,7 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
     }
   };
 
-  const uploadFile = async (file, bucket, path) => {
-    const { error: uploadError, data: uploadData } = await supabase.storage
-      .from(bucket)
-      .upload(path, file);
-
-    if (uploadError) {
-      throw new Error(`Error al subir archivo: ${uploadError.message}`);
-    }
-
-    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(uploadData.path);
-    return urlData.publicUrl;
-  };
+  const uploadFile = (file, bucket, path) => subirImagenPublica(supabase, file, path, bucket);
 
   useEffect(() => {
     if (storeId) {

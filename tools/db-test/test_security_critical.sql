@@ -213,6 +213,7 @@ DELETE FROM public.deliveries;
   \ir test_state_machine.sql
   \ir test_create_order.sql
   \ir test_driver_privacy.sql
+  \ir test_storage.sql
 \endif
 
 -- ================================= resultado =================================

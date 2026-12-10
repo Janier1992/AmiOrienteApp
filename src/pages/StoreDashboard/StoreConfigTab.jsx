@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Settings } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
+import { subirImagenPublica, rutaDeImagen } from '@/lib/imageUpload';
 
 const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated }) => {
   const [storeConfig, setStoreConfig] = useState({
@@ -75,13 +76,9 @@ const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated })
         let payload = storeConfig;
         if (logoFile) {
             try {
-                const logoPath = `logos/${initialStore.id}-${Date.now()}_${logoFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-                const { error: uploadError, data: uploadData } = await supabase.storage
-                    .from('product-images')
-                    .upload(logoPath, logoFile);
-                if (uploadError) throw uploadError;
-                const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(uploadData.path);
-                payload = { ...storeConfig, logo_url: urlData.publicUrl };
+                // El logo va dentro de la carpeta del negocio (la base solo deja escribir ahí).
+                const logoUrl = await subirImagenPublica(supabase, logoFile, rutaDeImagen(initialStore.id, logoFile.name, 'logos'));
+                payload = { ...storeConfig, logo_url: logoUrl };
             } catch (uploadError) {
                 toast({ title: "Error al subir el logo", description: uploadError.message, variant: "destructive" });
                 setLoading(false);
