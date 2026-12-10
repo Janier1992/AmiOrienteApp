@@ -1,3 +1,4 @@
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 
@@ -14,7 +15,7 @@ const OrderDetailsModal = ({ order, open, onOpenChange }) => (
         {order?.order_items?.map(item => (
           <div key={item.id} className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <img src={item.products?.image_url || 'https://placehold.co/64'} alt={item.products?.name} className="w-16 h-16 rounded-md object-cover" />
+              <img src={item.products?.image_url || imagenSinFoto} alt={item.products?.name} className="w-16 h-16 rounded-md object-cover" />
               <div>
                 <p className="font-semibold">{item.products?.name}</p>
                 <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>

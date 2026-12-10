@@ -112,6 +112,15 @@ const PROTEGIDAS = ['/tienda/dashboard', '/cliente/dashboard', '/domiciliario/da
     await ctx.close();
   }
 
+  // TC-NFR-005: una dirección que no existe muestra la página 404 (no una pantalla en blanco)
+  {
+    const { page, ctx, problemas } = await nuevaPagina();
+    await page.goto(base + '/esto-no-existe', { waitUntil: 'networkidle' });
+    const texto = await page.locator('body').innerText();
+    registrar('TC-NFR-005', 'Una dirección inexistente muestra la página «No encontramos esa página»', /No encontramos esa página/.test(texto) && problemas.errores.length === 0, `errores=${problemas.errores.length}`);
+    await ctx.close();
+  }
+
   // TC-LEG-001: textos legales visibles
   for (const [ruta, patron] of [['/terminos', /términos/i], ['/privacidad', /datos personales|privacidad/i]]) {
     const { page, ctx } = await nuevaPagina();

@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { useNavigate } from 'react-router-dom';
 
 import { supabase } from '@/lib/customSupabaseClient';
+import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
 import { useToast } from '@/components/ui/use-toast';
 import { adminService } from '@/services/adminService';
 
@@ -167,6 +168,8 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.error("Unexpected error during sign out:", err);
     } finally {
+      // Dispositivo compartido: que no queden pedidos ni perfiles en la caché del navegador.
+      limpiarCachesDeDatos();
       // Always force local cleanup
       setUser(null);
       setSession(null);

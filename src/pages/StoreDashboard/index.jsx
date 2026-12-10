@@ -57,7 +57,7 @@ const StoreDashboardRouter = () => {
                 <div className="max-w-md w-full bg-white p-8 rounded-lg shadow-lg text-center border border-red-100">
                     <h2 className="text-xl font-bold text-red-600 mb-2">Error de Carga</h2>
                     <p className="text-gray-600 mb-4">{error}</p>
-                    <Button onClick={() => window.location.reload()} className="w-full">
+                    <Button onClick={() => fetchStoreData(user.id)} className="w-full">
                         Reintentar
                     </Button>
                 </div>

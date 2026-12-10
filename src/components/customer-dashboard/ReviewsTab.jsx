@@ -1,3 +1,4 @@
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -87,7 +88,7 @@ const ReviewsTab = ({ userId }) => {
             ) : (
                 pendingReviews.map(item => (
                     <div key={item.id} className="flex gap-4 p-4 border rounded-lg bg-card">
-                        <img src={item.products?.image_url || 'https://placehold.co/64'} className="w-20 h-20 object-cover rounded" alt={item.products?.name} />
+                        <img src={item.products?.image_url || imagenSinFoto} className="w-20 h-20 object-cover rounded" alt={item.products?.name} />
                         <div className="flex-grow">
                             <h4 className="font-semibold">{item.products?.name}</h4>
                             <p className="text-xs text-muted-foreground mb-3">Comprado el {new Date(item.order_date).toLocaleDateString()}</p>

@@ -1,3 +1,4 @@
+import imagenSinFoto from '@/assets/placeholder.svg';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -75,7 +76,7 @@ const WishlistTab = ({ userId }) => {
                 <div key={item.id} className="border rounded-lg overflow-hidden flex flex-col">
                   <div className="h-40 overflow-hidden bg-muted">
                     <img 
-                      src={product.image_url || 'https://placehold.co/400x300'} 
+                      src={product.image_url || imagenSinFoto} 
                       alt={product.name}
                       className="w-full h-full object-cover transition-transform hover:scale-105"
                     />
