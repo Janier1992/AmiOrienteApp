@@ -1,4 +1,5 @@
 
+import '@/lib/authLinks'; // guarda lo que trae el enlace del correo antes de que Supabase lo borre
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
