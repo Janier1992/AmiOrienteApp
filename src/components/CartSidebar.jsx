@@ -77,7 +77,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                         <Minus className="h-4 w-4" />
                                                     </Button>
                                                     <span className="w-10 text-center font-semibold text-foreground">{item.quantity}</span>
-                                                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label={`Aumentar cantidad de ${item.name}`} onClick={() => updateQuantity(item.id, item.quantity + 1)}>
+                                                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label={`Aumentar cantidad de ${item.name}`} onClick={() => { if (updateQuantity(item.id, item.quantity + 1) === false) toast({ title: 'No hay más unidades', description: `Ya llevas todo lo disponible de ${item.name}.`, variant: 'destructive' }); }}>
                                                         <Plus className="h-4 w-4" />
                                                     </Button>
                                                 </div>

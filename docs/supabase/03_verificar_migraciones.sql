@@ -77,6 +77,12 @@ FROM (
         AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                      WHERE n.nspname = 'public' AND p.proname = 'set_order_status')
         AND NOT EXISTS (SELECT 1 FROM pg_policies
-                         WHERE schemaname = 'public' AND tablename = 'deliveries' AND cmd <> 'SELECT'))
+                         WHERE schemaname = 'public' AND tablename = 'deliveries' AND cmd <> 'SELECT')),
+    (19, '20261024_create_order_hardening (pedidos validados y a prueba de reintentos)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'create_order'
+                   AND pg_get_function_identity_arguments(p.oid) LIKE '%p_client_key%')
+        AND EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'client_key'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

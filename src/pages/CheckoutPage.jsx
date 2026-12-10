@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/use-toast';
-import { Loader2, ArrowLeft, Banknote, MapPin, Tag, X, Truck } from 'lucide-react';
+import { Loader2, ArrowLeft, Banknote, MapPin, Tag, X, Truck, LocateFixed } from 'lucide-react';
 import orderService from '@/services/orderService';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/lib/customSupabaseClient';
 import { SERVICE_FEE, DELIVERY_BASE_FEE } from '@/lib/constants';
+import {
+  validarDireccion, dentroDeColombia, redondearCoordenada, claveDePedido, totalEsperado, diferenciaDeTotal,
+} from '@/lib/checkout';
 
 const CheckoutPage = () => {
   const { user } = useAuth();
@@ -25,7 +28,15 @@ const CheckoutPage = () => {
   // abajo lo tomaba por un carrito vacío y redirigía a /productos, pisando la
   // pantalla de confirmación.
   const orderPlacedRef = useRef(false);
+  // Identifica este intento de compra: si se reintenta (corte de red, doble toque) el servidor
+  // devuelve el pedido ya creado en vez de duplicarlo. Se renueva al terminar con éxito.
+  const intentoRef = useRef(null);
+  if (intentoRef.current === null) {
+    intentoRef.current = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+  }
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [coords, setCoords] = useState(null); // { lat, lng, precision } de «Usar mi ubicación actual»
+  const [locating, setLocating] = useState(false);
   const [deliveryNotes, setDeliveryNotes] = useState('');
   const [couponInput, setCouponInput] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
@@ -42,7 +53,7 @@ const CheckoutPage = () => {
       if (!acc[storeId]) {
         acc[storeId] = {
           store_id: storeId,
-          store_name: item.stores.name,
+          store_name: item.stores?.name || 'Tienda',
           items: [],
           total: 0,
         };
@@ -188,13 +199,44 @@ const CheckoutPage = () => {
     setCouponInput('');
   };
 
+  // Marca el punto exacto de entrega: es lo que ve el domiciliario en el mapa y el cliente al seguirlo.
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      toast({ title: 'Ubicación no disponible', description: 'Tu dispositivo no permite compartir la ubicación. Escribe la dirección completa.', variant: 'destructive' });
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const lat = redondearCoordenada(pos.coords.latitude);
+        const lng = redondearCoordenada(pos.coords.longitude);
+        if (!dentroDeColombia(lat, lng)) {
+          toast({ title: 'Ubicación fuera de Colombia', description: 'No pudimos usar esa ubicación. Escribe la dirección de entrega.', variant: 'destructive' });
+          return;
+        }
+        setCoords({ lat, lng, precision: Math.round(pos.coords.accuracy || 0) });
+        toast({ title: 'Ubicación marcada', description: 'El domiciliario verá este punto en el mapa.' });
+      },
+      (err) => {
+        setLocating(false);
+        const denegada = err?.code === 1;
+        toast({
+          title: denegada ? 'Permiso de ubicación denegado' : 'No pudimos obtener tu ubicación',
+          description: denegada
+            ? 'Puedes activarlo en los ajustes del navegador o escribir la dirección completa.'
+            : 'Intenta de nuevo al aire libre o escribe la dirección completa.',
+          variant: 'destructive',
+        });
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  };
+
   const handleProcessOrder = async () => {
-    if (!deliveryAddress.trim()) {
-      toast({
-        title: "Dirección requerida",
-        description: "Por favor ingresa una dirección de entrega.",
-        variant: "destructive"
-      });
+    const errorDireccion = validarDireccion(deliveryAddress);
+    if (errorDireccion) {
+      toast({ title: "Dirección requerida", description: errorDireccion, variant: "destructive" });
       return;
     }
 
@@ -226,7 +268,10 @@ const CheckoutPage = () => {
         const shippingSelection = selectedShipping[storeGroup.store_id];
         const orderPayload = {
           store_id: storeGroup.store_id,
-          delivery_address: deliveryAddress,
+          delivery_address: deliveryAddress.trim(),
+          delivery_lat: coords?.lat ?? null,
+          delivery_lng: coords?.lng ?? null,
+          client_key: claveDePedido(intentoRef.current, storeGroup.store_id, storeGroup.items),
           payment_method: 'efectivo', // Por ahora simulación asume efectivo/contraentrega
           notes: deliveryNotes,
           discount_code: isDiscountedStore ? appliedCoupon.code : null,
@@ -242,6 +287,21 @@ const CheckoutPage = () => {
         try {
           const newOrder = await orderService.crearPedido(orderPayload, orderItems);
           createdOrders.push(newOrder);
+          // El servidor recalcula con precios reales: si el total final no coincide con el que se mostró, se avisa.
+          const fee = getShippingFee(storeGroup.store_id);
+          const esperado = totalEsperado({
+            subtotal: storeGroup.total,
+            envio: fee,
+            impuesto: getTaxAmount(storeGroup.store_id, storeGroup.total),
+            descuento: isDiscountedStore ? appliedCoupon.amount : 0,
+          });
+          const diferencia = diferenciaDeTotal(newOrder?.total, esperado);
+          if (diferencia !== 0) {
+            toast({
+              title: `El total de ${storeGroup.store_name} cambió`,
+              description: `Se recalculó con los precios actuales: $${Number(newOrder.total).toLocaleString()} (${diferencia > 0 ? '+' : '-'}$${Math.abs(diferencia).toLocaleString()} frente a lo mostrado).`,
+            });
+          }
           orderPlacedRef.current = true; // evita que el carrito vacío nos saque de aquí
           // Estos productos ya se pidieron: sacarlos del carrito evita duplicar el pedido al reintentar.
           storeGroup.items.forEach(item => removeFromCart(item.id));
@@ -269,6 +329,7 @@ const CheckoutPage = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
 
       orderPlacedRef.current = true;
+      intentoRef.current = null; // el próximo pedido es una compra nueva
       clearCart();
 
       // Con un solo pedido mostramos la pantalla de confirmación con el
@@ -324,7 +385,21 @@ const CheckoutPage = () => {
                     placeholder="Ej: Calle 5 #4-20, Barrio Centro"
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
+                    maxLength={300}
                   />
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Button type="button" variant="outline" size="sm" onClick={handleUseMyLocation} disabled={locating}>
+                      {locating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <LocateFixed className="h-4 w-4 mr-2" />}
+                      {coords ? 'Actualizar mi ubicación' : 'Usar mi ubicación actual'}
+                    </Button>
+                    {coords ? (
+                      <span className="text-xs text-green-700 dark:text-green-400">
+                        Ubicación marcada{coords.precision ? ` (±${coords.precision} m)` : ''}. El domiciliario verá el punto en el mapa.
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Recomendado: ayuda al domiciliario a llegar sin llamarte.</span>
+                    )}
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="notes">Instrucciones Adicionales (Opcional)</Label>

@@ -126,6 +126,7 @@ export const orderService = {
      * @param {string} [datosPedido.notes] - Notas adicionales
      * @param {string} [datosPedido.discount_code] - Código de descuento a aplicar
      * @param {string} [datosPedido.shipping_rate_id] - UUID de la tarifa de envío seleccionada
+     * @param {string} [datosPedido.client_key] - Clave del intento: un reintento con la misma clave devuelve el pedido ya creado
      * @param {Array} items - Array de items del pedido
      * @param {string} items[].product_id - UUID del producto
      * @param {number} items[].quantity - Cantidad
@@ -165,6 +166,7 @@ export const orderService = {
             p_shipping_rate_id: datosPedido.shipping_rate_id || null,
             p_delivery_lat: datosPedido.delivery_lat ?? null,
             p_delivery_lng: datosPedido.delivery_lng ?? null,
+            p_client_key: datosPedido.client_key || null,
         });
 
         if (error) {

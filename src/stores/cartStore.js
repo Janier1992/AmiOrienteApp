@@ -127,6 +127,12 @@ const createCartStore = () => create((set, get) => ({
 
     const itemExistente = get().items.find((item) => item.id === producto.id);
 
+    // No se puede llevar más de lo que hay (si el producto informa sus existencias).
+    const existencias = Number.isFinite(Number(producto.stock)) && producto.stock !== null ? Number(producto.stock) : null;
+    if (existencias !== null && (itemExistente ? itemExistente.quantity : 0) + cantidad > existencias) {
+      return false;
+    }
+
     if (itemExistente) {
       // Producto existe: incrementar cantidad
       set((state) => ({
@@ -142,6 +148,7 @@ const createCartStore = () => create((set, get) => ({
         items: [...state.items, { ...producto, quantity: cantidad }],
       }));
     }
+    return true;
   },
 
   /**
@@ -184,6 +191,11 @@ const createCartStore = () => create((set, get) => ({
       // Cantidad 0 o negativa: eliminar el producto
       get().removeFromCart(idProducto);
     } else {
+      const actual = get().items.find((item) => item.id === idProducto);
+      const existencias = actual && actual.stock !== null && Number.isFinite(Number(actual.stock)) ? Number(actual.stock) : null;
+      if (existencias !== null && nuevaCantidad > actual.quantity && nuevaCantidad > existencias) {
+        return false; // ya lleva todo lo disponible
+      }
       set((state) => ({
         items: state.items.map((item) =>
           item.id === idProducto
@@ -192,6 +204,7 @@ const createCartStore = () => create((set, get) => ({
         ),
       }));
     }
+    return true;
   },
 
   /**

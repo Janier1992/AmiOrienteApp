@@ -249,6 +249,27 @@ CREATE POLICY "Allow customers to view their delivery person's location" ON publ
            WHERE o.customer_id = auth.uid() AND d.delivery_person_id = delivery_locations.delivery_person_id AND o.status = 'En curso'));
 CREATE POLICY "Allow delivery personnel to manage their location" ON public.delivery_locations FOR ALL USING (auth.uid() = delivery_person_id);
 
+-- Envíos, impuestos y cupones (forma mínima de producción; RLS de lectura pública como en Supabase).
+CREATE TABLE public.shipping_zones (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE, name text NOT NULL);
+CREATE TABLE public.shipping_rates (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), zone_id uuid NOT NULL REFERENCES public.shipping_zones(id) ON DELETE CASCADE, name text NOT NULL, price numeric NOT NULL);
+CREATE TABLE public.taxes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE, name text, rate numeric NOT NULL);
+CREATE TABLE public.discounts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
+  code text NOT NULL, discount_type text NOT NULL, value numeric NOT NULL, expires_at timestamptz NOT NULL,
+  usage_limit integer, usage_count integer NOT NULL DEFAULT 0
+);
+CREATE FUNCTION public.redeem_discount(p_code text, p_store_id uuid) RETURNS TABLE (id uuid, discount_type text, value numeric)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $f$
+DECLARE v_discount record;
+BEGIN
+    SELECT d.* INTO v_discount FROM public.discounts d
+     WHERE upper(d.code) = upper(p_code) AND d.store_id = p_store_id AND d.expires_at > now()
+       AND (d.usage_limit IS NULL OR d.usage_count < d.usage_limit) FOR UPDATE;
+    IF v_discount IS NULL THEN RAISE EXCEPTION 'Código de descuento inválido, expirado o agotado'; END IF;
+    UPDATE public.discounts SET usage_count = usage_count + 1 WHERE public.discounts.id = v_discount.id;
+    RETURN QUERY SELECT v_discount.id, v_discount.discount_type, v_discount.value;
+END; $f$;
+
 CREATE PUBLICATION supabase_realtime;
 
 -- Permisos por defecto de Supabase: anon y authenticated con todo; RLS es la barrera

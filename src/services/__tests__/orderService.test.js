@@ -41,7 +41,19 @@ describe('orderService.crearPedido', () => {
             p_shipping_rate_id: null,
             p_delivery_lat: null,
             p_delivery_lng: null,
+            p_client_key: null,
         });
+    });
+
+    it('envía la ubicación de entrega y la clave anti-duplicado cuando vienen', async () => {
+        await orderService.crearPedido(
+            { ...baseOrder, delivery_lat: 6.171235, delivery_lng: -75.337, client_key: 'intento-1:s1:p1x2' },
+            items
+        );
+        const call = mockRpc.mock.calls[0][1];
+        expect(call.p_delivery_lat).toBe(6.171235);
+        expect(call.p_delivery_lng).toBe(-75.337);
+        expect(call.p_client_key).toBe('intento-1:s1:p1x2');
     });
 
     it('pasa el código de descuento y la tarifa de envío elegidos, si vienen', async () => {

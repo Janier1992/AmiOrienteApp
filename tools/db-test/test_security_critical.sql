@@ -211,6 +211,7 @@ DELETE FROM public.deliveries;
   \ir test_release_order.sql
   \ir test_admin_delete_account.sql
   \ir test_state_machine.sql
+  \ir test_create_order.sql
 \endif
 
 -- ================================= resultado =================================

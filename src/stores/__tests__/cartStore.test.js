@@ -331,3 +331,29 @@ describe('reset() - Resetear estado', () => {
         expect(state.isInitialized).toBe(false);
     });
 });
+
+describe('carrito · tope por existencias', () => {
+    const conStock = (stock) => ({ id: 'prod-stock', name: 'Bandeja', price: 25000, store_id: 's1', stock });
+
+    it('no deja agregar más de lo que hay y avisa con false', () => {
+        expect(useCart.getState().addToCart(conStock(3), 2)).toBe(true);
+        expect(useCart.getState().addToCart(conStock(3), 2)).toBe(false);
+        expect(useCart.getState().items[0].quantity).toBe(2);
+        expect(useCart.getState().addToCart(conStock(3), 1)).toBe(true);
+        expect(useCart.getState().items[0].quantity).toBe(3);
+    });
+
+    it('no deja subir la cantidad por encima de las existencias, pero sí bajarla', () => {
+        useCart.getState().addToCart(conStock(2), 2);
+        expect(useCart.getState().updateQuantity('prod-stock', 3)).toBe(false);
+        expect(useCart.getState().items[0].quantity).toBe(2);
+        expect(useCart.getState().updateQuantity('prod-stock', 1)).toBe(true);
+        expect(useCart.getState().items[0].quantity).toBe(1);
+    });
+
+    it('un producto que no informa sus existencias se comporta como antes', () => {
+        expect(useCart.getState().addToCart({ id: 'sin-stock', name: 'X', price: 1, store_id: 's1' }, 40)).toBe(true);
+        expect(useCart.getState().updateQuantity('sin-stock', 90)).toBe(true);
+        expect(useCart.getState().items[0].quantity).toBe(90);
+    });
+});
