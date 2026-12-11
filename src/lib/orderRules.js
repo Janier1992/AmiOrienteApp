@@ -7,8 +7,11 @@
 /** Pedidos nuevos que el negocio todavía no ha confirmado. */
 export const NEW_ORDER_STATUSES = ['Nuevo', 'Pendiente', 'Pendiente de pago en efectivo'];
 
+/** Pago en línea sin completar: solo lo ve su cliente; el negocio no recibe aviso hasta que se apruebe. */
+export const AWAITING_PAYMENT_STATUS = 'Esperando pago';
+
 /** El cliente puede cancelar mientras el negocio no haya empezado a prepararlo. */
-export const CUSTOMER_CANCELABLE_STATUSES = [...NEW_ORDER_STATUSES, 'Confirmado'];
+export const CUSTOMER_CANCELABLE_STATUSES = [...NEW_ORDER_STATUSES, AWAITING_PAYMENT_STATUS, 'Confirmado'];
 
 /** El negocio puede cancelar hasta que el domiciliario recoge el pedido. */
 export const STORE_CANCELABLE_STATUSES = [...CUSTOMER_CANCELABLE_STATUSES, 'En preparación', 'Listo para recogida'];
@@ -64,3 +67,10 @@ export const nextStoreStatuses = (order) => {
 
 export const isActiveOrder = (order) => !FINAL_STATUSES.includes(order?.status);
 export const isNewOrder = (order) => NEW_ORDER_STATUSES.includes(order?.status);
+
+/** Cómo se paga el pedido, para mostrarlo al negocio y al domiciliario (null si no se sabe). */
+export const etiquetaDePago = (order) => {
+  if (order?.payment_method === 'wompi') return order?.paid_at || order?.status !== AWAITING_PAYMENT_STATUS ? 'Pagado en línea' : 'Pago en línea pendiente';
+  if (order?.payment_method === 'efectivo') return 'Pago en efectivo';
+  return null;
+};

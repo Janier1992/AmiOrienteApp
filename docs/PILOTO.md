@@ -34,13 +34,14 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 22 | `20261027_delivery_proof_and_push.sql` | Foto de entrega (evidencia privada) y avisos push con la pantalla apagada; ver `docs/AVISOS_PUSH.md` |
    | 23 | `20261028_admin_set_store_modules.sql` | El administrador guarda los módulos visibles de cada negocio con una función segura (antes el cambio podía perderse sin avisar) |
    | 24 | `20261029_store_enabled_modules.sql` | El administrador marca los módulos que necesita cada negocio y solo esos aparecen en su menú; el portal lista exactamente lo que puede mostrar el menú de su tipo de negocio |
+   | 25 | `20261030_wompi_payments.sql` | Pago en línea con Wompi junto al efectivo: el pedido pagado en línea aparece al negocio solo cuando Wompi aprueba el pago; ver `docs/PAGOS_WOMPI.md` (incluye secretos y funciones a desplegar) |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
    los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
    (pg_cron) debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 24 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 25 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.

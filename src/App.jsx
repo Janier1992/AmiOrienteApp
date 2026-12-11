@@ -45,6 +45,7 @@ const ContactPage = lazyWithPrefetch('contact', () => import('@/pages/ContactPag
 const AuthConfirmation = lazyWithPrefetch('auth-confirm', () => import('@/pages/AuthConfirmation'));
 const CheckoutPage = lazyWithPrefetch('checkout', () => import('@/pages/CheckoutPage'));
 const OrderConfirmationPage = lazyWithPrefetch('order-confirm', () => import('@/pages/OrderConfirmationPage'));
+const PaymentResultPage = lazyWithPrefetch('payment-result', () => import('@/pages/PaymentResultPage'));
 const TermsPage = lazyWithPrefetch('terms', () => import('@/pages/TermsPage'));
 const PrivacyPolicyPage = lazyWithPrefetch('privacy', () => import('@/pages/PrivacyPolicyPage'));
 const DataRequestPage = lazyWithPrefetch('data-request', () => import('@/pages/DataRequestPage'));
@@ -178,6 +179,7 @@ const AppContent = () => {
               <Route path="/contacto" element={<ContactPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/confirmacion-pedido" element={<OrderConfirmationPage />} />
+              <Route path="/pago-resultado" element={<PaymentResultPage />} />
               <Route path="/terminos" element={<TermsPage />} />
               <Route path="/privacidad" element={<PrivacyPolicyPage />} />
               <Route path="/datos-personales" element={<DataRequestPage />} />

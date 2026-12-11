@@ -113,6 +113,14 @@ FROM (
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'admin_set_store_enabled_modules')
         AND EXISTS (SELECT 1 FROM information_schema.columns
-                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'enabled_modules'))
+                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'enabled_modules')),
+    (25, '20261030_wompi_payments (pago en línea con Wompi: pedidos «Esperando pago», pagos y limpieza automática)',
+        to_regclass('public.order_payments') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'wompi_apply_transaction')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'cancel_stale_unpaid_orders')
+        AND EXISTS (SELECT 1 FROM pg_policies
+                     WHERE schemaname = 'public' AND tablename = 'orders' AND policyname = 'Hide unpaid online orders'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;
