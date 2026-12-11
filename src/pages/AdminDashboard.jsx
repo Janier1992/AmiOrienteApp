@@ -100,16 +100,24 @@ const AdminDashboard = () => {
         );
     };
 
+    // Atajos del cuadro de módulos: todos visibles / solo lo que el negocio necesita.
+    const handleSetAllModules = (keys, visible) => {
+        setPendingDisabled(prev => {
+            const sinEstas = prev.filter(m => !keys.includes(m));
+            return visible ? sinEstas : [...sinEstas, ...keys];
+        });
+    };
+
     const handleSaveModules = async () => {
         if (!moduleEditingStore) return;
         setSavingModules(true);
         try {
             await adminService.actualizarModulosTienda(moduleEditingStore.id, pendingDisabled);
-            toast({ title: 'Módulos actualizados', description: moduleEditingStore.name });
+            toast({ title: 'Módulos actualizados', description: `${moduleEditingStore.name}: el negocio los verá al recargar o volver a la aplicación.` });
             setModuleEditingStore(null);
             fetchStores();
         } catch (error) {
-            toast({ title: 'Error', description: 'No se pudieron guardar los módulos.', variant: 'destructive' });
+            toast({ title: 'No se pudieron guardar los módulos', description: error.message || 'Intenta de nuevo.', variant: 'destructive' });
         } finally {
             setSavingModules(false);
         }
@@ -299,6 +307,7 @@ const AdminDashboard = () => {
                         const featureKeys = (typeConfig?.features || []).filter(k => FEATURE_MODULE_LABELS[k]);
                         const commonKeys = Object.keys(COMMON_MODULE_LABELS);
 
+                        const todasLasClaves = [...featureKeys, ...commonKeys];
                         const renderCheckbox = (key, label) => (
                             <label key={key} className="flex items-center gap-2 py-1.5 text-sm cursor-pointer">
                                 <Checkbox
@@ -311,6 +320,10 @@ const AdminDashboard = () => {
 
                         return (
                             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-1">
+                                <div className="flex gap-2">
+                                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetAllModules(todasLasClaves, true)}>Mostrar todos</Button>
+                                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetAllModules(todasLasClaves, false)}>Ocultar todos</Button>
+                                </div>
                                 {featureKeys.length > 0 && (
                                     <div>
                                         <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">

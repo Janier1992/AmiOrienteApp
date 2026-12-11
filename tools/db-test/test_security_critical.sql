@@ -215,6 +215,7 @@ DELETE FROM public.deliveries;
   \ir test_driver_privacy.sql
   \ir test_storage.sql
   \ir test_delivery_proof_push.sql
+  \ir test_store_modules.sql
 \endif
 
 -- ================================= resultado =================================

@@ -36,11 +36,11 @@ describe('adminService', () => {
     m.estado.result = { data: [], error: null };
     await expect(adminService.actualizarEstadoTienda('s1', 'approved')).rejects.toThrow('no tuvo efecto');
   });
-  it('actualizarModulosTienda: reemplaza la lista y propaga errores', async () => {
-    m.estado.result = { data: [{ id: 's1' }], error: null };
-    await adminService.actualizarModulosTienda('s1', ['pos']);
-    expect(m.estado.calls).toContainEqual(['update', { disabled_modules: ['pos'] }]);
-    m.estado.result = { data: null, error: new Error('boom') };
+  it('actualizarModulosTienda: guarda con la función de la base y propaga errores', async () => {
+    m.estado.rpc.mockResolvedValue({ data: ['pos'], error: null });
+    expect(await adminService.actualizarModulosTienda('s1', ['pos'])).toEqual(['pos']);
+    expect(m.estado.rpc).toHaveBeenLastCalledWith('admin_set_store_modules', { p_store_id: 's1', p_disabled: ['pos'] });
+    m.estado.rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
     await expect(adminService.actualizarModulosTienda('s1', [])).rejects.toThrow('boom');
   });
   it('listarCuentas: llama a admin_list_accounts con el término (o null) y propaga errores', async () => {

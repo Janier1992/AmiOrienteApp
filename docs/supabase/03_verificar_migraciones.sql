@@ -103,6 +103,11 @@ FROM (
                      WHERE n.nspname = 'public' AND p.proname = 'save_delivery_proof')
         AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                      WHERE n.nspname = 'public' AND p.proname = 'save_push_subscription')
-        AND to_regclass('public.push_subscriptions') IS NOT NULL)
+        AND to_regclass('public.push_subscriptions') IS NOT NULL),
+    (23, '20261028_admin_set_store_modules (el administrador oculta módulos de un negocio)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'admin_set_store_modules')
+        AND EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'disabled_modules'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

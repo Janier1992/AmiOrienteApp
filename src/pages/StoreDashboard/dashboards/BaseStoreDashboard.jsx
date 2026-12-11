@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { LifeBuoy } from 'lucide-react';
 import { DashboardLayout } from '@/components/dashboards/DashboardLayout';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
@@ -67,7 +67,8 @@ const BaseStoreDashboard = ({ store, tabs, title, banner = null }) => {
                             element={tab.element}
                         />
                     ))}
-                    {/* Fallback route could go here */}
+                    {/* Un módulo que el administrador ocultó (o que no existe) lleva al resumen. */}
+                    <Route path="*" element={<Navigate to="/tienda/dashboard" replace />} />
                 </Routes>
             </Suspense>
         </DashboardLayout>

@@ -1,5 +1,5 @@
 
-import React, { lazy, useMemo } from 'react';
+import React, { lazy, useEffect, useMemo } from 'react';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import BaseStoreDashboard from './BaseStoreDashboard';
@@ -234,8 +234,17 @@ const COMMON_TABS = [
 ];
 
 const UniversalStoreDashboard = () => {
-    const { store, isLoading, setStore } = useStoreDashboard();
+    const { store, isLoading, setStore, fetchStoreData } = useStoreDashboard();
     const { user } = useAuth();
+
+    // Si el administrador cambia los módulos mientras el negocio tiene la aplicación abierta,
+    // se vuelve a leer el negocio al regresar a ella (sin cerrar sesión).
+    useEffect(() => {
+        if (!user?.id) return undefined;
+        const alVolver = () => { if (document.visibilityState === 'visible') fetchStoreData(user.id); };
+        document.addEventListener('visibilitychange', alVolver);
+        return () => document.removeEventListener('visibilitychange', alVolver);
+    }, [user?.id, fetchStoreData]);
     // Avisos de pedidos nuevos/cancelados mientras el panel esté abierto, en cualquier sección.
     const alerts = useNewOrderAlerts(store?.id);
 
