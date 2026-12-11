@@ -42,12 +42,12 @@ const CARACTERES_PELIGROSOS = /[\u0000-\u001F\u007F\\]/;
  * @param {string} search - location.search
  * @returns {string|null}
  */
+export const esRutaInternaSegura = (target) =>
+  typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') && !CARACTERES_PELIGROSOS.test(target);
+
 export const getSafeRedirect = (search) => {
   const target = new URLSearchParams(search || '').get('redirect');
-  if (!target) return null;
-  if (!target.startsWith('/') || target.startsWith('//')) return null;
-  if (CARACTERES_PELIGROSOS.test(target)) return null;
-  return target;
+  return esRutaInternaSegura(target) ? target : null;
 };
 
 /**

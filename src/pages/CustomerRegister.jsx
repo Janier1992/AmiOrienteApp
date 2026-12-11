@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
     import { motion } from 'framer-motion';
-    import { Link, useNavigate } from 'react-router-dom';
+    import { Link, useNavigate, useLocation } from 'react-router-dom';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -10,7 +10,8 @@ import { LEGAL_VERSION } from '@/config/legal';
 import { toast } from '@/components/ui/use-toast';
     import { useAuth } from '@/contexts/SupabaseAuthContext';
     import { getPasswordError, PASSWORD_HINT } from '@/lib/passwordPolicy';
-    import { buildAuthRedirectUrl, getHomeRouteForUser, isExistingUserResponse } from '@/lib/authRoutes';
+    import { buildAuthRedirectUrl, getHomeRouteForUser, getSafeRedirect, isExistingUserResponse } from '@/lib/authRoutes';
+    import { guardarDestinoPostAuth } from '@/lib/postAuthRedirect';
 
     const CustomerRegister = () => {
       const [formData, setFormData] = useState({
@@ -23,7 +24,10 @@ import { toast } from '@/components/ui/use-toast';
       const [loading, setLoading] = useState(false);
       const [acceptedLegal, setAcceptedLegal] = useState(false);
       const navigate = useNavigate();
+      const location = useLocation();
       const { signUp } = useAuth();
+      // Si llegó desde «completar compra», vuelve a su compra al terminar de registrarse.
+      const destino = getSafeRedirect(location.search);
       
             const handleInputChange = (e) => {
         setFormData({
@@ -92,13 +96,16 @@ import { toast } from '@/components/ui/use-toast';
         if (session) {
           // La confirmación por correo está desactivada: el usuario ya tiene sesión.
           toast({ title: "¡Cuenta creada!", description: "Bienvenido a AmiOriente." });
-          navigate(getHomeRouteForUser(newUser));
+          navigate(destino || getHomeRouteForUser(newUser));
           return;
         }
 
+        if (destino) guardarDestinoPostAuth(destino);
         toast({
           title: "¡Revisa tu correo!",
-          description: "Te hemos enviado un enlace para confirmar tu cuenta.",
+          description: destino
+            ? "Confirma tu cuenta con el enlace que te enviamos; después inicia sesión y continuarás con tu compra."
+            : "Te hemos enviado un enlace para confirmar tu cuenta.",
         });
         navigate('/auth/confirm');
       };
@@ -161,7 +168,7 @@ import { toast } from '@/components/ui/use-toast';
                 <div className="mt-6 text-center text-sm">
                   <p className="text-muted-foreground">
                     ¿Ya tienes una cuenta?{' '}
-                    <Link to="/cliente/login" className="font-semibold text-primary hover:text-primary/80">
+                    <Link to={`/cliente/login${location.search}`} className="font-semibold text-primary hover:text-primary/80">
                       Inicia sesión aquí
                     </Link>
                   </p>

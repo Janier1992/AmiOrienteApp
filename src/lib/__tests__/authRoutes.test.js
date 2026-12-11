@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getHomeRouteForUser,
   getSafeRedirect,
+  esRutaInternaSegura,
   getPostLoginRoute,
   buildAuthRedirectUrl,
   isExistingUserResponse,
@@ -78,5 +79,12 @@ describe('isExistingUserResponse', () => {
     expect(isExistingUserResponse({ identities: [] })).toBe(true);
     expect(isExistingUserResponse({ identities: [{ id: 1 }] })).toBe(false);
     expect(isExistingUserResponse(null)).toBe(false);
+  });
+});
+
+describe('esRutaInternaSegura', () => {
+  it('acepta solo rutas internas', () => {
+    expect(esRutaInternaSegura('/checkout')).toBe(true);
+    ['//x.com', 'https://x.com', '/\\x.com', 'checkout', null, undefined].forEach((r) => expect(esRutaInternaSegura(r)).toBe(false));
   });
 });
