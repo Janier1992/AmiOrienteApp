@@ -11,7 +11,7 @@ import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { pluralizar } from '@/lib/plural';
 import CancelOrderDialog from '@/components/shared/CancelOrderDialog';
-import { STORE_CANCELABLE_STATUSES, nextStoreStatuses, orderChannel } from '@/lib/orderRules';
+import { STORE_CANCELABLE_STATUSES, nextStoreStatuses, nombreDelCliente, orderChannel } from '@/lib/orderRules';
 
 // Lo que el negocio ve en la lista de cambios de estado.
 const ETIQUETA_ESTADO = {
@@ -122,13 +122,7 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
             <div className="grid grid-cols-1 gap-4 md:hidden">
               {orders.map((order) => {
                 // Common Data parsing
-                let customerName = order.profiles?.full_name || 'Cliente Mostrador';
-                try {
-                  if (order.delivery_address?.startsWith('{')) {
-                    const parsed = JSON.parse(order.delivery_address);
-                    if (parsed.guest?.name) customerName = parsed.guest.name;
-                  }
-                } catch (e) { }
+                const customerName = nombreDelCliente(order);
 
                 return (
                   <Card key={order.id} className="overflow-hidden">
@@ -182,7 +176,7 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
             <div className="hidden md:block space-y-2">
               {orders.map((order) => {
                 // Parse Customer Data
-                let customerName = order.profiles?.full_name || 'Cliente Mostrador';
+                let customerName = nombreDelCliente(order);
                 let customerPhone = order.profiles?.phone || 'N/A';
 
                 // Try parsing delivery_address if it's JSON (Guest/POS data)

@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { buildAuthRedirectUrl } from '@/lib/authRoutes';
 import { ENLACE_INICIAL, MENSAJE_ENLACE_VENCIDO } from '@/lib/authLinks';
+import { leerDestinoPostAuth } from '@/lib/postAuthRedirect';
 
 const TIPOS_CONFIRMACION = ['signup', 'email', 'invite'];
 
@@ -51,7 +52,9 @@ const AuthConfirmation = () => {
     titulo = '¡Cuenta confirmada!';
     contenido = (
       <>
-        <p className="text-muted-foreground text-lg">Ya puedes iniciar sesión.</p>
+        <p className="text-muted-foreground text-lg">
+          {leerDestinoPostAuth() ? 'Inicia sesión y continuarás con tu compra.' : 'Ya puedes iniciar sesión.'}
+        </p>
         <Button asChild className="mt-2 w-full max-w-xs mx-auto"><Link to="/cliente/login">Iniciar sesión</Link></Button>
       </>
     );

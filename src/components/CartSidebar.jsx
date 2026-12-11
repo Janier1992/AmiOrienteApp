@@ -19,11 +19,10 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const handleCheckout = () => {
         if (!user) {
             toast({
-                title: "Inicia sesión para continuar",
-                description: "Debes iniciar sesión como cliente para poder pagar.",
-                variant: "destructive"
+                title: "Crea tu cuenta para continuar",
+                description: "Para completar tu compra necesitas registrarte. Al terminar volverás a tu pedido."
             });
-            navigate('/cliente/login?redirect=/checkout');
+            navigate('/cliente/registro?redirect=/checkout');
             return;
         }
         onClose();

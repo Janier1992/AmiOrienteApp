@@ -6,7 +6,8 @@ import React, { useState } from 'react';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
     import { Users, ArrowLeft, Mail, Lock } from 'lucide-react';
     import { useAuth } from '@/contexts/SupabaseAuthContext';
-    import { getPostLoginRoute } from '@/lib/authRoutes';
+    import { getPostLoginRoute, getSafeRedirect } from '@/lib/authRoutes';
+    import { consumirDestinoPostAuth } from '@/lib/postAuthRedirect';
 
     const CustomerLogin = () => {
       const [formData, setFormData] = useState({ email: '', password: '' });
@@ -25,7 +26,10 @@ import React, { useState } from 'react';
         const { user, error, isAdmin } = await signIn(formData.email, formData.password);
         setLoading(false);
         if (!error) {
-          navigate(getPostLoginRoute(user, isAdmin, location.search));
+          // Sin ?redirect=, se usa el destino que dejó el registro (p. ej. la compra) si es un cliente.
+          const guardado = user?.user_metadata?.role === 'cliente' ? consumirDestinoPostAuth() : null;
+          const search = getSafeRedirect(location.search) ? location.search : (guardado ? `?redirect=${encodeURIComponent(guardado)}` : '');
+          navigate(getPostLoginRoute(user, isAdmin, search));
         }
       };
 
@@ -74,7 +78,7 @@ import React, { useState } from 'react';
                 <div className="mt-6 text-center text-sm">
                   <p className="text-muted-foreground">
                     ¿No tienes una cuenta?{' '}
-                    <Link to="/cliente/registro" className="font-semibold text-primary hover:text-primary/80">
+                    <Link to={`/cliente/registro${location.search}`} className="font-semibold text-primary hover:text-primary/80">
                       Regístrate aquí
                     </Link>
                   </p>

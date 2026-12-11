@@ -29,6 +29,23 @@ export const orderChannel = (order) => {
   return sinCliente || dirJson ? 'mostrador' : 'domicilio';
 };
 
+/**
+ * Nombre con el que el negocio ve al cliente de un pedido: el de la venta en mostrador (punto de
+ * venta, mesas, hotel), el de su perfil o, si falta, un texto según el tipo de pedido. Un pedido a
+ * domicilio siempre es de un cliente registrado: nunca se rotula «de mostrador».
+ */
+export const nombreDelCliente = (order) => {
+  try {
+    const dir = String(order?.delivery_address ?? '');
+    if (dir.startsWith('{')) {
+      const nombre = JSON.parse(dir)?.guest?.name;
+      if (nombre) return nombre;
+    }
+  } catch { /* dirección en texto normal */ }
+  if (order?.profiles?.full_name) return order.profiles.full_name;
+  return orderChannel(order) === 'mostrador' ? 'Venta en mostrador' : 'Cliente sin nombre';
+};
+
 const ORDEN_DE_ESTADOS = ['Confirmado', 'En preparación', 'Listo para recogida', 'En curso', 'Entregado'];
 
 /**

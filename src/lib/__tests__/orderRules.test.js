@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CUSTOMER_CANCELABLE_STATUSES, STORE_CANCELABLE_STATUSES, isActiveOrder, isNewOrder, nextStoreStatuses, orderChannel } from '../orderRules';
+import { CUSTOMER_CANCELABLE_STATUSES, STORE_CANCELABLE_STATUSES, isActiveOrder, isNewOrder, nextStoreStatuses, orderChannel, nombreDelCliente } from '../orderRules';
 
 describe('orderRules', () => {
   it('el cliente no puede cancelar cuando ya se prepara o va en camino', () => {
@@ -48,5 +48,23 @@ describe('orderChannel y nextStoreStatuses (espejo de la base de datos)', () => 
     expect(nextStoreStatuses(venta('Confirmado'))).toEqual(['En preparación', 'Listo para recogida', 'En curso', 'Entregado']);
     expect(nextStoreStatuses(venta('En curso'))).toEqual(['Entregado']);
     expect(nextStoreStatuses(venta('Entregado'))).toEqual([]);
+  });
+});
+
+describe('nombreDelCliente', () => {
+  it('usa el nombre de la venta en mostrador cuando existe', () => {
+    const o = { customer_id: null, delivery_address: JSON.stringify({ guest: { name: 'Doña Marta' } }) };
+    expect(nombreDelCliente(o)).toBe('Doña Marta');
+  });
+  it('usa el nombre del perfil de un cliente registrado', () => {
+    expect(nombreDelCliente({ customer_id: 'c1', delivery_address: 'Calle 1', profiles: { full_name: 'Ana Gómez' } })).toBe('Ana Gómez');
+  });
+  it('un pedido a domicilio sin nombre nunca se rotula «de mostrador»', () => {
+    const r = nombreDelCliente({ customer_id: 'c1', delivery_address: 'Calle 1', profiles: { full_name: null } });
+    expect(r).toBe('Cliente sin nombre');
+    expect(r.toLowerCase()).not.toContain('mostrador');
+  });
+  it('una venta sin cliente ni nombre se muestra como venta en mostrador', () => {
+    expect(nombreDelCliente({ customer_id: null, delivery_address: '{}' })).toBe('Venta en mostrador');
   });
 });

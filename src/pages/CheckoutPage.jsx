@@ -66,7 +66,7 @@ const CheckoutPage = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate('/cliente/login?redirect=/checkout');
+      navigate('/cliente/registro?redirect=/checkout');
       return;
     }
     if (items.length === 0) {
