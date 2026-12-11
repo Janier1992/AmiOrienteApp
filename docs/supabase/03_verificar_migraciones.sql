@@ -108,6 +108,11 @@ FROM (
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'admin_set_store_modules')
         AND EXISTS (SELECT 1 FROM information_schema.columns
-                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'disabled_modules'))
+                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'disabled_modules')),
+    (24, '20261029_store_enabled_modules (módulos habilitados por negocio: solo se ve lo marcado)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'admin_set_store_enabled_modules')
+        AND EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'enabled_modules'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

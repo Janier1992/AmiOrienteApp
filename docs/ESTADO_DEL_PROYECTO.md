@@ -11,7 +11,7 @@ cupones protegidos, subida de imágenes y logo por negocio con límites, avisos 
 (sin caché de datos personales, página 404, sin servidores de terceros en lo esencial).
 - Informe y nivel de confianza: `docs/INFORME_PREPARACION_LANZAMIENTO.md`. Lo que queda: `docs/BACKLOG.md`.
 - Referencias: `docs/ESTADOS_DEL_PEDIDO.md`, `docs/ROLES_Y_PERMISOS.md`, `docs/ENTORNO_Y_DESPLIEGUE.md`.
-- Verificación real de la base: `docs/supabase/03_verificar_migraciones.sql` (23 filas) y `docs/supabase/05b_auditoria_en_una_consulta.sql`.
+- Verificación real de la base: `docs/supabase/03_verificar_migraciones.sql` (24 filas) y `docs/supabase/05b_auditoria_en_una_consulta.sql`.
 - Importante: **el flujo completo con cuentas reales aún debe repetirse sobre esta versión** (`docs/PILOTO.md`, sección 3).
 
 ## Cómo se verifica

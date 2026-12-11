@@ -1,3 +1,6 @@
+import { getStoreTypeConfig } from '@/config/storeTypes';
+import { pluralizar } from '@/lib/plural';
+
 /**
  * Catálogo de todos los módulos (tabs) que puede tener un dashboard de
  * tienda, con su etiqueta legible. Usado por:
@@ -51,3 +54,49 @@ export const MODULE_CATALOG = {
 
 /** Claves de todos los módulos que un administrador puede ocultar (resumen, configuración y soporte no). */
 export const CLAVES_OCULTABLES = Object.keys(MODULE_CATALOG);
+
+/** Secciones que siempre se ven y no se administran desde el portal. */
+export const SECCIONES_FIJAS = [
+    { key: 'overview', label: 'Resumen' },
+    { key: 'configuracion', label: 'Configuración' },
+    { key: 'soporte', label: 'Soporte' },
+];
+
+/** Configuración del nicho de un negocio (la misma para el menú y para el portal). */
+export const nichoDeTienda = (store) =>
+    getStoreTypeConfig(store?.service_categories?.name || store?.category);
+
+/**
+ * Nombre con el que se ve un módulo: el mismo en el menú del negocio y en el portal.
+ * Respeta la terminología del nicho (p. ej. «Platos» y «Comandas» en un restaurante).
+ */
+export const etiquetaDeModulo = (clave, terminology) => {
+    if (clave === 'products' && terminology?.product) return pluralizar(terminology.product);
+    if (clave === 'orders' && terminology?.order) return pluralizar(terminology.order);
+    if (clave === 'inventory' && terminology?.inventory) return terminology.inventory;
+    return MODULE_CATALOG[clave] ?? clave;
+};
+
+/**
+ * Módulos estándar de un nicho: los propios del nicho y los comunes. Es la lista COMPLETA de lo que
+ * el negocio podría mostrar; el administrador decide cuáles de ellos se habilitan.
+ */
+export const modulosDisponibles = (nicho) => [
+    ...(nicho?.features ?? []).filter((k) => FEATURE_MODULE_LABELS[k]),
+    ...Object.keys(COMMON_MODULE_LABELS),
+];
+
+/**
+ * Módulos que realmente ve un negocio.
+ *  · Con lista habilitada por el administrador (`enabled_modules`): solo esos, y solo si existen en su nicho.
+ *    Un módulo nuevo no aparece hasta que el administrador lo marque.
+ *  · Sin configurar (negocios anteriores): el estándar del nicho menos lo que ya se había ocultado.
+ */
+export const modulosHabilitados = (store, nicho = nichoDeTienda(store)) => {
+    const disponibles = modulosDisponibles(nicho);
+    if (Array.isArray(store?.enabled_modules)) {
+        return disponibles.filter((k) => store.enabled_modules.includes(k));
+    }
+    const ocultos = store?.disabled_modules ?? [];
+    return disponibles.filter((k) => !ocultos.includes(k));
+};

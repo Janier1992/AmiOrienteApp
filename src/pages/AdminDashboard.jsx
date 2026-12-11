@@ -25,8 +25,7 @@ import DriverDeclarationsPanel from '@/components/admin/DriverDeclarationsPanel'
 import ChatReportsPanel from '@/components/admin/ChatReportsPanel';
 import ClientErrorsPanel from '@/components/admin/ClientErrorsPanel';
 import AccountsPanel from '@/components/admin/AccountsPanel';
-import { getStoreTypeConfig } from '@/config/storeTypes';
-import { FEATURE_MODULE_LABELS, COMMON_MODULE_LABELS } from '@/config/dashboardModules';
+import { COMMON_MODULE_LABELS, SECCIONES_FIJAS, etiquetaDeModulo, modulosDisponibles, modulosHabilitados, nichoDeTienda } from '@/config/dashboardModules';
 import { planService } from '@/services/planService';
 import { FALLBACK_PLANS } from '@/config/plans';
 
@@ -43,7 +42,7 @@ const AdminDashboard = () => {
     const [search, setSearch] = useState('');
     const [updatingId, setUpdatingId] = useState(null);
     const [moduleEditingStore, setModuleEditingStore] = useState(null);
-    const [pendingDisabled, setPendingDisabled] = useState([]);
+    const [pendingEnabled, setPendingEnabled] = useState([]);
     const [savingModules, setSavingModules] = useState(false);
     const [plans, setPlans] = useState(FALLBACK_PLANS);
 
@@ -89,30 +88,26 @@ const AdminDashboard = () => {
         }
     };
 
+    // Se muestra y se guarda la lista de módulos HABILITADOS: solo esos ve el negocio en su menú.
     const handleOpenModules = (store) => {
         setModuleEditingStore(store);
-        setPendingDisabled(store.disabled_modules || []);
+        setPendingEnabled(modulosHabilitados(store));
     };
 
     const handleToggleModule = (moduleKey) => {
-        setPendingDisabled(prev =>
+        setPendingEnabled(prev =>
             prev.includes(moduleKey) ? prev.filter(m => m !== moduleKey) : [...prev, moduleKey]
         );
     };
 
-    // Atajos del cuadro de módulos: todos visibles / solo lo que el negocio necesita.
-    const handleSetAllModules = (keys, visible) => {
-        setPendingDisabled(prev => {
-            const sinEstas = prev.filter(m => !keys.includes(m));
-            return visible ? sinEstas : [...sinEstas, ...keys];
-        });
-    };
+    // Atajos del cuadro de módulos: habilitar o quitar todos los de este tipo de negocio.
+    const handleSetAllModules = (keys, enabled) => setPendingEnabled(enabled ? [...keys] : []);
 
     const handleSaveModules = async () => {
         if (!moduleEditingStore) return;
         setSavingModules(true);
         try {
-            await adminService.actualizarModulosTienda(moduleEditingStore.id, pendingDisabled);
+            await adminService.actualizarModulosHabilitados(moduleEditingStore.id, pendingEnabled);
             toast({ title: 'Módulos actualizados', description: `${moduleEditingStore.name}: el negocio los verá al recargar o volver a la aplicación.` });
             setModuleEditingStore(null);
             fetchStores();
@@ -295,52 +290,56 @@ const AdminDashboard = () => {
             <Dialog open={!!moduleEditingStore} onOpenChange={(open) => !open && setModuleEditingStore(null)}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>Módulos visibles — {moduleEditingStore?.name}</DialogTitle>
+                        <DialogTitle>Módulos del negocio — {moduleEditingStore?.name}</DialogTitle>
                         <DialogDescription>
-                            Desmarca los módulos que no quieras que aparezcan en el dashboard de este negocio.
+                            Marca los módulos que este negocio necesita. Solo los marcados aparecerán en su menú.
                         </DialogDescription>
                     </DialogHeader>
                     {moduleEditingStore && (() => {
-                        const typeConfig = getStoreTypeConfig(
-                            moduleEditingStore.service_categories?.name || moduleEditingStore.category
-                        );
-                        const featureKeys = (typeConfig?.features || []).filter(k => FEATURE_MODULE_LABELS[k]);
-                        const commonKeys = Object.keys(COMMON_MODULE_LABELS);
+                        const nicho = nichoDeTienda(moduleEditingStore);
+                        const todas = modulosDisponibles(nicho);
+                        const propias = todas.filter(k => !COMMON_MODULE_LABELS[k]);
+                        const comunes = todas.filter(k => COMMON_MODULE_LABELS[k]);
 
-                        const todasLasClaves = [...featureKeys, ...commonKeys];
-                        const renderCheckbox = (key, label) => (
+                        const renderCheckbox = (key) => (
                             <label key={key} className="flex items-center gap-2 py-1.5 text-sm cursor-pointer">
                                 <Checkbox
-                                    checked={!pendingDisabled.includes(key)}
+                                    checked={pendingEnabled.includes(key)}
                                     onCheckedChange={() => handleToggleModule(key)}
                                 />
-                                {label}
+                                {etiquetaDeModulo(key, nicho.terminology)}
                             </label>
                         );
 
                         return (
                             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-1">
                                 <div className="flex gap-2">
-                                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetAllModules(todasLasClaves, true)}>Mostrar todos</Button>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetAllModules(todasLasClaves, false)}>Ocultar todos</Button>
+                                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetAllModules(todas, true)}>Marcar todos</Button>
+                                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetAllModules(todas, false)}>Desmarcar todos</Button>
                                 </div>
-                                {featureKeys.length > 0 && (
+                                {propias.length > 0 && (
                                     <div>
                                         <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">
-                                            Específicos de {typeConfig.label}
+                                            Específicos de {nicho.label}
                                         </p>
-                                        {featureKeys.map(k => renderCheckbox(k, FEATURE_MODULE_LABELS[k]))}
+                                        {propias.map(renderCheckbox)}
                                     </div>
                                 )}
                                 <div>
                                     <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">
-                                        Comunes a toda tienda
+                                        Comunes a todo negocio
                                     </p>
-                                    {commonKeys.map(k => renderCheckbox(k, COMMON_MODULE_LABELS[k]))}
+                                    {comunes.map(renderCheckbox)}
                                 </div>
-                                <p className="text-xs text-muted-foreground italic">
-                                    Resumen, Configuración y Soporte siempre están visibles.
-                                </p>
+                                <div>
+                                    <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Siempre visibles</p>
+                                    {SECCIONES_FIJAS.map(({ key, label }) => (
+                                        <label key={key} className="flex items-center gap-2 py-1.5 text-sm text-muted-foreground">
+                                            <Checkbox checked disabled />
+                                            {label}
+                                        </label>
+                                    ))}
+                                </div>
                             </div>
                         );
                     })()}

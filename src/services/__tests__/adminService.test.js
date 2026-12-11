@@ -43,6 +43,15 @@ describe('adminService', () => {
     m.estado.rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
     await expect(adminService.actualizarModulosTienda('s1', [])).rejects.toThrow('boom');
   });
+  it('actualizarModulosHabilitados: guarda la lista habilitada y confirma lo guardado', async () => {
+    m.estado.rpc.mockResolvedValue({ data: ['orders', 'pos'], error: null });
+    expect(await adminService.actualizarModulosHabilitados('s1', ['pos', 'orders'])).toEqual(['orders', 'pos']);
+    expect(m.estado.rpc).toHaveBeenLastCalledWith('admin_set_store_enabled_modules', { p_store_id: 's1', p_enabled: ['pos', 'orders'] });
+    m.estado.rpc.mockResolvedValue({ data: ['orders'], error: null });
+    await expect(adminService.actualizarModulosHabilitados('s1', ['pos'])).rejects.toThrow(/no quedaron guardados/i);
+    m.estado.rpc.mockResolvedValue({ data: null, error: { message: 'Solo un administrador' } });
+    await expect(adminService.actualizarModulosHabilitados('s1', [])).rejects.toThrow('Solo un administrador');
+  });
   it('listarCuentas: llama a admin_list_accounts con el término (o null) y propaga errores', async () => {
     m.estado.rpc.mockResolvedValue({ data: [{ id: 'u1' }], error: null });
     expect(await adminService.listarCuentas('  ana ')).toEqual([{ id: 'u1' }]);
