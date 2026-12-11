@@ -32,13 +32,14 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    | 20 | `20261025_driver_privacy_and_coupons.sql` | Antes de aceptar, el domiciliario ve solo tienda, zona, valor del domicilio y su ganancia (la dirección y los datos del cliente llegan al aceptar); sus pantallas «En curso» e «Historial» se sirven por funciones propias; los cupones solo los ven clientes con sesión y nadie puede gastar cupos ajenos. **Aplicar y fusionar el PR enseguida: la app nueva necesita las funciones.** |
    | 21 | `20261026_storage_realtime_indexes.sql` | Subir el logo y las fotos de productos (dueños con varios negocios y equipo incluidos), límite de 5 MB y solo JPG/PNG/WebP, avisos en vivo de entregas y notificaciones, e índices |
    | 22 | `20261027_delivery_proof_and_push.sql` | Foto de entrega (evidencia privada) y avisos push con la pantalla apagada; ver `docs/AVISOS_PUSH.md` |
+   | 23 | `20261028_admin_set_store_modules.sql` | El administrador guarda los módulos visibles de cada negocio con una función segura (antes el cambio podía perderse sin avisar) |
 
    Las anteriores (1 a 8) se listan en `docs/ESTADO_DEL_PROYECTO.md`.
 4. Activa la extensión **pg_cron** (Database → Extensions) y vuelve a ejecutar
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
    los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
    (pg_cron) debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 22 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 23 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.

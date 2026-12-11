@@ -74,17 +74,19 @@ export const adminService = {
      * claves ocultas (reemplaza la anterior, no la mezcla).
      */
     async actualizarModulosTienda(storeId, disabledModules) {
-        const { data, error } = await supabase
-            .from('stores')
-            .update({ disabled_modules: disabledModules })
-            .eq('id', storeId)
-            .select();
-
-        if (error) throw error;
-        if (!data || data.length === 0) {
-            throw new Error('La actualización no tuvo efecto (sesión de administrador inválida o expirada). Cierra sesión y vuelve a entrar.');
+        // La función de la base (migración 20261028_admin_set_store_modules.sql) valida que quien
+        // llama sea administrador y que las claves existan, y devuelve lo que realmente guardó.
+        const { data, error } = await supabase.rpc('admin_set_store_modules', {
+            p_store_id: storeId,
+            p_disabled: disabledModules,
+        });
+        if (error) manejarError(error, 'No se pudieron guardar los módulos');
+        const guardados = Array.isArray(data) ? data : [];
+        const esperados = [...new Set(disabledModules)].sort();
+        if (guardados.length !== esperados.length || guardados.some((m, i) => m !== esperados[i])) {
+            throw new Error('Los módulos no quedaron guardados como se pidió. Intenta de nuevo.');
         }
-        return data[0];
+        return guardados;
     },
 
     /**

@@ -38,6 +38,8 @@ export const COMMON_MODULE_LABELS = {
     descuentos: 'Descuentos',
     analiticas: 'Analíticas',
     pagos: 'Pagos',
+    envios: 'Envíos',
+    impuestos: 'Impuestos',
     equipo: 'Equipo',
     suscripcion: 'Mi Plan',
 };
@@ -46,3 +48,6 @@ export const MODULE_CATALOG = {
     ...FEATURE_MODULE_LABELS,
     ...COMMON_MODULE_LABELS,
 };
+
+/** Claves de todos los módulos que un administrador puede ocultar (resumen, configuración y soporte no). */
+export const CLAVES_OCULTABLES = Object.keys(MODULE_CATALOG);
