@@ -15,7 +15,13 @@ vi.mock('@/contexts/CartContext', () => ({
 }));
 vi.mock('@/components/ui/use-toast', () => ({ toast: vi.fn() }));
 vi.mock('@/services/orderService', () => ({ default: { crearPedido: vi.fn() } }));
-vi.mock('@/lib/customSupabaseClient', () => ({ supabase: { from: () => ({ select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: {} }) }) }) }) } }));
+vi.mock('@/lib/customSupabaseClient', () => {
+  const cadena = () => {
+    const c = { select: () => c, eq: () => c, in: () => c, single: () => Promise.resolve({ data: {} }), then: (res) => Promise.resolve({ data: [] }).then(res) };
+    return c;
+  };
+  return { supabase: { from: () => cadena() } };
+});
 
 describe('Checkout sin cuenta', () => {
   it('manda a registrarse y conserva el regreso al pago', () => {
