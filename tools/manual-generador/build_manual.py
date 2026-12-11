@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Genera docs/manual-usuario/fuente/manual-v3.html (manual de AmiOriente organizado por el flujo real del pedido)."""
+"""Genera docs/manual-usuario/fuente/manual-v4.html (manual de AmiOriente organizado por el flujo real del pedido)."""
 import sys, json, os
 PAGS = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else {}
 
-VERSION = 'Diciembre 2026 · v3'
+VERSION = 'Diciembre 2026 · v4'
 CSS = r'''
 @page { size: A4; margin: 20mm 15mm 18mm;
   @top-left { content: "AMIORIENTE · MANUAL DE OPERACIÓN Y DE USUARIO"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
-  @top-right { content: "VERSIÓN DICIEMBRE 2026 · V3"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
+  @top-right { content: "VERSIÓN DICIEMBRE 2026 · V4"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
   @bottom-right { content: counter(page); font: 7.5pt Arial, sans-serif; color:#6b7280; } }
 @page portada { margin:0; @top-left{content:none} @top-right{content:none} @bottom-right{content:none} }
 @page parte { margin:0; @top-left{content:none} @top-right{content:none} @bottom-right{content:none} }
@@ -229,7 +229,7 @@ add(f'''<section class="portada"><div class="caja">
 <div class="sub">Manual de operación y de usuario<br><b>El flujo completo del pedido, de la compra a la entrega, en el mercado digital del Oriente Antioqueño.</b></div>
 <div class="chips"><span>Restaurantes</span><span>Farmacias</span><span>Mercados</span><span>Tiendas de ropa</span><span>Agro y cultivos</span><span>Hoteles y turismo</span><span>Papelerías</span><span>Panaderías</span><span>Variedades</span><span>Veterinarias</span><span>Comercio general</span></div>
 <div class="panel"><b>Para quién es:</b> el agente o representante legal que opera AmiOriente en la región, su equipo de administración y los negocios, clientes y domiciliarios que la usan.<br><br><b>Qué encuentras:</b> cómo funciona todo el ecosistema, el recorrido real de un pedido paso a paso, la guía de cada pantalla y cómo operar el día a día.</div>
-<div class="version">{VERSION} · reemplaza a la v2 (noviembre 2026)<br>Plataforma: SYNFLOW IA S.A.S.</div>
+<div class="version">{VERSION} · reemplaza a la v3 (diciembre 2026)<br>Plataforma: SYNFLOW IA S.A.S.</div>
 </div></section>''')
 
 # ---- Cómo usar + índice
@@ -334,20 +334,21 @@ add(cap('04', 'Parte B · El pedido paso a paso', 'Visión general: el recorrido
 <figure>{svg_flujo()}<figcaption>Recorrido completo de un pedido. Cada carril es una persona o el sistema; las flechas muestran quién le pasa el trabajo a quién.</figcaption></figure>
 <h2>Los estados del pedido</h2>
 <p>El estado es lo que todos ven y lo que ordena el trabajo. Avanza siempre hacia adelante y solo lo mueve quien corresponde:</p>''' + estados_cadena() + tabla(['Estado', 'Qué significa', 'Quién lo mueve', 'Qué sigue'], [
-    ['Pendiente de pago en efectivo', 'El pedido llegó y espera respuesta del negocio. El cliente pagará al recibir.', 'Lo crea el cliente', 'El negocio lo confirma (o se cancela)'],
+    ['Esperando pago <i>(solo pago en línea)</i>', 'El cliente eligió pagar en línea y aún no se aprueba el pago. <b>El negocio y los domiciliarios todavía no lo ven.</b> Si no se paga en 30 minutos se cancela solo.', 'Lo crea el cliente; lo aprueba la pasarela', 'Con el pago aprobado pasa a «Pendiente»'],
+    ['Pendiente de pago en efectivo', 'El pedido llegó y espera respuesta del negocio. El cliente pagará al recibir (o ya pagó en línea).', 'Lo crea el cliente', 'El negocio lo confirma (o se cancela)'],
     ['Confirmado', 'El negocio aceptó el pedido.', 'Negocio', 'Empieza a prepararlo'],
     ['En preparación', 'El negocio lo está alistando.', 'Negocio', 'Lo marca «Listo»'],
     ['Listo para recogida', 'Está listo y espera un domiciliario.', 'Negocio', 'Un domiciliario lo acepta'],
     ['En curso', 'Un domiciliario lo aceptó y va en camino.', 'Domiciliario (al aceptar)', 'Lo entrega y pulsa «Completar»'],
     ['Entregado', 'El cliente lo recibió. Cierra el pedido.', 'Domiciliario (al completar)', 'Liquidación y historial'],
     ['Cancelado', 'El pedido se canceló; los productos vuelven al inventario.', 'Cliente o negocio', '—'],
-], ['25%', '33%', '20%', '22%']) + box('Reglas de oro', 'El estado solo avanza (no se vuelve atrás); «En curso» ya no se cancela desde la app (el domiciliario puede devolverlo al negocio con «No puedo entregar»); y cada cambio se ve en vivo en la pantalla de todos los involucrados.', 'clave') + fin())
+], ['25%', '33%', '20%', '22%']) + box('Reglas de oro', 'El estado solo avanza (no se vuelve atrás); «En curso» ya no se cancela desde la app (el domiciliario puede devolverlo al negocio con «No puedo entregar»); y cada cambio se ve en vivo en la pantalla de todos los involucrados. En un pedido a domicilio <b>solo el domiciliario</b> lo marca «Entregado»; las ventas del mostrador se registran como «Venta en mostrador».', 'clave') + fin())
 
 add(cap('05', 'Parte B · Paso 0', 'Antes de que llegue el primer pedido',
         'Un pedido solo fluye si cada perfil está listo. Esta es la lista de verificación de cada uno; sirve también para un pedido de prueba antes de abrir al público.') + '<div class="dos"><div>' +
-    '<div class="tarjeta"><h3>' + R_CLI + '</h3>' + checks(['Cuenta creada y confirmada con el enlace que llega al correo.', 'Dirección y teléfono en «Mi perfil» (se completan al comprar).', 'Permiso de ubicación del navegador (opcional): ayuda a ver negocios cercanos.']) + '</div>' +
-    '<div class="tarjeta"><h3>' + R_NEG + '</h3>' + checks(['Configuración completa: nombre, logo, dirección, horario de atención, teléfono y WhatsApp.', 'Productos cargados con nombre, precio, existencias, foto y descripción corta.', 'Envíos e Impuestos configurados, si aplica (solo el dueño los ve).', '«Sonido activado» y, en el computador, «Activar avisos del navegador».', 'Equipo invitado, si trabaja con más personas.']) + '</div></div><div>' +
-    '<div class="tarjeta"><h3>' + R_DOM + '</h3>' + checks(['Cuenta creada y confirmada.', '<b>Declaración de domiciliario independiente firmada</b> (documentos al día y afiliación a seguridad social).', '<b>Fotografía</b> tomada con la cámara de la app: el cliente la verá junto a su nombre y placa.', 'Estar «Conectado» para poder aceptar pedidos.', 'Celular con datos, batería y la app abierta durante la entrega.']) + '</div>' +
+    '<div class="tarjeta"><h3>' + R_CLI + '</h3>' + checks(['Cuenta creada y confirmada con el enlace que llega al correo.', 'Dirección y teléfono en «Mi perfil» (se completan al comprar).', 'Permiso de ubicación del navegador (opcional): ayuda a ver negocios cercanos.', 'Opcional: activar los avisos con pantalla apagada (iPhone: iOS 16.4 o superior y la app agregada a la pantalla de inicio).']) + '</div>' +
+    '<div class="tarjeta"><h3>' + R_NEG + '</h3>' + checks(['Configuración completa: nombre, logo, dirección, horario de atención, teléfono y WhatsApp.', 'Productos cargados con nombre, precio, existencias, foto y descripción corta.', 'Envíos e Impuestos configurados, si aplica (solo el dueño los ve).', '«Sonido activado» y, en el computador, «Activar avisos del navegador».', 'Equipo invitado, si trabaja con más personas.', 'Módulos revisados con el administrador: en el menú aparecen solo los que él habilitó para tu negocio.']) + '</div></div><div>' +
+    '<div class="tarjeta"><h3>' + R_DOM + '</h3>' + checks(['Cuenta creada y confirmada.', '<b>Declaración de domiciliario independiente firmada</b> (documentos al día y afiliación a seguridad social).', '<b>Fotografía</b> tomada con la cámara de la app: el cliente la verá junto a su nombre y placa.', 'Estar «Conectado» para poder aceptar pedidos.', 'Celular con datos, batería y la app abierta durante la entrega.', 'Avisos de pedidos nuevos activados (menú: «Activar avisos»).']) + '</div>' +
     '<div class="tarjeta"><h3>' + R_ADM + '</h3>' + checks(['Cuenta de administrador activa (se asigna por SYNFLOW IA).', 'Canal de soporte definido y conocido por negocios y domiciliarios.', 'Acuerdos de operación definidos (ver capítulo 18: dinero y caja).']) + '</div></div></div>' + '''
 <h2>Pedido de prueba (15 minutos)</h2>''' + pasos(['Con una cuenta de <b>cliente</b> de prueba, compra dos productos de tu negocio de prueba.', 'Con la cuenta del <b>negocio</b>, comprueba que suena el aviso; pulsa Confirmar, Preparar y Listo.', 'Con la cuenta de un <b>domiciliario</b> de prueba, conéctate, abre «Disponibles», acepta el pedido y pulsa Completar.', 'Revisa en cada cuenta cómo cambió el estado, y en <b>Finanzas</b> del negocio la liquidación generada.']) + fin())
 
@@ -357,9 +358,10 @@ add(cap('06', 'Parte B · Paso 1', 'El cliente compra',
 <p>En <b>Inicio</b> el cliente escribe lo que necesita («hamburguesa», «droguería») o toca una categoría. También puede ver el <b>directorio de Servicios</b>, todos los <b>Productos</b> o el <b>Turismo</b> de la región.</p>''' + fig('home', 'Inicio: buscador, categorías de negocios y la imagen de Marinilla como fondo.', '150mm') + '''
 <h3>Armar el carrito y finalizar la compra</h3>''' + pasos([
     'Añade productos con el botón verde de cada uno. El carrito flotante muestra cuántos llevas. Puedes mezclar productos de varios negocios.',
-    'Abre el carrito y pulsa <b>finalizar compra</b>. Si no has iniciado sesión, la app te lleva a entrar y regresas al mismo punto.',
+    'Abre el carrito y pulsa <b>finalizar compra</b>. Si aún no tienes cuenta, la app te lleva a <b>crearla (registro)</b> y, al terminar, vuelves directo al pago con tu carrito intacto.',
     'Escribe la <b>dirección y barrio de entrega</b> y, si quieres, instrucciones («portería, torre 2»).',
     'Si tienes un <b>código de descuento</b>, aplícalo; si el negocio tiene varias tarifas de envío, elige la tuya.',
+    'Elige cómo pagar: <b>Efectivo al recibir</b> o, cuando el administrador lo active, <b>Pago en línea</b> (ver «Pago en línea» más abajo).',
     'Revisa el resumen y pulsa <b>Confirmar pedido</b>.']) + fig('checkout', 'Finalizar compra: dirección, productos por negocio, código de descuento y resumen de pago.', '165mm') + fin())
 
 add('<section class="cap" style="break-before:auto">' + '''
@@ -373,7 +375,8 @@ add('<section class="cap" style="break-before:auto">' + '''
 ], ['24%', '54%', '22%']) + '''
 <h3>Qué pasa al confirmar</h3>''' + checks([
     '<b>Un pedido por negocio.</b> Si el carrito tiene productos de dos negocios, se crean dos pedidos y cada uno sigue su propio camino.',
-    '<b>Pago en efectivo al recibir.</b> El pedido queda «Pendiente de pago en efectivo». Hoy no se cobra nada en línea.',
+    '<b>Pago en efectivo al recibir.</b> El pedido queda «Pendiente de pago en efectivo» y se paga al domiciliario al entregar.',
+    '<b>Pago en línea (próximamente, lo habilita el administrador).</b> El pedido queda «Esperando pago» y la app te lleva a la pasarela de pagos Wompi (tarjeta, PSE, Nequi). Solo cuando el pago se aprueba el negocio recibe el pedido; si no pagas en 30 minutos se cancela solo y los productos vuelven al inventario. Se paga de a un negocio por vez.',
     '<b>El inventario se descuenta al crear el pedido</b> y vuelve solo si el pedido se cancela. Si un producto se agotó, la app lo avisa y no deja confirmar.',
     '<b>El negocio recibe el aviso al instante</b> y el cliente ve la confirmación con el número del pedido.']) + fig('confirmacion', 'Confirmación: número de pedido, negocio, estado y desglose del total.', '140mm') + '''
 <h3>Seguimiento desde «Mis pedidos»</h3>
@@ -386,7 +389,8 @@ add(cap('07', 'Parte B · Paso 2', 'El negocio recibe y aprueba',
     '<b>Sonido de aviso</b> (botón «Sonido activado» para apagarlo o encenderlo).',
     '<b>Notificación del navegador</b>, si se pulsa «Activar avisos del navegador» y se permite.',
     '<b>Contador en el menú:</b> el número junto a «Pedidos» o «Comandas» indica cuántos esperan respuesta.',
-    '<b>Aviso de cancelación</b> cuando un cliente cancela.']) + fig('t-pendientes', 'Gestión de pedidos (en un restaurante se llama «Comandas»): dos pedidos nuevos esperan que el negocio los confirme.', '170mm') + '''
+    '<b>Aviso de cancelación</b> cuando un cliente cancela.',
+    '<b>Pedidos pagados en línea</b> (cuando esté activo): llegan ya pagados, con la etiqueta «Pagado en línea». No hay que cobrar nada al entregar.']) + fig('t-pendientes', 'Gestión de pedidos (en un restaurante se llama «Comandas»): dos pedidos nuevos esperan que el negocio los confirme.', '170mm') + '''
 <h3>Aprobar y avanzar el pedido</h3>''' + pasos([
     'Cuando suene el aviso, abre <b>Pedidos</b> (o <b>Comandas</b>). Puedes pulsar <b>Ver</b> para revisar productos, cantidades, notas y dirección.',
     'Pulsa <b>Confirmar</b> para aceptar el pedido. Desde ese momento el cliente ya no puede cancelarlo por su cuenta si pasa a preparación.',
@@ -413,7 +417,7 @@ add(cap('08', 'Parte B · Paso 3', 'El domiciliario ve y toma el pedido',
     'Pulsa <b>Aceptar Pedido</b>. El sistema confirma que nadie más lo tomó, crea la entrega y pone el pedido «En curso» en un solo paso.',
     'Si otro domiciliario fue más rápido, la app avisa «Este pedido ya fue tomado por otro domiciliario» y el pedido desaparece de la lista.']) + fin())
 
-add('<section class="cap" style="break-before:auto">' + box('Qué pedidos aparecen en «Disponibles»', 'La lista muestra <b>solo los pedidos en estado «Listo para recogida»</b>, es decir, los que el negocio ya confirmó, preparó y dejó listos. Mientras el pedido esté «Pendiente», «Confirmado» o «En preparación», ningún domiciliario lo ve ni puede aceptarlo (el sistema lo impide). Por eso, el negocio que marca «Listo» a tiempo consigue domiciliario más rápido.', 'clave') + '''
+add('<section class="cap" style="break-before:auto">' + box('Qué pedidos aparecen en «Disponibles»', 'La lista muestra <b>solo los pedidos en estado «Listo para recogida»</b>, es decir, los que el negocio ya confirmó, preparó y dejó listos. Mientras el pedido esté «Pendiente», «Confirmado» o «En preparación», ningún domiciliario lo ve ni puede aceptarlo (el sistema lo impide). Por eso, el negocio que marca «Listo» a tiempo consigue domiciliario más rápido. <b>Antes de aceptar solo se ve el negocio, la zona, la tarifa y lo que ganarás</b>: el nombre, la dirección y el teléfono del cliente aparecen únicamente cuando aceptas. La lista se actualiza sola y la app avisa cuando entra un pedido nuevo.', 'clave') + '''
 <h3>Qué le pasa a cada perfil cuando el domiciliario acepta</h3>''' + tabla(['Perfil', 'Qué ve', 'Qué puede hacer'], [
     [R_DOM, 'El pedido en la pestaña «En curso» con «Recoger en» y «Entregar a», el mapa y los botones.', 'Navegar, escribir, llamar y completar.'],
     [R_CLI, 'Su pedido pasa a «Tu pedido va en camino». Aparecen la fotografía, el nombre, el documento parcial, la placa y el vehículo del domiciliario, y el mapa de rastreo.', 'Escribir al domiciliario (Mensajes) y seguirlo en el mapa. Ya no puede cancelar.'],
@@ -448,7 +452,7 @@ add('<section class="cap" style="break-before:auto">' + '''
 <h3>La ubicación del domiciliario</h3>
 <p>Estar «Conectado» <b>no</b> comparte la ubicación. La app la envía únicamente mientras el domiciliario tiene una entrega en curso (se actualiza cada 30 segundos) para que el cliente lo siga en el mapa. Al completar la entrega se deja de compartir y la ubicación se borra. Sin pedido asignado, nadie recibe su posición.</p>''' + box('Tenlo en cuenta', 'AmiOriente funciona desde el navegador. Si el domiciliario deja la app en segundo plano o apaga la pantalla, el celular puede pausar el envío de la ubicación y el cliente dejará de verlo en el mapa. Durante la entrega conviene <b>mantener la app abierta y la pantalla encendida</b>.', 'aviso') + '''
 <h3>El cobro al recibir</h3>
-<p>El cliente paga <b>en efectivo al recibir</b> el pedido. Hoy la plataforma no mueve dinero: solo registra el pedido, el valor y las liquidaciones. La forma en que el efectivo llega hasta el negocio la define el operador (ver capítulo 18).</p>
+<p><b>Pedido en efectivo:</b> el domiciliario cobra al entregar (botón «Cobrar en Efectivo»). <b>Pedido pagado en línea:</b> la app muestra «Ya está pagado: no cobres» y no se recibe dinero. La plataforma no mueve el efectivo: la forma en que llega hasta el negocio la define el operador (ver capítulo 18).</p><h3>Foto de la entrega y avisos</h3><p>Al completar, el domiciliario puede <b>adjuntar una foto</b> del pedido entregado (opcional): queda guardada de forma privada para soporte y no la ve el cliente. Con «Activar avisos» el celular notifica mensajes y pedidos nuevos aunque la pantalla esté apagada.</p>
 <div class="nota"><b class="t">No compartas datos sensibles</b>Ni contraseñas, ni códigos de verificación, ni datos bancarios por el chat. AmiOriente nunca los pide.</div>''' + fin())
 
 add(cap('10', 'Parte B · Paso 5', 'Cierre y liquidación',
@@ -474,6 +478,9 @@ add(cap('11', 'Parte B · Excepciones', 'Cuando algo se sale del camino',
     ['El domiciliario no puede entregar un pedido «En curso»', 'El domiciliario pulsa «No puedo entregar», elige el motivo e indica si ya recogió el pedido. El pedido vuelve al negocio: a «Listo para recogida» (si no lo había recogido) o a «En preparación» (si ya lo tenía). Todos ven el cambio de estado.', '<b>Domiciliario:</b> devuelve el pedido desde su panel. <b>Negocio:</b> recibe un aviso con el motivo; si quedó «En preparación», lo marca «Listo» cuando tenga el producto de vuelta. <b>Cliente:</b> espera el nuevo domiciliario o llama al negocio. Si la app falla, avisan a Soporte.'],
     ['El cliente no está o no contesta', 'El domiciliario puede usar Mensajes y Llamar.', '<b>Domiciliario:</b> intenta por chat y por llamada. El operador define cuánto esperar y qué hacer con el pedido.'],
     ['Un mensaje del chat es abusivo o hay un conflicto', 'El botón «Reportar esta conversación» la envía al equipo de administración y la conserva hasta que se resuelva.', '<b>Administración:</b> revisa el reporte en su panel, lo atiende y lo marca como resuelto.'],
+    ['Pago en línea rechazado o abandonado', 'El pedido queda «Esperando pago» y el cliente puede pulsar «Pagar ahora» de nuevo o cancelarlo. Si no se paga en 30 minutos se cancela solo y el inventario se repone.', '<b>Cliente:</b> reintenta con otro medio o elige efectivo creando un pedido nuevo. El negocio no ve nada hasta que el pago se aprueba.'],
+    ['Pago aprobado después de cancelar', 'El pedido queda marcado para devolución.', '<b>Operador:</b> reembolsa desde el panel de Wompi (ver capítulo 18).'],
+    ['No llegan los avisos', 'Sin «Activar avisos» el celular puede no notificar con la pantalla apagada.', '<b>Usuario:</b> activa los avisos en el menú; en iPhone, instala la app en la pantalla de inicio (iOS 16.4 o superior).'],
     ['La app no responde o falla una pantalla', 'La app muestra «Algo salió mal» con el botón «Recargar página».', '<b>Usuario:</b> recarga e inténtalo de nuevo. Si sigue, reporta en Soporte con una captura y la hora.'],
     ['Documentos del domiciliario vencidos', 'La declaración que firmó dice que no presta el servicio con documentos vencidos y que debe informar cualquier cambio. La app no bloquea automáticamente por vencimiento.', '<b>Operador:</b> verifica los documentos cuando los renueve y, si corresponde, pide una nueva declaración.'],
 ], ['24%', '38%', '38%']) + fin())
@@ -494,7 +501,7 @@ add('<section class="cap" style="break-before:auto">' + '''<h3>Mi cuenta: el men
     ['Mi Perfil', 'Nombre, correo, teléfono y dirección de entrega habitual.'],
     ['Lista de Deseos', 'Productos que guardaste con el corazón para comprarlos después.'],
     ['Mis Direcciones', 'Varias direcciones (casa, trabajo) para elegirlas rápido al comprar.'],
-    ['Métodos de Pago', 'Tus preferencias de pago. Hoy el pago es en efectivo al recibir.'],
+    ['Métodos de Pago', 'Tus preferencias de pago. Hoy se paga en efectivo al recibir; el pago en línea llegará cuando el administrador lo active.'],
     ['Notificaciones', 'Avisos sobre el estado de tus pedidos y novedades.'],
     ['Reseñas', 'Califica los negocios donde compraste.'],
     ['Cupones', 'Códigos de descuento disponibles.'],
@@ -521,13 +528,14 @@ add('<section class="cap" style="break-before:auto">' + '''<h3>Los menús del pa
     ['Clientes', 'Quiénes te compran y con qué frecuencia.'],
     ['Descuentos', 'Códigos con porcentaje o valor fijo y fecha de vencimiento; el cliente los aplica al comprar.'],
     ['Analíticas', 'Gráficas de ventas y de los productos que más se mueven.'],
-    ['Pagos', 'Hoy se recibe en efectivo al entregar. El pago con tarjeta y PSE se anuncia como «Próximamente».'],
+    ['Pagos', 'Hoy se recibe en efectivo al entregar. Los pagos en línea (tarjeta, PSE, Nequi) llegarán cuando el administrador los active: esos pedidos llegan ya pagados.'],
     ['Envíos <i>(solo dueño)</i>', 'Zonas y tarifas de domicilio que el cliente elige al pagar. Sin tarifas, se cobra el domicilio base de la plataforma.'],
     ['Impuestos <i>(solo dueño)</i>', 'Tasas (por ejemplo, IVA) que se suman al subtotal. Consulta a tu contador antes de configurarlas: se cobran tal cual a tus clientes.'],
     ['Equipo', 'Invita personas por su correo y asigna rol (ver tabla siguiente).'],
     ['Mi Plan', 'Plan actual, comisión y uso del equipo.'],
     ['Configuración <i>(solo dueño)</i>', 'Datos públicos: nombre, descripción, logo, dirección, horario, contacto y redes.'],
     ['Soporte', 'Describe un problema y llega al equipo de administración.'],
+    ['<i>Módulos que ves</i>', 'El administrador decide qué módulos aparecen en tu menú; Resumen, Configuración y Soporte siempre están. Si necesitas otro, pídelo por Soporte.'],
 ], ['26%', '74%']) + '''
 <div class="dos"><div>''' + fig('platos', 'Productos (platos) con precio y existencias.') + '''</div><div>''' + fig('pos', 'Punto de venta: productos a la izquierda y el pedido actual a la derecha.') + '''</div></div>''' + fin())
 
@@ -552,8 +560,8 @@ add(cap('14', 'Parte C · Guía de cada pantalla', 'Domiciliario', 'Trabajo inde
     'Autoriza el tratamiento de tu <b>fotografía</b> y tómala con la cámara de la app: el cliente la verá junto a tu nombre y tu placa.',
     'Confirma tu correo e inicia sesión. Sin declaración ni foto no podrás aceptar pedidos.']) + '''
 <h3>Tu panel de entregas</h3>''' + tabla(['Pestaña', 'Qué muestra'], [
-    ['Disponibles', 'Pedidos que esperan domiciliario: negocio, cliente y valor. «Ver Detalles» y «Aceptar Pedido». Necesitas estar «Conectado».'],
-    ['En curso', 'Tu entrega actual: direcciones, mapa, Navegar, Mensajes, Llamar y Completar.'],
+    ['Disponibles', 'Pedidos que esperan domiciliario: negocio, zona, tarifa y tu ganancia (los datos del cliente solo salen al aceptar). «Ver Detalles» y «Aceptar Pedido». Necesitas estar «Conectado».'],
+    ['En curso', 'Tu entrega actual: direcciones, mapa, Navegar, Mensajes (puedes responder al cliente), Llamar, «Ya recogí el pedido», «No puedo entregar» y Completar (con foto opcional).'],
     ['Historial', 'Entregas que ya completaste.'],
     ['Ganancias', 'Ganancias totales y de hoy, pendiente de pago, ya pagado, entregas realizadas, promedio por entrega y rendimiento semanal.'],
 ], ['22%', '78%']) + '''
@@ -564,6 +572,8 @@ add(cap('15', 'Parte C · Guía de cada pantalla', 'Administrador', 'El perfil d
 <p>Las cuentas de administrador no se crean desde el registro público: las asigna SYNFLOW IA a las personas que el operador designe.</p>''' + fig('admin', 'Panel de Administración: resumen, negocios registrados, solicitudes de soporte y reportes de conversaciones.', '135mm') + tabla(['Sección', 'Para qué sirve'], [
     ['Resumen', 'Tres cifras: negocios totales, activos y suspendidos.'],
     ['Negocios registrados', 'Lista con buscador y plan de cada negocio. Permite <b>cambiar el plan</b>, <b>Suspender</b> o reactivar un negocio y elegir los <b>Módulos</b> que ve cada negocio en su panel.'],
+    ['Módulos por negocio', 'En «Módulos» marcas exactamente lo que cada negocio verá en su menú, según su tipo; lo no marcado no aparece. Un módulo nuevo no se muestra hasta habilitarlo.'],
+    ['Pagos en línea (Wompi)', 'Se habilitan a solicitud del administrador: SYNFLOW IA configura las claves de la pasarela y el aviso de pagos, y se prueba con un monto pequeño. Guía técnica: documento «Pagos Wompi».'],
     ['Solicitudes de soporte', 'Mensajes que envían los negocios desde «Soporte». Se atienden desde aquí.'],
     ['Reportes de conversaciones', 'Reportes del chat entre cliente y domiciliario. Se abre la conversación, se atiende el reporte y se marca como resuelto; mientras tanto la conversación no se borra.'],
     ['Declaraciones de domiciliarios', 'Lista de declaraciones firmadas. Se puede abrir cada una y ver exactamente el texto que firmó la persona.'],
@@ -598,13 +608,14 @@ add(cap('17', 'Parte D · Operar el ecosistema', 'Incorporar negocios y domicili
 <h3>Capacitación mínima</h3>''' + checks(['30 minutos para cada negocio: panel, aviso de pedidos y cómo cancelar.', '20 minutos para cada domiciliario: conexión, aceptar, entrega, chat y ganancias.', 'Un canal (por ejemplo, un grupo de WhatsApp) para dudas rápidas, además de la sección Soporte.']) + fin())
 
 add(cap('18', 'Parte D · Operar el ecosistema', 'El dinero en el ecosistema', 'Aquí se explica cómo se mueve el dinero. La plataforma registra los valores; el efectivo y las transferencias ocurren entre las personas.') + tabla(['Concepto', 'Quién paga', 'Quién recibe', 'Cómo se calcula', 'Cómo se mueve'], [
+    ['Pago en línea <i>(próximamente)</i>', 'Cliente', 'Cuenta de SYNFLOW IA', 'Total del pedido, por Wompi', 'Reembolsos desde el panel de Wompi; la liquidación al negocio sigue manual'],
     ['Productos', 'Cliente', 'Negocio', 'Precios del negocio × cantidad', 'Efectivo al recibir'],
     ['Servicio', 'Cliente', 'Plataforma', '$2.000 por pedido', 'Incluido en el total del pedido'],
     ['Domicilio', 'Cliente', '70 % domiciliario, 30 % plataforma', 'Tarifa del negocio o $4.000 base', 'El negocio paga el 70 % al domiciliario y lo marca en Finanzas'],
     ['Impuestos', 'Cliente', 'Según el negocio', '% sobre el subtotal, configurado por el dueño', 'Los declara el negocio'],
     ['Comisión por venta', 'Negocio', 'Plataforma', 'Según el plan (Básico 10 %, Profesional sin comisión)', 'Se muestra en Finanzas del negocio'],
     ['Suscripción del plan', 'Negocio', 'Plataforma', '$59.900 al mes (Profesional)', 'Hoy lo activa el administrador'],
-], ['16%', '12%', '20%', '28%', '24%']) + box('Lo que la plataforma NO hace hoy', 'No cobra en línea, no mueve el dinero del cliente y no paga a los domiciliarios. Solo calcula los totales y registra las liquidaciones. El pago con tarjeta o PSE es un desarrollo futuro.', 'aviso') + '''
+], ['16%', '12%', '20%', '28%', '24%']) + box('Lo que la plataforma NO hace hoy', 'Hoy el cobro es en efectivo: la plataforma solo calcula totales y registra liquidaciones; no paga a los domiciliarios ni a los negocios. El pago en línea con Wompi (tarjeta, PSE, Nequi) está construido y se activará cuando el administrador lo solicite; aun así, el dinero llega a la cuenta de SYNFLOW IA y el reparto a negocios y domiciliarios sigue siendo manual.', 'aviso') + '''
 <h3>Acuerdos operativos que debe definir el operador</h3>
 <p>Como el cobro es en efectivo, hay decisiones que no están automatizadas y deben quedar escritas y comunicadas a negocios y domiciliarios:</p>''' + tabla(['Decisión', 'Opciones habituales', 'Recomendación'], [
     ['¿Quién cobra el efectivo al cliente?', 'El domiciliario cobra el total y lo entrega al negocio; o el cliente paga el producto al negocio y el domicilio al domiciliario.', 'Elegir una sola regla y ponerla por escrito. Si el domiciliario cobra todo, definir cuándo y cómo entrega el dinero.'],
@@ -658,10 +669,10 @@ add(cap('20', 'Parte D · Operar el ecosistema', 'Soporte y continuidad', 'Quié
 <h3>Si «la app no abre»: lista de verificación</h3>''' + checks(['¿El celular tiene internet? Prueba con otro sitio.', 'Recarga la página (o cierra y abre la app instalada).', 'Prueba desde otro navegador o dispositivo.', 'Si ocurre a varias personas a la vez, avisa de inmediato a SYNFLOW IA como gravedad crítica.']) + fin())
 
 add(cap('21', 'Parte D · Operar el ecosistema', 'Preguntas frecuentes y glosario') + '<div class="dos"><div>' +
-    '<h3>' + 'Clientes' + '</h3><p><b>¿Puedo comprar sin cuenta?</b> Puedes mirar todo, pero necesitas cuenta para finalizar.</p><p><b>¿Cómo pago?</b> En efectivo al recibir el pedido.</p><p><b>¿Puedo cancelar?</b> Sí, mientras el pedido esté «Pendiente» o «Confirmado». Después, llama al negocio.</p><p><b>¿Cómo sé quién me trae el pedido?</b> En «Mis pedidos» ves su foto, nombre, placa y vehículo, y el mapa.</p>' +
+    '<h3>' + 'Clientes' + '</h3><p><b>¿Puedo comprar sin cuenta?</b> Puedes mirar todo, pero al finalizar la compra la app te lleva a crear tu cuenta y vuelves al pago.</p><p><b>¿Cómo pago?</b> En efectivo al recibir el pedido; el pago en línea llegará cuando el administrador lo active.</p><p><b>¿Puedo cancelar?</b> Sí, mientras el pedido esté «Pendiente» o «Confirmado». Después, llama al negocio.</p><p><b>¿Cómo sé quién me trae el pedido?</b> En «Mis pedidos» ves su foto, nombre, placa y vehículo, y el mapa.</p>' +
     '<h3>Negocios</h3><p><b>¿Cómo me entero de un pedido?</b> Por el aviso en pantalla, el sonido y la notificación del navegador.</p><p><b>¿Puedo cancelar un pedido?</b> Hasta que el domiciliario lo recoja. Usa «Cancelar», no la papelera.</p><p><b>¿Quién paga al domiciliario?</b> El negocio, el 70 % del domicilio, y lo marca en Finanzas.</p><p><b>¿Cuánto cuesta usar AmiOriente?</b> Plan Básico gratis con 10 % de comisión por venta, o Profesional con cuota mensual y sin comisión.</p>' +
     '</div><div>' + '<h3>Domiciliarios</h3><p><b>¿Por qué no puedo aceptar?</b> Revisa que estés «Conectado» y que tengas la declaración y la fotografía.</p><p><b>¿Qué pasa si otro acepta primero?</b> La app avisa y el pedido sale de tu lista.</p><p><b>¿Cuándo comparto mi ubicación?</b> Solo mientras llevas una entrega en curso.</p><p><b>¿Cuánto gano?</b> El 70 % del valor del domicilio por entrega completada; lo ves en «Ganancias».</p><p><b>¿Puedo dejar un pedido que ya acepté?</b> Sí: en «En curso» pulsa «No puedo entregar», elige el motivo e indica si ya lo recogiste. Vuelve al negocio.</p>' +
-    '<h3>Operador</h3><p><b>¿Puedo cambiar la tarifa de servicio o el domicilio base?</b> Se solicita a SYNFLOW IA.</p><p><b>¿Hay cobro en línea?</b> No; es un desarrollo futuro.</p><p><b>¿Dónde veo los errores o caídas?</b> En el reporte mensual de SYNFLOW IA; ante una falla, repórtala a soporte.</p></div></div>' + '''
+    '<h3>Operador</h3><p><b>¿Puedo cambiar la tarifa de servicio o el domicilio base?</b> Se solicita a SYNFLOW IA.</p><p><b>¿Hay cobro en línea?</b> Está construido con Wompi y se activa a tu solicitud (ver capítulo 15 y el documento de pagos).</p><p><b>¿Dónde veo los errores o caídas?</b> En el reporte mensual de SYNFLOW IA; ante una falla, repórtala a soporte.</p></div></div>' + '''
 <h2>Glosario</h2>''' + tabla(['Término', 'Significado'], [
     ['Pedido', 'Compra de un cliente a un negocio. Un carrito con varios negocios genera varios pedidos.'],
     ['Entrega', 'El trabajo del domiciliario para llevar un pedido; se crea al aceptar.'],
@@ -670,6 +681,8 @@ add(cap('21', 'Parte D · Operar el ecosistema', 'Preguntas frecuentes y glosari
     ['PWA (app instalable)', 'Una web que se instala en el celular o computador y se comporta como una app.'],
     ['Operador', 'Quien distribuye y administra AmiOriente en la región (el licenciatario).'],
     ['SYNFLOW IA', 'Proveedor técnico de la plataforma.'],
+    ['Esperando pago', 'Estado de un pedido pagado en línea que aún no se aprueba; el negocio no lo ve.'],
+    ['Wompi', 'Pasarela de pagos en línea (tarjeta, PSE, Nequi) de SYNFLOW IA.'],
     ['Módulo', 'Cada sección del panel de un negocio (Productos, Finanzas, Equipo…). El administrador puede ocultar los que no use.'],
 ], ['26%', '74%']) + fin())
 

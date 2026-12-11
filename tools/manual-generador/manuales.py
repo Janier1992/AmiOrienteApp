@@ -8,7 +8,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(AQUI, 'build_manual.py'), encoding='utf-8').read().split('\n')
 ns = {'sys': sys, 'json': json, 'os': os}
 # Línea 4 lee PAGS de argv; la reemplazamos. Se ejecuta hasta el final del contenido (línea 680).
-code = '\n'.join(src[:3] + ['PAGS = {}'] + src[4:680])
+fin_contenido = next(i for i, l in enumerate(src) if l.startswith('def _pag'))
+code = '\n'.join(src[:3] + ['PAGS = {}'] + src[4:fin_contenido])
 exec(code, ns)
 P = ns['P']
 CSS0 = ns['CSS']
@@ -18,7 +19,7 @@ estados_cadena = ns['estados_cadena']
 
 OUT = sys.argv[1]
 PAGES_DIR = sys.argv[2] if len(sys.argv) > 2 else ''
-VERSION = 'Diciembre 2026 · v1'
+VERSION = 'Diciembre 2026 · v2'
 
 # ------------------------------------------------------------------ utilidades de composición
 # Índices del manual completo (orden de los add()):
@@ -119,7 +120,7 @@ def ensamblar(m, chapters, anexo):
     body = re.sub(r'\[\[(\w+)\]\]', ref, body)
     body = re.sub(r'@@(\w+|▸)@@', lambda mt: nums[mt.group(1)], body)
     body = re.sub(r'<i data-n="([^"]+)"></i>', lambda mt: f'<i>{pags.get(mt.group(1), "")}</i>', body)
-    css = CSS0.replace('MANUAL DE OPERACIÓN Y DE USUARIO', m['cabecera']).replace('VERSIÓN DICIEMBRE 2026 · V3', 'DICIEMBRE 2026 · V1')
+    css = CSS0.replace('MANUAL DE OPERACIÓN Y DE USUARIO', m['cabecera']).replace('VERSIÓN DICIEMBRE 2026 · V4', 'DICIEMBRE 2026 · V2')
     css = css.replace('--verde:#166534; --verde-claro:#dcfce7;', f"--verde:{m['color']}; --verde-claro:{m['claro']};")
     css += f".nota{{background:{m['fondo']};}} .logo{{background:{m['color']};}} .portada .caja{{background:{m['portada_bg']};}}\n"
     html = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>AmiOriente · {m["titulo"]} · {VERSION}</title><style>{css}</style></head><body>{body}</body></html>'
