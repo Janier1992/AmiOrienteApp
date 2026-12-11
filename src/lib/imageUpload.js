@@ -99,3 +99,25 @@ export async function subirImagenPublica(supabase, archivo, ruta, bucket = BUCKE
   const { data: url } = supabase.storage.from(bucket).getPublicUrl(data.path);
   return url.publicUrl;
 }
+
+export const BUCKET_PRUEBAS_ENTREGA = 'delivery-proofs';
+
+/** Ruta de la foto de entrega: «<domiciliario>/<pedido>/<marca de tiempo>_<nombre>» (privada, migración 20261027). */
+export function rutaDePruebaDeEntrega(userId, orderId, nombre) {
+  if (!userId || !orderId) throw new Error('Falta el pedido para guardar la foto.');
+  return `${userId}/${orderId}/${Date.now()}_${nombreSeguro(nombre)}`;
+}
+
+/**
+ * Sube la foto de entrega al bucket PRIVADO y devuelve la ruta guardada (no hay URL pública:
+ * es evidencia interna que ve solo el domiciliario y el administrador).
+ */
+export async function subirPruebaDeEntrega(supabase, archivo, ruta) {
+  const listo = await prepararImagen(archivo);
+  const { error, data } = await supabase.storage.from(BUCKET_PRUEBAS_ENTREGA).upload(ruta, listo, {
+    contentType: listo.type,
+    upsert: false,
+  });
+  if (error) throw new Error(mensajeErrorDeSubida(error));
+  return data.path;
+}

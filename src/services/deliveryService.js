@@ -33,6 +33,7 @@
 
 import { supabase } from '@/lib/customSupabaseClient';
 import { crearManejadorDeErrores } from '@/lib/serviceError';
+import { rutaDePruebaDeEntrega, subirPruebaDeEntrega } from '@/lib/imageUpload';
 
 // =============================================================================
 // CONSTANTES DEL MÓDULO
@@ -258,6 +259,20 @@ export const deliveryService = {
     const { data, error } = await supabase.rpc('get_order_customer_contact', { p_order_id: idPedido });
     if (error) manejarError(error, 'No se pudo cargar el contacto del cliente');
     return Array.isArray(data) ? data[0] || null : data || null;
+  },
+
+  /**
+   * Guarda la foto de entrega (evidencia interna, bucket privado) y la deja registrada en la entrega.
+   * @param {string} idDomiciliario
+   * @param {string} idPedido
+   * @param {File} archivo
+   */
+  async guardarPruebaDeEntrega(idDomiciliario, idPedido, archivo) {
+    const ruta = rutaDePruebaDeEntrega(idDomiciliario, idPedido, archivo?.name);
+    const rutaGuardada = await subirPruebaDeEntrega(supabase, archivo, ruta);
+    const { error } = await supabase.rpc('save_delivery_proof', { p_order_id: idPedido, p_path: rutaGuardada });
+    if (error) manejarError(error, 'No se pudo registrar la foto de la entrega');
+    return rutaGuardada;
   },
 
   /**

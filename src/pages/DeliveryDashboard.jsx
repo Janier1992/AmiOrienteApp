@@ -1,3 +1,4 @@
+import PushToggle from '@/components/shared/PushToggle';
 import { useNewDeliveryAlerts } from '@/hooks/use-new-delivery-alerts';
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -104,6 +105,7 @@ const DeliverySidebar = ({ isOpen, onClose, activeTab, onTabChange, isConnected,
               <p className="text-xs font-medium text-muted-foreground">Conectado como:</p>
               <p className="text-sm truncate font-semibold" title={user?.email}>{user?.email}</p>
             </div>
+            <PushToggle />
             <Button variant="outline" className="w-full justify-start" onClick={() => navigate('/')}>
               <Home className="mr-2 h-4 w-4" /> Ir al inicio
             </Button>
@@ -269,8 +271,17 @@ const DeliveryDashboard = () => {
     }
   };
 
-  const handleCompleteOrder = async (orderId) => {
+  const handleCompleteOrder = async (orderId, foto = null) => {
     try {
+      // La foto es opcional: si no se puede guardar, la entrega se completa igual y se avisa.
+      if (foto) {
+        try {
+          await deliveryService.guardarPruebaDeEntrega(user.id, orderId, foto);
+        } catch (errorFoto) {
+          console.error('No se guardó la foto de entrega:', errorFoto);
+          toast({ title: 'No se guardó la foto', description: 'La entrega se completará sin ella.', variant: 'destructive' });
+        }
+      }
       await deliveryService.actualizarEstadoEntrega(orderId, 'Entregado');
       await fetchData(user.id);
 

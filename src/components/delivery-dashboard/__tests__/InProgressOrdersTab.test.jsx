@@ -101,3 +101,30 @@ describe('InProgressOrdersTab · Mensajes', () => {
     expect(screen.getByRole('button', { name: /mensajes/i })).toBeTruthy();
   });
 });
+
+describe('InProgressOrdersTab · Completar con foto opcional', () => {
+  const abrir = () => {
+    deliveryService.obtenerContactoDelCliente.mockResolvedValue(null);
+    const onComplete = vi.fn().mockResolvedValue();
+    render(<InProgressOrdersTab orders={[pedido]} onCompleteOrder={onComplete} />);
+    fireEvent.click(screen.getByRole('button', { name: /^completar$/i }));
+    return onComplete;
+  };
+
+  it('permite completar sin foto', async () => {
+    const onComplete = abrir();
+    fireEvent.click(await screen.findByRole('button', { name: /completar sin foto/i }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(pedido.id, null));
+  });
+
+  it('entrega la foto tomada al completar', async () => {
+    const onComplete = abrir();
+    await screen.findByText(/evidencia/i);
+    const archivo = new File(['x'], 'entrega.jpg', { type: 'image/jpeg' });
+    global.URL.createObjectURL = vi.fn(() => 'blob:vista');
+    global.URL.revokeObjectURL = vi.fn();
+    fireEvent.change(screen.getByLabelText(/foto de la entrega/i), { target: { files: [archivo] } });
+    fireEvent.click(await screen.findByRole('button', { name: /completar con foto/i }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(pedido.id, archivo));
+  });
+});

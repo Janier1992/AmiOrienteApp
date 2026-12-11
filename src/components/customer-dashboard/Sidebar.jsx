@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
+import PushToggle from '@/components/shared/PushToggle';
 import { 
   User, 
   ShoppingBag, 
@@ -92,6 +93,7 @@ const Sidebar = ({ profile, activeTab, onTabChange, onLogout, onHome, isOpen, on
 
           {/* Footer Actions */}
           <div className="p-4 border-t border-border space-y-2 bg-muted/20">
+            <PushToggle />
             <Button data-tour="customer-home" variant="outline" className="w-full justify-start" onClick={onHome}>
               <Home className="mr-2 h-4 w-4 shrink-0" /> Volver al inicio
             </Button>
