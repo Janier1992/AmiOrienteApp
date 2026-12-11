@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, MapPin, Navigation, Phone, Check, Undo2 } from 'lucide-react';
+import { Package, MapPin, Navigation, Phone, Check, Undo2, Camera } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import DeliveryMap from './DeliveryMap';
@@ -100,6 +100,73 @@ const DevolverPedido = ({ order, onRelease }) => {
   );
 };
 
+/**
+ * «Completar»: antes de cerrar la entrega ofrece tomar una foto como evidencia (opcional).
+ * La foto es de uso interno de la plataforma; sin foto, igual se puede completar.
+ */
+const CompletarEntrega = ({ order, onComplete }) => {
+  const [abierto, setAbierto] = useState(false);
+  const [foto, setFoto] = useState(null);
+  const [vista, setVista] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+  const entrada = useRef(null);
+
+  useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
+
+  const elegir = (e) => {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+    setFoto(archivo);
+    setVista(URL.createObjectURL(archivo));
+  };
+
+  const cerrar = (valor) => {
+    if (enviando) return;
+    setAbierto(valor);
+    if (!valor) { setFoto(null); setVista(null); }
+  };
+
+  const confirmar = async () => {
+    setEnviando(true);
+    try {
+      await onComplete(order.id, foto);
+      setAbierto(false);
+      setFoto(null);
+      setVista(null);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <>
+      <Button size="sm" className="bg-green-700 text-white hover:bg-green-800" onClick={() => setAbierto(true)}><Check className="h-4 w-4 mr-2" />Completar</Button>
+      <Dialog open={abierto} onOpenChange={cerrar}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Completar entrega #{order.id.substring(0, 8)}</DialogTitle>
+            <DialogDescription>
+              Si puedes, toma una foto de la entrega (el pedido en la puerta o con el cliente). Queda guardada como evidencia
+              interna de AmiOriente; el cliente no la ve.
+            </DialogDescription>
+          </DialogHeader>
+          <input ref={entrada} type="file" accept="image/*" capture="environment" className="hidden" onChange={elegir} aria-label="Foto de la entrega" />
+          {vista && <img src={vista} alt="Vista previa de la foto de entrega" className="max-h-60 w-full rounded-md object-cover" />}
+          <Button type="button" variant="outline" onClick={() => entrada.current?.click()} disabled={enviando}>
+            <Camera className="h-4 w-4 mr-2" />{foto ? 'Tomar otra foto' : 'Tomar foto'}
+          </Button>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => cerrar(false)} disabled={enviando}>Cancelar</Button>
+            <Button className="bg-green-700 text-white hover:bg-green-800" onClick={confirmar} disabled={enviando}>
+              {enviando ? 'Guardando…' : foto ? 'Completar con foto' : 'Completar sin foto'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
 const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder, onPickedUp }) => {
   if (orders.length === 0) {
     return (
@@ -138,7 +205,7 @@ const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder, onPicked
             {onPickedUp && order.deliveries?.status === 'Asignado' && (
               <Button size="sm" variant="outline" onClick={() => onPickedUp(order.id)}><Package className="h-4 w-4 mr-2" />Ya recogí el pedido</Button>
             )}
-            <Button size="sm" className="bg-green-700 text-white hover:bg-green-800" onClick={() => onCompleteOrder(order.id)}><Check className="h-4 w-4 mr-2" />Completar</Button>
+            <CompletarEntrega order={order} onComplete={onCompleteOrder} />
           </div>
           </div>
         </Card>

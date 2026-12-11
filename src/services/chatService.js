@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { crearManejadorDeErrores } from '@/lib/serviceError';
+import { solicitarAviso } from '@/lib/pushNotifications';
 
 const manejarError = crearManejadorDeErrores('chatService');
 
@@ -32,6 +33,7 @@ export const chatService = {
     exigirId(idPedido);
     const { data, error } = await supabase.rpc('send_order_message', { p_order_id: idPedido, p_body: texto });
     if (error) manejarError(error, 'No se pudo enviar el mensaje');
+    solicitarAviso('chat_message', idPedido); // aviso con la pantalla apagada (opcional, no espera)
     return data;
   },
 

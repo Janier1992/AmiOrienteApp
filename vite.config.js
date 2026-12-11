@@ -53,6 +53,8 @@ export default defineConfig({
 			},
 			workbox: {
 				cleanupOutdatedCaches: true,
+				// Avisos push (pantalla apagada): ver public/push-sw.js
+				importScripts: ['push-sw.js'],
 				// Precache all JS, CSS, HTML, and JSON files
 				globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2,json}'],
 

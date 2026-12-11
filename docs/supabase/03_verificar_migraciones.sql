@@ -96,6 +96,13 @@ FROM (
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'can_manage_store_folder')
         AND EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'product-images' AND file_size_limit = 5242880)
-        AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'idx_orders_status'))
+        AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'idx_orders_status')),
+    (22, '20261027_delivery_proof_and_push (foto de entrega privada y avisos push)',
+        EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'delivery-proofs' AND NOT public)
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'save_delivery_proof')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'save_push_subscription')
+        AND to_regclass('public.push_subscriptions') IS NOT NULL)
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

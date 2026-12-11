@@ -27,6 +27,7 @@
 
 import { supabase } from '@/lib/customSupabaseClient';
 import { crearManejadorDeErrores } from '@/lib/serviceError';
+import { solicitarAviso } from '@/lib/pushNotifications';
 
 /**
  * @typedef {Object} Store
@@ -569,6 +570,7 @@ export const storeService = {
         manejarErrorSupabase(error, 'Error actualizando estado del pedido');
       }
 
+      if (nuevoEstado === 'Listo para recogida') solicitarAviso('order_ready', idPedido); // avisa a los domiciliarios (opcional)
       return pedidoActualizado;
     } catch (error) {
       manejarErrorSupabase(error, 'Error actualizando estado del pedido');

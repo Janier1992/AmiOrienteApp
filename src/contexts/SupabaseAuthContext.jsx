@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { supabase } from '@/lib/customSupabaseClient';
 import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
+import { olvidarDispositivo } from '@/lib/pushNotifications';
 import { useToast } from '@/components/ui/use-toast';
 import { adminService } from '@/services/adminService';
 
@@ -146,6 +147,7 @@ export const AuthProvider = ({ children }) => {
       const { useStoreDashboard } = await import('@/stores/useStoreDashboard');
       useStoreDashboard.getState().reset();
 
+      await olvidarDispositivo(); // con la sesión aún activa: otra persona podría usar este teléfono
       const { error } = await supabase.auth.signOut();
 
       // If the user was already deleted or token is invalid (403 user_not_found), 
