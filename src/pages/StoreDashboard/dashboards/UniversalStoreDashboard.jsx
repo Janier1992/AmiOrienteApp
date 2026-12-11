@@ -3,7 +3,6 @@ import React, { lazy, useEffect, useMemo } from 'react';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import BaseStoreDashboard from './BaseStoreDashboard';
-import { getStoreTypeConfig } from '@/config/storeTypes';
 import {
     LayoutDashboard,
     ShoppingBag,
@@ -30,7 +29,7 @@ import {
     CreditCard as PaymentsIcon
 } from 'lucide-react';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
-import { pluralizar } from '@/lib/plural';
+import { COMMON_MODULE_LABELS, etiquetaDeModulo, modulosHabilitados, nichoDeTienda } from '@/config/dashboardModules';
 import OrderAlertsBar from '@/components/shared/OrderAlertsBar';
 import { useNewOrderAlerts } from '@/hooks/use-new-order-alerts';
 
@@ -251,9 +250,8 @@ const UniversalStoreDashboard = () => {
     // Derive Configuration
     const dashboardConfig = useMemo(() => {
         if (!store) return null;
-        // Determine type based on service_categories name or stored type
-        const categoryName = store.service_categories?.name || 'general';
-        return getStoreTypeConfig(categoryName);
+        // El nicho se resuelve igual que en el portal de administración (misma función).
+        return nichoDeTienda(store);
     }, [store]);
 
     const tabs = useMemo(() => {
@@ -263,18 +261,16 @@ const UniversalStoreDashboard = () => {
         // Admin-controlled per-store module visibility (see Panel de
         // Administración > Módulos). Overview, Configuración and Soporte
         // are never hideable.
-        const disabledModules = store.disabled_modules || [];
+        const habilitados = modulosHabilitados(store, dashboardConfig);
 
         // Map enabled features to Tab definitions
-        const featureTabs = features.filter(featureKey => !disabledModules.includes(featureKey)).map(featureKey => {
+        const featureTabs = features.filter(featureKey => habilitados.includes(featureKey)).map(featureKey => {
             const tabDef = FEATURE_TABS[featureKey];
             if (!tabDef) return null;
 
             // Apply terminology overrides (e.g., "Platos" instead of "Productos")
-            let label = tabDef.label;
-            if (featureKey === 'products' && terminology?.product) label = pluralizar(terminology.product);
-            if (featureKey === 'orders' && terminology?.order) label = pluralizar(terminology.order);
-            if (featureKey === 'inventory' && terminology?.inventory) label = terminology.inventory;
+            // (la misma etiqueta que ve el administrador en el portal)
+            const label = etiquetaDeModulo(featureKey, terminology);
 
             // Instantiate Component with Props
             // 'products' uses a vertical-specific view (variants, prescriptions-style
@@ -306,11 +302,12 @@ const UniversalStoreDashboard = () => {
         const isOwner = store.viewerRole === undefined || store.viewerRole === 'owner';
         const commonTabs = COMMON_TABS
             .filter(tab => isOwner || !OWNER_ONLY_TABS.includes(tab.path))
-            .filter(tab => tab.path === 'configuracion' || !disabledModules.includes(tab.path))
+            .filter(tab => tab.path === 'configuracion' || habilitados.includes(tab.path))
             .map(tab => {
                 const Element = tab.component;
                 return {
                     ...tab,
+                    label: COMMON_MODULE_LABELS[tab.path] ?? tab.label,
                     element: <Element storeId={store.id} store={store} setStore={setStore} user={user} />
                 };
             });

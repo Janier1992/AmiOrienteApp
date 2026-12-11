@@ -38,6 +38,7 @@ export const adminService = {
                 created_at,
                 owner_id,
                 disabled_modules,
+                enabled_modules,
                 subscriptions ( plan_id, status ),
                 service_categories ( name ),
                 profiles:owner_id ( full_name, email, phone )
@@ -83,6 +84,24 @@ export const adminService = {
         if (error) manejarError(error, 'No se pudieron guardar los módulos');
         const guardados = Array.isArray(data) ? data : [];
         const esperados = [...new Set(disabledModules)].sort();
+        if (guardados.length !== esperados.length || guardados.some((m, i) => m !== esperados[i])) {
+            throw new Error('Los módulos no quedaron guardados como se pidió. Intenta de nuevo.');
+        }
+        return guardados;
+    },
+
+    /**
+     * Define los módulos que VE el negocio (lista habilitada): solo esos aparecen en su menú.
+     * Migración 20261029_store_enabled_modules.sql; devuelve la lista realmente guardada.
+     */
+    async actualizarModulosHabilitados(storeId, enabledModules) {
+        const { data, error } = await supabase.rpc('admin_set_store_enabled_modules', {
+            p_store_id: storeId,
+            p_enabled: enabledModules,
+        });
+        if (error) manejarError(error, 'No se pudieron guardar los módulos');
+        const guardados = Array.isArray(data) ? data : [];
+        const esperados = [...new Set(enabledModules)].sort();
         if (guardados.length !== esperados.length || guardados.some((m, i) => m !== esperados[i])) {
             throw new Error('Los módulos no quedaron guardados como se pidió. Intenta de nuevo.');
         }
