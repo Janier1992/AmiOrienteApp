@@ -44,3 +44,18 @@ describe('Pantallas del domiciliario con los datos tal como llegan del servicio'
     expect(screen.getByText('$5,600')).toBeTruthy(); // pendiente: 2 × $2.800
   });
 });
+
+describe('Puntos del mapa de la entrega en curso', () => {
+  it('el punto de recogida sale de la ubicación real del negocio', () => {
+    const [pedido] = formatearEntregaActual({
+      ...filaActual,
+      orders: { ...filaActual.orders, delivery_lat: 6.16, delivery_lng: -75.37, stores: { name: 'La Brasa', latitude: 6.1503, longitude: -75.3737 } },
+    });
+    expect(pedido.deliveries.pickup_coords).toEqual([6.1503, -75.3737]);
+    expect(pedido.deliveries.delivery_coords).toEqual([6.16, -75.37]);
+  });
+  it('sin ubicación del negocio no inventa un punto de recogida', () => {
+    const [pedido] = formatearEntregaActual(filaActual);
+    expect(pedido.deliveries.pickup_coords).toBeNull();
+  });
+});

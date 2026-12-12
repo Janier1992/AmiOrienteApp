@@ -4,14 +4,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { supabase } from '@/lib/customSupabaseClient';
-import { MapPin, Plus, Trash2 } from 'lucide-react';
+import { MapPin, Plus, Trash2, Pencil } from 'lucide-react';
+import SelectorDeUbicacion from '@/components/maps/SelectorDeUbicacion';
 import { toast } from '@/components/ui/use-toast';
+
+const VACIA = { name: '', address_line: '', city: '', is_default: false, lat: null, lng: null };
 
 const AddressesTab = ({ userId }) => {
   const [addresses, setAddresses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
-  const [newAddress, setNewAddress] = useState({ name: '', address_line: '', city: 'Rionegro', is_default: false });
+  const [newAddress, setNewAddress] = useState(VACIA);
+  const [editandoId, setEditandoId] = useState(null); // id de la dirección que se está ubicando/editando
 
   useEffect(() => {
     fetchAddresses();
@@ -34,30 +38,56 @@ const AddressesTab = ({ userId }) => {
     }
   };
 
+  const abrirNueva = () => { setEditandoId(null); setNewAddress(VACIA); setIsAdding(true); };
+  const abrirEdicion = (addr) => {
+    setEditandoId(addr.id);
+    setNewAddress({ name: addr.name, address_line: addr.address_line, city: addr.city || '', is_default: !!addr.is_default, lat: addr.lat ?? null, lng: addr.lng ?? null });
+    setIsAdding(true);
+  };
+
+  // El selector devuelve el punto real; se rellenan dirección y municipio SOLO si la persona no los escribió.
+  const alElegirPunto = ({ lat, lng, direccion, ciudad }) => {
+    setNewAddress((a) => ({
+      ...a,
+      lat, lng,
+      address_line: a.address_line.trim() ? a.address_line : (direccion || a.address_line),
+      city: ciudad || a.city,
+    }));
+  };
+
   const handleAddAddress = async () => {
-    if (!newAddress.address_line || !newAddress.name) {
+    if (!newAddress.address_line.trim() || !newAddress.name.trim()) {
       toast({ variant: "destructive", title: "Error", description: "Completa los campos obligatorios." });
       return;
     }
-    
+    if (newAddress.lat === null) {
+      toast({ variant: "destructive", title: "Falta marcar el punto", description: "Usa tu ubicación, busca la dirección o toca el mapa para marcar el punto exacto." });
+      return;
+    }
+
+    const fila = {
+      name: newAddress.name.trim(),
+      address_line: newAddress.address_line.trim(),
+      city: newAddress.city.trim() || null,
+      is_default: newAddress.is_default,
+      lat: newAddress.lat,
+      lng: newAddress.lng,
+    };
     try {
-      if (newAddress.is_default && addresses.length > 0) {
-        // Unset other defaults
+      if (newAddress.is_default) {
+        // Solo una predeterminada
         await supabase.from('user_addresses').update({ is_default: false }).eq('user_id', userId);
       }
-
-      const { data, error } = await supabase
-        .from('user_addresses')
-        .insert([{ ...newAddress, user_id: userId }])
-        .select();
-
+      const { error } = editandoId
+        ? await supabase.from('user_addresses').update(fila).eq('id', editandoId)
+        : await supabase.from('user_addresses').insert([{ ...fila, user_id: userId }]);
       if (error) throw error;
 
-      setAddresses([...(newAddress.is_default ? [] : addresses), data[0], ...(newAddress.is_default ? addresses : [])]);
       setIsAdding(false);
-      setNewAddress({ name: '', address_line: '', city: 'Rionegro', is_default: false });
-      toast({ title: "Dirección agregada", description: "Tu nueva dirección ha sido guardada." });
-      fetchAddresses(); // Refresh to ensure order
+      setEditandoId(null);
+      setNewAddress(VACIA);
+      toast({ title: editandoId ? "Dirección actualizada" : "Dirección agregada", description: "Guardamos el punto exacto en el mapa." });
+      fetchAddresses();
     } catch (err) {
       toast({ variant: "destructive", title: "Error", description: err.message });
     }
@@ -83,11 +113,11 @@ const AddressesTab = ({ userId }) => {
         </div>
         <Dialog open={isAdding} onOpenChange={setIsAdding}>
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4 mr-2" /> Nueva Dirección</Button>
+            <Button size="sm" onClick={abrirNueva}><Plus className="h-4 w-4 mr-2" /> Nueva Dirección</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Agregar Nueva Dirección</DialogTitle>
+              <DialogTitle>{editandoId ? 'Ubicar / editar dirección' : 'Agregar Nueva Dirección'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
@@ -97,6 +127,18 @@ const AddressesTab = ({ userId }) => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Dirección Completa</label>
                 <Input value={newAddress.address_line} onChange={e => setNewAddress({...newAddress, address_line: e.target.value})} placeholder="Calle 123 # 45-67" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Municipio</label>
+                <Input value={newAddress.city} onChange={e => setNewAddress({...newAddress, city: e.target.value})} placeholder="Se completa al marcar el punto (ej. Marinilla, Antioquia)" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Punto exacto en el mapa</label>
+                <SelectorDeUbicacion
+                  value={newAddress.lat !== null ? { lat: newAddress.lat, lng: newAddress.lng } : null}
+                  onChange={alElegirPunto}
+                  textoDeBusqueda={[newAddress.address_line, newAddress.city].filter(Boolean).join(', ')}
+                />
               </div>
               <div className="flex items-center gap-2">
                 <input 
@@ -130,11 +172,17 @@ const AddressesTab = ({ userId }) => {
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">{addr.address_line}</p>
                   <p className="text-xs text-muted-foreground">{addr.city}</p>
+                  {addr.lat == null && <p className="text-xs text-amber-700 mt-1">Sin punto en el mapa · el domiciliario no verá el lugar exacto</p>}
                 </div>
               </div>
-              <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => handleDelete(addr.id)}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex shrink-0">
+                <Button variant="ghost" size="icon" aria-label={addr.lat == null ? 'Ubicar en el mapa' : 'Editar ubicación'} onClick={() => abrirEdicion(addr)}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label="Eliminar dirección" className="text-destructive hover:bg-destructive/10" onClick={() => handleDelete(addr.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           ))}
           {!loading && addresses.length === 0 && (

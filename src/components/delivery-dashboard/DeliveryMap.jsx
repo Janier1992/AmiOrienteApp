@@ -41,7 +41,15 @@ const DeliveryMap = ({ delivery }) => {
     return L.latLngBounds(points);
   }, [storePosition, customerPosition, deliveryPersonPosition]);
 
-  const centerPosition = storePosition || [6.15515, -75.37367];
+  // Sin ningún punto real no se dibuja un mapa con un lugar inventado: se explica qué falta.
+  const centerPosition = storePosition || customerPosition || (deliveryPersonPosition && [deliveryPersonPosition.lat, deliveryPersonPosition.lng]);
+  if (!centerPosition) {
+    return (
+      <p className="mt-4 rounded-lg border bg-muted p-3 text-sm text-muted-foreground" role="status">
+        Este pedido no trae el punto exacto en el mapa. Guíate por las direcciones escritas o escribe al cliente por «Mensajes».
+      </p>
+    );
+  }
 
   return (
     <div className="h-64 w-full rounded-lg overflow-hidden mt-4 border">

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCartStore, useCartActions } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import SelectorDeUbicacion from '@/components/maps/SelectorDeUbicacion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/use-toast';
@@ -39,6 +40,9 @@ const CheckoutPage = () => {
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [coords, setCoords] = useState(null); // { lat, lng, precision } de «Usar mi ubicación actual»
   const [locating, setLocating] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState([]); // «Mis direcciones» (con su punto, si lo tienen)
+  const [mostrarMapa, setMostrarMapa] = useState(false);
+  const direccionPropuestaRef = useRef(false); // la dirección se propone una sola vez: no pisa lo que la persona ya escribió
   const [deliveryNotes, setDeliveryNotes] = useState('');
   const [couponInput, setCouponInput] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
@@ -80,14 +84,29 @@ const CheckoutPage = () => {
       return;
     }
 
-    // Intentar cargar dirección del perfil
-    const loadProfileAddress = async () => {
+    // Direcciones guardadas: la predeterminada se propone, pero la persona puede cambiarla o marcar otro punto.
+    const loadAddresses = async () => {
+      if (direccionPropuestaRef.current) return;
+      direccionPropuestaRef.current = true;
+      let predeterminada = null;
+      try {
+        const { data } = await supabase.from('user_addresses').select('*').eq('user_id', user.id).order('is_default', { ascending: false });
+        if (Array.isArray(data)) {
+          setSavedAddresses(data);
+          predeterminada = data.find((x) => x.is_default && x.lat != null) || null;
+        }
+      } catch { /* sin direcciones guardadas: se escribe a mano */ }
+      if (predeterminada) {
+        setDeliveryAddress([predeterminada.address_line, predeterminada.city].filter(Boolean).join(', '));
+        setCoords({ lat: Number(predeterminada.lat), lng: Number(predeterminada.lng), precision: 0 });
+        return;
+      }
       const { data } = await supabase.from('profiles').select('address').eq('id', user.id).single();
       if (data && data.address) {
         setDeliveryAddress(data.address);
       }
     };
-    loadProfileAddress();
+    loadAddresses();
 
   }, [user, items.length, navigate]);
 
@@ -203,6 +222,13 @@ const CheckoutPage = () => {
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
     setCouponInput('');
+  };
+
+  const usarDireccionGuardada = (id) => {
+    const a = savedAddresses.find((x) => x.id === id);
+    if (!a) return;
+    setDeliveryAddress([a.address_line, a.city].filter(Boolean).join(', '));
+    setCoords(a.lat != null ? { lat: Number(a.lat), lng: Number(a.lng), precision: 0 } : null);
   };
 
   // Marca el punto exacto de entrega: es lo que ve el domiciliario en el mapa y el cliente al seguirlo.
@@ -404,6 +430,22 @@ const CheckoutPage = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {savedAddresses.length > 0 && (
+                  <div className="space-y-2">
+                    <Label htmlFor="direcciones-guardadas">Mis direcciones</Label>
+                    <select
+                      id="direcciones-guardadas"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      defaultValue=""
+                      onChange={(e) => usarDireccionGuardada(e.target.value)}
+                    >
+                      <option value="" disabled>Elegir una dirección guardada…</option>
+                      {savedAddresses.map((x) => (
+                        <option key={x.id} value={x.id}>{x.name} · {x.address_line}{x.lat == null ? ' (sin punto en el mapa)' : ''}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div className="space-y-2">
                   <Label htmlFor="address">Dirección y Barrio</Label>
                   <Input
@@ -425,7 +467,21 @@ const CheckoutPage = () => {
                     ) : (
                       <span className="text-xs text-muted-foreground">Recomendado: ayuda al domiciliario a llegar sin llamarte.</span>
                     )}
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setMostrarMapa((v) => !v)}>
+                      {mostrarMapa ? 'Ocultar mapa' : 'Ajustar el punto en el mapa'}
+                    </Button>
                   </div>
+                  {mostrarMapa && (
+                    <SelectorDeUbicacion
+                      value={coords ? { lat: coords.lat, lng: coords.lng } : null}
+                      textoDeBusqueda={deliveryAddress}
+                      alto="h-52"
+                      onChange={({ lat, lng, direccion, ciudad, precision }) => {
+                        setCoords({ lat, lng, precision: precision || 0 });
+                        setDeliveryAddress((x) => (x.trim() ? x : [direccion, ciudad].filter(Boolean).join(', ')));
+                      }}
+                    />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="notes">Instrucciones Adicionales (Opcional)</Label>
