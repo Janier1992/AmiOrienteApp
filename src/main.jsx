@@ -7,11 +7,20 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { iniciarRegistroDeErrores } from '@/lib/errorReporter';
 import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
+import { leerRetornoDePago } from '@/lib/pagosEnLinea';
 import { recargarUnaVez } from '@/lib/recargaPorVersion';
 import './index.css';
 
 // Service worker registration is handled automatically by vite-plugin-pwa
 // (injectRegister: 'auto' in vite.config.js) — no manual registration needed.
+
+// Retorno de Wompi: si la aplicación se abrió en /pago-resultado.html (en vez de la página estática),
+// se entra a la pantalla de resultado conservando el pedido y la transacción.
+if (/pago-resultado\.html$/.test(window.location.pathname)) {
+  const retorno = leerRetornoDePago(window.location.search);
+  const ruta = `#/pago-resultado?order_id=${retorno.pedido ?? ''}${retorno.transaccion ? `&id=${retorno.transaccion}` : ''}`;
+  window.location.replace(window.location.pathname.replace(/pago-resultado\.html$/, '') + ruta);
+}
 
 // Teléfonos que usaron versiones anteriores todavía guardan datos de la API en la caché del navegador.
 limpiarCachesDeDatos();

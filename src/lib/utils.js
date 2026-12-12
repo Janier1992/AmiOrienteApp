@@ -232,6 +232,12 @@ export function obtenerConfiguracionEstado(estado) {
 			bgClass: 'bg-amber-100 dark:bg-amber-900/30',
 			textClass: 'text-amber-800 dark:text-amber-300'
 		},
+		'Esperando pago': {
+			texto: 'Esperando pago',
+			color: 'amber',
+			bgClass: 'bg-amber-100 dark:bg-amber-900/30',
+			textClass: 'text-amber-800 dark:text-amber-300'
+		},
 		'Confirmado': {
 			texto: 'Confirmado',
 			color: 'blue',

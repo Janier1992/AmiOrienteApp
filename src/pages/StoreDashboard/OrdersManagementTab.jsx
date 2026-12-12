@@ -11,7 +11,7 @@ import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { pluralizar } from '@/lib/plural';
 import CancelOrderDialog from '@/components/shared/CancelOrderDialog';
-import { STORE_CANCELABLE_STATUSES, nextStoreStatuses, nombreDelCliente, orderChannel } from '@/lib/orderRules';
+import { STORE_CANCELABLE_STATUSES, etiquetaDePago, nextStoreStatuses, nombreDelCliente, orderChannel } from '@/lib/orderRules';
 
 // Lo que el negocio ve en la lista de cambios de estado.
 const ETIQUETA_ESTADO = {
@@ -139,6 +139,7 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
                         <div className="flex items-center gap-2 mb-1">
                           <User className="h-4 w-4 text-slate-500" />
                           <span className="font-medium text-slate-900 truncate">{customerName}</span>
+                          {etiquetaDePago(order) && <span className="text-xs text-slate-500">{etiquetaDePago(order)}</span>}
                         </div>
                         <div className="flex justify-between items-center text-sm">
                           <span className="text-slate-500">{order.order_items?.length || 0} ítems</span>
@@ -202,6 +203,7 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
                     {/* Customer */}
                     <div className="col-span-3">
                       <div className="font-medium text-slate-900">{customerName}</div>
+                      {etiquetaDePago(order) && <div className="text-xs text-slate-500">{etiquetaDePago(order)}</div>}
                       <div className="text-xs text-slate-500 flex items-center gap-1">
                         <User className="h-3 w-3" /> {customerPhone}
                       </div>

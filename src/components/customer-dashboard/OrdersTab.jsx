@@ -11,7 +11,8 @@ import CancelOrderDialog from '@/components/shared/CancelOrderDialog';
 import OrderChat from '@/components/shared/OrderChat';
 import { toast } from '@/components/ui/use-toast';
 import { orderService } from '@/services/orderService';
-import { CUSTOMER_CANCELABLE_STATUSES, isActiveOrder } from '@/lib/orderRules';
+import { AWAITING_PAYMENT_STATUS, CUSTOMER_CANCELABLE_STATUSES, etiquetaDePago, isActiveOrder } from '@/lib/orderRules';
+import { iniciarPagoEnLinea } from '@/lib/pagosEnLinea';
 import { CHAT_RETENTION_DAYS } from '@/lib/orderChat';
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
@@ -22,6 +23,17 @@ const chatArchivadoVigente = (pedido) =>
 export const OrdersTab = ({ orders, onOrdersChanged }) => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orderToCancel, setOrderToCancel] = useState(null);
+  const [pagando, setPagando] = useState(null);
+
+  const pagarAhora = async (order) => {
+    setPagando(order.id);
+    try {
+      window.location.assign(await iniciarPagoEnLinea(order.id));
+    } catch (e) {
+      toast({ title: 'No se pudo abrir el pago', description: e.message, variant: 'destructive' });
+      setPagando(null);
+    }
+  };
 
   const handleCancel = async (reason) => {
     try {
@@ -43,6 +55,8 @@ export const OrdersTab = ({ orders, onOrdersChanged }) => {
       case 'Pendiente':
       case 'Pendiente de pago en efectivo':
         return { icon: <Clock className="h-4 w-4" />, color: 'bg-yellow-100 text-yellow-800', text: 'Enviado al negocio' };
+      case AWAITING_PAYMENT_STATUS:
+        return { icon: <Clock className="h-4 w-4" />, color: 'bg-amber-100 text-amber-800', text: 'Esperando tu pago' };
       case 'Confirmado':
         return { icon: <CheckCircle className="h-4 w-4" />, color: 'bg-blue-100 text-blue-800', text: 'Confirmado' };
       case 'En preparación':
@@ -84,6 +98,18 @@ export const OrdersTab = ({ orders, onOrdersChanged }) => {
                     </div>
                 )}
             </div>
+
+            {etiquetaDePago(order) && (
+                <p className="mt-3 text-xs text-muted-foreground">{etiquetaDePago(order)}</p>
+            )}
+
+            {order.status === AWAITING_PAYMENT_STATUS && (
+                <div className="mt-3 flex justify-end">
+                    <Button size="sm" className="bg-green-700 text-white hover:bg-green-800" disabled={pagando === order.id} onClick={(e) => { e.stopPropagation(); pagarAhora(order); }}>
+                        {pagando === order.id ? 'Abriendo el pago…' : 'Pagar ahora'}
+                    </Button>
+                </div>
+            )}
 
             {isActive && CUSTOMER_CANCELABLE_STATUSES.includes(order.status) && (
                 <div className="mt-4 flex justify-end">

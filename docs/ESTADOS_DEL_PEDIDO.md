@@ -11,10 +11,13 @@ qué botones mostrar (`src/lib/orderRules.js`: `nextStoreStatuses`, `orderChanne
 | `mostrador` | Venta de punto de venta, mesa o reserva de hotel que registra el negocio | El negocio, directo (el servidor fuerza el canal) |
 
 ## Estados del pedido (`orders.status`)
-`Pendiente de pago en efectivo` (o `Pendiente` / `Nuevo`) → `Confirmado` → `En preparación` → `Listo para recogida` → `En curso` → `Entregado`; y `Cancelado`.
+`Esperando pago` (solo pago en línea) → `Pendiente`; `Pendiente de pago en efectivo` (o `Pendiente` / `Nuevo`) → `Confirmado` → `En preparación` → `Listo para recogida` → `En curso` → `Entregado`; y `Cancelado`.
 
 | De → A | Quién | Cómo |
 |---|---|---|
+| (nuevo) → Esperando pago | Cliente | `create_order` con pago en línea (Wompi): reserva el stock; **solo lo ve su cliente** (el negocio y los domiciliarios no) |
+| Esperando pago → Pendiente | Servidor | Wompi aprueba el pago (`wompi_apply_transaction`, por webhook o confirmación al volver). Desde aquí el negocio lo ve y lo confirma |
+| Esperando pago → Cancelado | Cliente o automático | El cliente lo cancela (`cancel_order`) o pasan 30 minutos sin pago (`cancel_stale_unpaid_orders`); se repone el stock |
 | (nuevo) → Pendiente de pago en efectivo | Cliente | `create_order` (valida tienda, stock, dirección, ubicación, método de pago; recalcula precios) |
 | Pendiente → Confirmado → En preparación → Listo para recogida | Negocio (dueño o equipo) | Pantalla «Pedidos» → `set_order_status` (o UPDATE directo solo del estado; el servidor valida la transición) |
 | Listo para recogida → En curso | Domiciliario | `accept_order` (exige declaración firmada y foto) |

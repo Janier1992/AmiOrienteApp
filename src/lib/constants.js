@@ -64,6 +64,9 @@ export const ORDER_STATUS = {
     /** Pedido con pago en efectivo al recibir */
     PENDING_CASH: 'Pendiente de pago en efectivo',
 
+    /** Pago en línea sin completar (invisible para el negocio) */
+    AWAITING_PAYMENT: 'Esperando pago',
+
     /** Tienda confirmó el pedido */
     CONFIRMED: 'Confirmado',
 

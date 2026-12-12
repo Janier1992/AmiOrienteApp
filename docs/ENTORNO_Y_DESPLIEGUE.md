@@ -26,7 +26,7 @@ Las variables `VITE_*` se leen al compilar: tras cambiarlas hay que volver a des
 
 ## Supabase
 - Autenticación: URL del sitio `https://ami-oriente-app.vercel.app/` y URL de redirección `https://ami-oriente-app.vercel.app/**`; plantillas de «Reset Password» y «Confirm signup» con enlace por `token_hash` (ver `docs/PILOTO.md`).
-- Migraciones: carpeta `database_updates/`, en orden de fecha. `docs/supabase/03_verificar_migraciones.sql` indica cuáles están aplicadas (hoy: 24 filas, todas `true`).
+- Migraciones: carpeta `database_updates/`, en orden de fecha. `docs/supabase/03_verificar_migraciones.sql` indica cuáles están aplicadas (hoy: 25 filas, todas `true`).
 - Políticas y funciones reales: `docs/supabase/05b_auditoria_en_una_consulta.sql` (solo lectura).
 - Automatizaciones: `pg_cron` (borrado de chats y errores a los 30 días, limpieza de ubicaciones).
 

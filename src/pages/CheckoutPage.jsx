@@ -6,8 +6,9 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/use-toast';
-import { Loader2, ArrowLeft, Banknote, MapPin, Tag, X, Truck, LocateFixed } from 'lucide-react';
+import { Loader2, ArrowLeft, Banknote, CreditCard, MapPin, Tag, X, Truck, LocateFixed } from 'lucide-react';
 import orderService from '@/services/orderService';
+import { iniciarPagoEnLinea } from '@/lib/pagosEnLinea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,6 +25,7 @@ const CheckoutPage = () => {
   const items = useCartStore(state => state.items);
   const { getCartTotal, clearCart, removeFromCart } = useCartActions();
   const [processing, setProcessing] = useState(false);
+  const [metodoDePago, setMetodoDePago] = useState('efectivo'); // 'efectivo' | 'wompi'
   // Tras un pedido exitoso se vacía el carrito; sin esta guarda el efecto de
   // abajo lo tomaba por un carrito vacío y redirigía a /productos, pisando la
   // pantalla de confirmación.
@@ -63,6 +65,10 @@ const CheckoutPage = () => {
       return acc;
     }, {});
   }, [items]);
+
+  // El pago en línea cobra un pedido a la vez: con productos de varios negocios solo se ofrece efectivo.
+  const pagoEnLineaDisponible = Object.keys(groupedItems).length <= 1;
+  const metodoElegido = pagoEnLineaDisponible ? metodoDePago : 'efectivo';
 
   useEffect(() => {
     if (!user) {
@@ -272,7 +278,7 @@ const CheckoutPage = () => {
           delivery_lat: coords?.lat ?? null,
           delivery_lng: coords?.lng ?? null,
           client_key: claveDePedido(intentoRef.current, storeGroup.store_id, storeGroup.items),
-          payment_method: 'efectivo', // Por ahora simulación asume efectivo/contraentrega
+          payment_method: metodoElegido,
           notes: deliveryNotes,
           discount_code: isDiscountedStore ? appliedCoupon.code : null,
           shipping_rate_id: shippingSelection?.rateId || null,
@@ -322,6 +328,26 @@ const CheckoutPage = () => {
           description: `Se crearon ${createdOrders.length} pedido(s), pero no se pudo registrar el de: ${failedStores.map(f => f.name).join(', ')}. Esos productos siguen en tu carrito para que reintentes.`,
           variant: "destructive"
         });
+        return;
+      }
+
+      // Pago en línea: el pedido queda «Esperando pago» (el negocio no lo ve) y se lleva al cliente a Wompi.
+      if (metodoElegido === 'wompi' && createdOrders.length === 1 && createdOrders[0]?.id) {
+        orderPlacedRef.current = true;
+        intentoRef.current = null;
+        try {
+          const urlDePago = await iniciarPagoEnLinea(createdOrders[0].id);
+          clearCart();
+          window.location.assign(urlDePago);
+        } catch (errorPago) {
+          clearCart();
+          toast({
+            title: 'No pudimos abrir el pago en línea',
+            description: `${errorPago.message} Tu pedido quedó esperando el pago: puedes pagarlo desde «Mis pedidos» o cancelarlo.`,
+            variant: 'destructive',
+          });
+          navigate('/cliente/dashboard?tab=pedidos');
+        }
         return;
       }
 
@@ -518,13 +544,24 @@ const CheckoutPage = () => {
                 <CardTitle>Resumen de Pago</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Hoy solo se paga en efectivo al recibir (el pago en línea llegará después). */}
-                <div className="p-3 border border-green-200 bg-green-50 rounded-md text-xs text-green-900">
-                  <p className="font-bold flex items-center gap-1">
-                    <Banknote className="h-3 w-3" /> Pago en efectivo al recibir
-                  </p>
-                  <p>Pagas cuando el domiciliario te entregue el pedido. Por ahora no se cobra nada en línea.</p>
-                </div>
+                <fieldset className="space-y-2" aria-label="Método de pago">
+                  <legend className="text-sm font-semibold mb-1">¿Cómo quieres pagar?</legend>
+                  <label className={`flex items-start gap-3 rounded-md border p-3 cursor-pointer ${metodoElegido === 'efectivo' ? 'border-green-600 bg-green-50 dark:bg-green-950/30' : ''}`}>
+                    <input type="radio" name="metodo-de-pago" value="efectivo" className="mt-1" checked={metodoElegido === 'efectivo'} onChange={() => setMetodoDePago('efectivo')} />
+                    <span className="text-xs">
+                      <span className="font-bold flex items-center gap-1 text-sm"><Banknote className="h-4 w-4" /> Efectivo al recibir</span>
+                      Pagas cuando el domiciliario te entregue el pedido.
+                    </span>
+                  </label>
+                  <label className={`flex items-start gap-3 rounded-md border p-3 ${pagoEnLineaDisponible ? 'cursor-pointer' : 'opacity-60'} ${metodoElegido === 'wompi' ? 'border-green-600 bg-green-50 dark:bg-green-950/30' : ''}`}>
+                    <input type="radio" name="metodo-de-pago" value="wompi" className="mt-1" disabled={!pagoEnLineaDisponible} checked={metodoElegido === 'wompi'} onChange={() => setMetodoDePago('wompi')} />
+                    <span className="text-xs">
+                      <span className="font-bold flex items-center gap-1 text-sm"><CreditCard className="h-4 w-4" /> Pago en línea (Wompi)</span>
+                      Tarjeta, PSE, Nequi y más, en la página segura de Wompi. El negocio recibe tu pedido cuando se aprueba el pago.
+                      {!pagoEnLineaDisponible && <span className="block mt-1 font-semibold">Disponible al comprar de un solo negocio a la vez.</span>}
+                    </span>
+                  </label>
+                </fieldset>
 
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
@@ -570,7 +607,7 @@ const CheckoutPage = () => {
                         Procesando...
                       </>
                     ) : (
-                      `Confirmar Pedido`
+                      metodoElegido === 'wompi' ? 'Pagar en línea' : 'Confirmar Pedido'
                     )}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground mt-2">

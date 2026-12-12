@@ -36,6 +36,7 @@ import { crearManejadorDeErrores } from '@/lib/serviceError';
 const ESTADOS_PEDIDO_ACTIVO = [
   'Pendiente',
   'Pendiente de pago en efectivo',
+  'Esperando pago',
   'Confirmado',
   'En preparación',
   'Listo para recogida',

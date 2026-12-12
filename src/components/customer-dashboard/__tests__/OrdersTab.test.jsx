@@ -2,8 +2,10 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { OrdersTab } from '../OrdersTab';
+import { iniciarPagoEnLinea } from '@/lib/pagosEnLinea';
 
 const mockCancel = vi.fn();
+vi.mock('@/lib/pagosEnLinea', () => ({ iniciarPagoEnLinea: vi.fn() }));
 vi.mock('@/services/orderService', () => ({ orderService: { cancelarPedido: (...a) => mockCancel(...a) } }));
 vi.mock('@/components/customer-dashboard/DriverCard', () => ({ default: () => null }));
 vi.mock('../OrderTrackingMap', () => ({ default: () => null }));
@@ -73,5 +75,29 @@ describe('OrdersTab del cliente', () => {
       fireEvent.click(screen.getByRole('tab', { name: /historial/i }));
       expect(screen.getAllByTestId('chat').map((n) => n.textContent)).toEqual(['c1:Entregado']);
     });
+  });
+});
+
+describe('OrdersTab del cliente · pago en línea', () => {
+  it('un pedido «Esperando pago» muestra «Pagar ahora» y se puede cancelar', () => {
+    render(<OrdersTab orders={[order('p', 'Esperando pago', { payment_method: 'wompi' })]} />);
+    expect(screen.getByText('Esperando tu pago')).toBeTruthy();
+    expect(screen.getByText('Pago en línea pendiente')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /pagar ahora/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /cancelar pedido/i })).toBeTruthy();
+  });
+
+  it('«Pagar ahora» abre el checkout de Wompi del pedido', async () => {
+    iniciarPagoEnLinea.mockResolvedValue('about:blank#pago');
+    const pedido = order('p', 'Esperando pago', { payment_method: 'wompi' });
+    render(<OrdersTab orders={[pedido]} />);
+    fireEvent.click(screen.getByRole('button', { name: /pagar ahora/i }));
+    await waitFor(() => expect(iniciarPagoEnLinea).toHaveBeenCalledWith(pedido.id));
+  });
+
+  it('un pedido pagado en línea lo dice y no ofrece pagar', () => {
+    render(<OrdersTab orders={[order('q', 'Pendiente', { payment_method: 'wompi', paid_at: '2026-12-11T10:00:00Z' })]} />);
+    expect(screen.getByText('Pagado en línea')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /pagar ahora/i })).toBeNull();
   });
 });
