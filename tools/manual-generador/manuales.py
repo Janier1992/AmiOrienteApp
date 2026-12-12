@@ -386,43 +386,169 @@ def manual_dom():
 def manual_admin():
     m = dict(slug='AmiOriente_Manual_Administracion_y_Soporte', titulo='Manual de Administración y Soporte', cabecera='MANUAL DE ADMINISTRACIÓN Y SOPORTE',
              color='#1e3a8a', claro='#dbeafe', fondo='#eff6ff', portada_bg='linear-gradient(#e8eefb,#d3def6)',
-             sub='Cómo operar, administrar y dar soporte a AmiOriente.<br><b>Para el operador de la región y su equipo de administración.</b>',
-             chips=['Panel de administración', 'Soporte', 'Altas y suspensiones', 'Dinero y liquidaciones', 'Datos personales', 'Continuidad'],
-             para='el agente o representante legal que opera AmiOriente en la región y su equipo de administración y soporte.',
-             encuentras='el ecosistema, el recorrido del pedido, las excepciones, el panel de administración, la rutina diaria, las altas, el dinero, el cumplimiento y cómo escalar a SYNFLOW IA.',
-             uso='Este es el manual de quien opera la plataforma. Cada perfil (cliente, negocio y domiciliario) tiene además su propio manual, más corto, para compartírselo según lo que necesite.',
-             uso_extra=tabla(['Manual', 'Se comparte con', 'Para qué'], [
-                 ['Manual del Cliente', 'Clientes', 'Crear cuenta, pedir, seguir el pedido, cancelar.'], ['Manual del Negocio', 'Negocios y su equipo', 'Registro, pedidos, caja, liquidaciones, plan.'],
-                 ['Manual del Domiciliario', 'Domiciliarios', 'Registro, aceptar, entregar, ganancias.'], ['Manual de Administración y Soporte', 'Equipo del operador (este documento)', 'Operar, atender soporte y escalar.']], ['32%', '28%', '40%']),
+             sub='Todo lo que puede hacer el equipo de administración y soporte desde el Panel de Administración.<br><b>Funciones, permisos, solicitudes y procedimientos.</b>',
+             chips=['Negocios y planes', 'Módulos', 'Cuentas', 'Tickets de soporte', 'Reportes de chat', 'Declaraciones', 'Errores de la app', 'Pagos en línea'],
+             para='el administrador de la plataforma y el equipo de soporte del operador (el agente o representante legal que opera AmiOriente en la región).',
+             encuentras='quién es quién en la administración, cada pantalla del Panel de Administración, qué se puede cambiar, qué solicitudes llegan y cómo atenderlas, la rutina diaria, los pagos en línea y a qué se le pide a SYNFLOW IA.',
+             uso='Este manual cubre <b>solo la administración y el soporte</b>. Para saber cómo opera cada perfil (cliente, negocio y domiciliario) están sus manuales propios. Aquí aprendes qué hace cada pantalla del panel, con qué permisos, y cómo resolver cada solicitud paso a paso.',
+             uso_extra=tabla(['Si necesitas…', 'Ve a…'], [
+                 ['Entender quién puede hacer qué', '[[roles]]'], ['Cambiar el plan, suspender o ajustar los módulos de un negocio', '[[negocios]]'],
+                 ['Buscar o eliminar una cuenta', '[[cuentas]]'], ['Responder a un negocio que escribió a Soporte', '[[tickets]]'],
+                 ['Atender un reporte de conversación', '[[chats]]'], ['Revisar la declaración de un domiciliario', '[[declaraciones]]'],
+                 ['Revisar errores que ven los usuarios', '[[errores]]'], ['Activar o atender pagos en línea', '[[pagos]]'],
+                 ['Saber a quién pedirle algo que el panel no permite', '[[limites]]']], ['62%', '38%']),
              fallback={}, separar=True)
     ch = []
-    ch.append(('que', '¿Qué es AmiOriente y quién participa?', kick(B('c01'), 'que', 'El ecosistema')))
-    ch.append(('construido', 'Cómo está construido, sin tecnicismos', kick(B('c02'), 'construido', 'El ecosistema')))
-    ch.append(('mapa', 'Mapa de pantallas y accesos', kick(B('c03'), 'mapa', 'El ecosistema')))
-    ch.append(('recorrido', 'Visión general: el recorrido y los estados del pedido', kick(B('c04'), 'recorrido', 'El pedido')))
-    c05 = kick(B('c05'), 'listo', 'El pedido', 'Antes de que llegue el primer pedido').replace('(ver capítulo 18: dinero y caja)', '(ver [[dinero]]: dinero y caja)')
-    ch.append(('listo', 'Antes de que llegue el primer pedido', c05))
-    perfiles = nuevo('perfiles', 'El pedido', 'Lo que hace cada perfil en cada paso',
-        'El detalle de cada paso está en el manual de cada perfil. Aquí ves de un vistazo quién hace qué, para poder orientar a quien te escriba.',
-        tabla(['Paso', 'Cliente', 'Negocio', 'Domiciliario', 'Plataforma'], [
-            ['1 · Compra', 'Arma el carrito, escribe la dirección y confirma.', 'Recibe el aviso al instante.', '—', 'Crea un pedido por negocio, calcula el total y descuenta inventario.'],
-            ['2 · Aprobación', 'Puede cancelar en Pendiente y Confirmado.', 'Confirma → Prepara → Listo. Puede cancelar hasta Listo.', '—', 'Cambia los estados y avisa en vivo.'],
-            ['3 · Toma', 'Espera.', 'Espera al domiciliario.', 'Conectado, con declaración y foto: acepta el pedido (el primero se lo queda).', 'Crea la entrega y pone el pedido «En curso».'],
-            ['4 · Entrega', 'Ve al domiciliario, el mapa y el chat; paga en efectivo.', 'Entrega el pedido al domiciliario.', 'Recoge, navega, escribe, llama y pulsa «Completar».', 'Activa chat y ubicación; los cierra al completar.'],
-            ['5 · Cierre', 'Historial y reseña.', 'Paga la liquidación y la marca en Finanzas.', 'Ve su ganancia (70 % del domicilio).', 'Genera la liquidación y programa el borrado del chat.']], ['12%', '20%', '22%', '24%', '22%'])
-        + cuerpo(B('c08b')).split('<h3>Qué le pasa')[0])
-    ch.append(('perfiles', 'Lo que hace cada perfil en cada paso', perfiles + ''))
-    ch.append(('chat', 'Reglas del chat y ubicación', nuevo('chat', 'El pedido', 'Reglas del chat y ubicación del domiciliario', 'Lo que debes saber para atender reportes y consultas de privacidad.', CHAT_TABLA + UBICACION)))
-    c11 = kick(B('c11'), 'excepciones', 'Excepciones').replace('(capítulo 20)', '([[soporte]])')
-    ch.append(('excepciones', 'Cuando algo se sale del camino', c11))
-    ch.append(('panel', 'El Panel de Administración', kick(B('c15'), 'panel', 'Tu herramienta', 'El Panel de Administración')))
-    ch.append(('rutina', 'Rutina de operación', kick(B('c16'), 'rutina', 'Operar')))
-    ch.append(('altas', 'Incorporar negocios y domiciliarios', kick(B('c17'), 'altas', 'Operar')))
-    ch.append(('dinero', 'El dinero en el ecosistema', kick(B('c18'), 'dinero', 'Operar')))
-    ch.append(('datos', 'Cumplimiento y datos personales', kick(B('c19'), 'datos', 'Operar')))
-    ch.append(('soporte', 'Soporte y continuidad', kick(B('c20'), 'soporte', 'Operar')))
-    ch.append(('faq', 'Preguntas frecuentes y glosario', kick(B('c21'), 'faq', 'Operar')))
-    ensamblar(m, ch, B('anexo'))
+
+    ch.append(('roles', 'Roles: quién hace qué', nuevo('roles', 'Fundamentos', 'Roles: quién hace qué',
+        'En la operación participan tres niveles. Conocerlos evita pedirle a la persona equivocada y evita acciones que no te corresponden.',
+        tabla(['Nivel', 'Quién es', 'Qué puede hacer'], [
+            ['<b>Administrador de la plataforma</b>', 'Persona designada por el operador; su cuenta tiene el perfil «admin».', 'Usar todo el Panel de Administración: negocios, planes, módulos, cuentas, tickets, reportes, declaraciones y errores.'],
+            ['<b>Soporte del operador</b>', 'Quien atiende a negocios, clientes y domiciliarios (por el canal de soporte que defina el operador).', 'Recibir solicitudes, orientar con los manuales y, si tiene cuenta de administrador, resolverlas desde el panel. Si no la tiene, las traslada al administrador.'],
+            ['<b>SYNFLOW IA (proveedor técnico)</b>', 'Quien construye y mantiene la plataforma.', 'Crear cuentas de administrador, cambiar tarifas y reparto, configurar el pago en línea, corregir fallos y restaurar información.'],
+        ], ['24%', '32%', '44%']) +
+        box('Cómo se obtiene el perfil de administrador', 'No existe un registro público para administradores. SYNFLOW IA asigna el perfil a las personas que el operador indique, y la base de datos impide que alguien se lo asigne a sí mismo. Si una persona deja el equipo, pídele a SYNFLOW IA que le retire el perfil.', 'clave') +
+        '<h2>Lo que ve cada perfil de la plataforma (para orientar a quien te escribe)</h2>' +
+        tabla(['Perfil', 'Qué hace', 'Dónde pide ayuda'], [
+            [R_CLI, 'Compra, sigue su pedido, chatea con su domiciliario.', 'Con el operador o el negocio; reporta chats desde el pedido.'],
+            [R_NEG, 'Vende, gestiona pedidos, caja, equipo y finanzas.', 'Menú «Soporte» del panel del negocio (llega como ticket).'],
+            [R_DOM, 'Acepta y entrega pedidos.', 'Con el operador; reporta chats desde el pedido.'],
+        ], ['16%', '44%', '40%']) + '')))
+
+    ch.append(('entrar', 'Entrar al panel y mapa de funciones', nuevo('entrar', 'Fundamentos', 'Entrar al panel y mapa de funciones',
+        'Todo el trabajo de administración se hace en una sola pantalla.',
+        pasos(['Abre AmiOriente y entra con tu correo y contraseña de administrador.', 'Abre el Panel de Administración en la dirección <b>/#/admin</b> (la misma de la app, terminando en /#/admin).', 'Cierra sesión con «Cerrar sesión» cuando termines, sobre todo en un equipo compartido.']) +
+        fig('admin', 'Panel de Administración: tarjetas de resumen y la lista de negocios con sus acciones.', '120mm') +
+        '<h3>Mapa del panel</h3>' + tabla(['Sección', 'Para qué sirve', 'Capítulo'], [
+            ['Resumen (3 tarjetas)', 'Negocios totales, activos y suspendidos.', '[[negocios]]'],
+            ['Negocios registrados', 'Buscar, cambiar plan, suspender o reactivar y elegir los módulos de cada negocio.', '[[negocios]]'],
+            ['Cuentas registradas', 'Buscar cualquier cuenta y eliminarla por completo.', '[[cuentas]]'],
+            ['Solicitudes de soporte (tickets)', 'Mensajes que los negocios envían desde «Soporte».', '[[tickets]]'],
+            ['Reportes de conversaciones', 'Chats cliente–domiciliario que alguien reportó.', '[[chats]]'],
+            ['Declaraciones de domiciliarios', 'Declaraciones firmadas al registrarse.', '[[declaraciones]]'],
+            ['Errores de la app', 'Fallos que vieron los usuarios al usar la aplicación.', '[[errores]]'],
+        ], ['30%', '52%', '18%']) +
+        box('Seguridad', 'Solo las cuentas con perfil de administrador pueden abrir el panel y las acciones se validan en el servidor, no solo en la pantalla. No compartas tu contraseña ni dejes la sesión abierta.', 'aviso') + '')))
+
+    ch.append(('negocios', 'Negocios: planes, suspensión y módulos', nuevo('negocios', 'Funciones del panel', 'Negocios: planes, suspensión y módulos',
+        'La lista «Negocios registrados» tiene un buscador y, por cada negocio, su plan, su estado y tres acciones.',
+        '<h3>Resumen</h3><p>Las tres tarjetas del inicio cuentan los negocios <b>totales</b>, <b>activos</b> y <b>suspendidos</b>. Un negocio queda activo apenas se registra: no hay un paso de «aprobación» previa.</p>'
+        '<h3>Cambiar el plan de un negocio</h3>' + pasos(['Busca el negocio por nombre.', 'En la columna <b>Plan</b> elige el nuevo plan (Básico, Profesional o Empresarial).', 'La app confirma «Plan actualizado». Si no se pudo, muestra el motivo real.']) +
+        tabla(['Plan', 'Comisión por venta', 'Equipo'], [['Básico (gratis)', '10 %', 'Hasta 2 personas'], ['Profesional ($59.900/mes)', 'Sin comisión', 'Hasta 10 personas'], ['Empresarial', 'A convenir', 'Ilimitado']], ['40%', '30%', '30%']) +
+        '<p style="font-size:8.5pt;color:#6b7280">La suscripción se activa hoy por el administrador: este cambio de plan es la forma de hacerlo.</p>'
+        '<h3>Suspender o reactivar un negocio</h3>' + checks(['El botón <b>Suspender</b> cambia el estado a «Suspendido»; el mismo botón lo <b>reactiva</b>.', '<b>Efecto:</b> un negocio suspendido ya no puede recibir pedidos nuevos (el servidor rechaza la compra). Los pedidos que ya están en marcha no se cancelan solos: revisa con el negocio cómo cerrarlos.', '<b>Cuándo usarlo:</b> incumplimiento de las reglas, fraude, solicitud del propio negocio o falta de pago del plan.', 'Avísale siempre al negocio el motivo y qué debe hacer para volver.'])) +
+        seguir('<h3>Módulos: qué ve cada negocio en su menú</h3><p>El botón <b>Módulos</b> abre una ventana con todas las secciones disponibles para el <b>tipo de ese negocio</b> (restaurante, farmacia, hotel…). Solo aparecen en su menú las que estén marcadas.</p>' +
+            pasos(['Pulsa <b>Módulos</b> en la fila del negocio.', 'Marca los módulos que el negocio necesita; usa «Marcar todos» o «Desmarcar todos» si es más rápido.', 'Pulsa <b>Guardar</b>. La app confirma «Módulos actualizados».', 'El negocio verá el cambio al <b>recargar o volver a la aplicación</b>.']) +
+            tabla(['Regla', 'Detalle'], [
+                ['Siempre visibles', 'Resumen, Configuración y Soporte no se pueden ocultar.'],
+                ['Módulos por tipo', 'Cada tipo de negocio tiene sus propias herramientas (mesas, variantes, reservas…). La ventana muestra exactamente las de su tipo, ni más ni menos.'],
+                ['Módulos comunes', 'Productos, Pedidos, Punto de venta, Finanzas, Clientes, Descuentos, Analíticas, Pagos, Envíos, Impuestos, Equipo, Mi Plan.'],
+                ['Módulo nuevo', 'Si SYNFLOW IA agrega un módulo, no aparece en el menú de un negocio ya configurado hasta que lo marques.'],
+                ['Negocio sin configurar', 'Mientras no se guarde una lista, ve el conjunto estándar de su tipo.'],
+            ], ['28%', '72%']) +
+            box('Para comprobar', 'Pídele al negocio que recargue la app, o entra con su cuenta de prueba: el menú debe mostrar exactamente lo marcado. Si el menú no cambia, que cierre y vuelva a abrir la app (una versión guardada en el teléfono puede tardar en actualizarse).', 'clave') + '')))
+
+    ch.append(('cuentas', 'Cuentas: buscar y eliminar', nuevo('cuentas', 'Funciones del panel', 'Cuentas: buscar y eliminar',
+        'Aquí se ve <b>toda</b> cuenta de acceso de la plataforma: clientes, negocios, domiciliarios, administradores y accesos que quedaron sin perfil.',
+        '<h3>Buscar</h3><p>Escribe un correo, nombre, negocio o perfil y pulsa <b>Buscar</b>. «Actualizar» recarga la lista. Cada fila muestra el correo, el perfil (Cliente, Negocio, Domiciliario, Admin) y avisos:</p>' +
+        tabla(['Etiqueta', 'Qué significa'], [['Acceso sin perfil', 'La cuenta de acceso existe pero no tiene perfil (un registro que no terminó). El correo queda «ya registrado»; eliminarla libera el correo.'], ['N pedidos abiertos', 'Pedidos sin terminar ligados a esa cuenta: importante antes de eliminar.']], ['28%', '72%']) +
+        '<h3>Eliminar una cuenta</h3>' + pasos(['Busca la cuenta y pulsa <b>Eliminar</b>.', 'Lee el aviso: el borrado es <b>definitivo y no se puede deshacer</b>.', 'Escribe el correo de la cuenta (o «ELIMINAR» si no tiene correo) para confirmar.', 'Si la cuenta tiene pedidos sin terminar, la app lo avisa y pide confirmar otra vez con «Eliminar de todos modos».', 'La app muestra un resumen de lo que también se borró.']) +
+        tabla(['Qué se elimina', 'Detalle'], [
+            ['Acceso y perfil', 'La cuenta de acceso con sus sesiones y el perfil; el correo puede volver a registrarse.'],
+            ['Si era negocio', 'El negocio con sus productos, pedidos, entregas y movimientos.'],
+            ['Si era cliente', 'Sus pedidos, con el chat y las entregas.'],
+            ['Si era domiciliario', 'Su foto, declaración firmada, ubicación y reportes. Si tenía un pedido «En curso», el pedido <b>no se pierde</b>: queda libre para otro domiciliario («Listo para recogida», o «En preparación» si ya lo había recogido).'],
+            ['Otros datos', 'Consentimientos, tickets de soporte y errores de la app ligados a la cuenta.'],
+        ], ['26%', '74%']) +
+        box('Cuándo NO eliminar', 'No se puede eliminar tu propia cuenta ni la de otro administrador (el sistema lo impide). No elimines una cuenta real para «suspender» a alguien: para un negocio usa <b>Suspender</b>. Las fotos de productos en Storage no se borran con la cuenta. No se guarda bitácora del borrado: anota tú el motivo y la fecha si lo necesitas.', 'aviso') +
+        box('Datos personales', 'Eliminar una cuenta es también la forma de atender una solicitud de supresión de datos (Habeas Data). Verifica la identidad de quien lo pide antes de borrar.', 'nota') + '')))
+
+    ch.append(('tickets', 'Tickets de soporte', nuevo('tickets', 'Solicitudes', 'Tickets de soporte (mensajes de los negocios)',
+        'Cuando un negocio usa «Soporte» en su panel y describe un problema, llega aquí como ticket.',
+        '<p>Cada ticket muestra el asunto, el negocio, quién lo escribió, la fecha, el mensaje y su estado.</p>' +
+        tabla(['Estado', 'Significado', 'Cuándo usarlo'], [['Abierto', 'Nadie lo ha atendido.', 'Estado inicial.'], ['En proceso', 'Lo estás trabajando.', 'Ya lo leíste y estás resolviéndolo o esperando información.'], ['Resuelto', 'El problema quedó atendido.', 'Cuando ya se solucionó y respondiste.']], ['18%', '36%', '46%']) +
+        '<h3>Cómo atender un ticket</h3>' + pasos(['Lee el asunto y el mensaje. Si falta información, pídela en la respuesta.', 'Escribe en el cuadro <b>«Escribe una respuesta para el negocio»</b> lo que se hizo o lo que debe hacer.', 'Pulsa <b>Marcar en proceso</b> (si sigue abierto) o <b>Marcar resuelto</b> (si ya terminó). La respuesta se guarda con el cambio de estado.']) +
+        tabla(['Tipo de solicitud habitual', 'Qué hacer'], [
+            ['«No veo un módulo en mi menú»', 'Revisa y ajusta los módulos del negocio ([[negocios]]).'],
+            ['«Quiero cambiar de plan» o «me cobraron comisión»', 'Verifica el plan y cámbialo si corresponde.'],
+            ['«No puedo entrar / mi correo ya está registrado»', 'Busca la cuenta en [[cuentas]]; si quedó sin perfil, elimínala para que se registre de nuevo.'],
+            ['Error en una pantalla', 'Pide captura y hora; revisa [[errores]] y escala a SYNFLOW IA si se repite.'],
+            ['Cambio de tarifa de servicio o domicilio base', 'No se hace desde el panel: se solicita a SYNFLOW IA.'],
+        ], ['40%', '60%']) +
+        box('Buenas prácticas', 'Responde siempre con un texto claro (el negocio lo lee tal cual). Define con el operador un tiempo objetivo de respuesta (por ejemplo, el mismo día hábil) y respétalo. No pidas contraseñas ni códigos por este canal.', 'clave') + '')))
+
+    ch.append(('chats', 'Reportes de conversaciones', nuevo('chats', 'Solicitudes', 'Reportes de conversaciones',
+        'El cliente y el domiciliario pueden reportar su conversación con el botón «Reportar esta conversación». Solo así se puede leer.',
+        pasos(['Abre «Reportes de conversaciones»: los abiertos aparecen primero (usa «Mostrar resueltos» para ver el historial).', 'Lee el <b>motivo</b> que escribió quien reportó.', 'Pulsa <b>Ver conversación</b> para leer los mensajes (con el rol de quien escribió y la hora).', 'Decide y toma la acción necesaria (hablar con el domiciliario o el cliente, avisar al operador…).', 'Escribe una <b>nota de resolución</b> (qué se hizo) y pulsa <b>Marcar resuelto</b>.']) +
+        tabla(['Regla', 'Detalle'], [
+            ['Privacidad', 'El chat no es visible para administración mientras nadie lo reporte; el negocio nunca lo ve.'],
+            ['Conservación', 'Una conversación reportada <b>no se borra</b> hasta que el reporte se resuelve; las demás se eliminan 30 días después de cerrado el pedido.'],
+            ['Alcance', 'Solo el cliente y el domiciliario del pedido escriben, y solo mientras está «En curso».'],
+        ], ['24%', '76%']) +
+        box('Criterio', 'Trata la conversación como información sensible: úsala solo para resolver el reporte y no la compartas por fuera de la operación.', 'aviso') + '')))
+
+    ch.append(('declaraciones', 'Declaraciones de domiciliarios', nuevo('declaraciones', 'Solicitudes', 'Declaraciones de domiciliarios',
+        'Cada domiciliario firma, al registrarse, una declaración de trabajo independiente. El panel las guarda y puedes consultarlas.',
+        pasos(['Abre «Declaraciones de domiciliarios» y busca por nombre, correo o documento.', 'Cada fila indica si ya tiene <b>«Cuenta creada»</b> o está <b>«Sin cuenta»</b> (firmó pero no completó el registro).', 'Pulsa para <b>abrir</b> la declaración: ves el texto exacto que firmó la persona y la fecha.', 'Usa <b>Imprimir</b> para sacar copia (permite las ventanas emergentes del navegador).']) +
+        checks(['Un domiciliario <b>sin declaración y sin foto no puede aceptar pedidos</b> (la app lo bloquea).', 'La declaración dice que no presta el servicio con documentos vencidos; la app <b>no</b> bloquea automáticamente por vencimiento: el operador verifica los documentos cuando se renuevan y, si corresponde, pide una nueva declaración.', 'Si un domiciliario no debe seguir, se resuelve con SYNFLOW IA o eliminando su cuenta ([[cuentas]]).']) + '')))
+
+    ch.append(('errores', 'Errores de la app', nuevo('errores', 'Solicitudes', 'Errores de la app',
+        'La aplicación registra los fallos que ven las personas (por ejemplo, una pantalla que no carga) y los agrupa para que no tengas que esperar a que alguien los reporte.',
+        '<p>Cada error muestra el mensaje, de dónde viene, la pantalla, <b>cuántas veces</b> ocurrió, <b>cuántas personas</b> afectó (con cuenta y sin sesión), los perfiles implicados, primera y última vez y la versión de la app.</p>' +
+        pasos(['Abre «Errores de la app»: se muestran los abiertos (usa «Mostrar también los resueltos» para ver el resto).', 'Prioriza los que afectan a más personas o a un perfil crítico (domiciliarios durante la entrega, negocios con pedidos).', 'Pulsa <b>Ver detalle técnico</b> para copiar la información que necesita SYNFLOW IA.', 'Cuando se corrige, pulsa <b>Marcar resuelto</b>: si vuelve a ocurrir, aparece de nuevo como abierto.']) +
+        box('Qué enviar a SYNFLOW IA', 'Mensaje del error, pantalla, perfil afectado, cantidad de veces, versión y, si el usuario lo reportó, la hora y una captura. Los registros se borran solos a los 30 días.', 'clave') + '')))
+
+    ch.append(('pagos', 'Pagos en línea (Wompi)', nuevo('pagos', 'Dinero', 'Pagos en línea con Wompi',
+        'La plataforma ya está preparada para cobrar en línea (tarjeta, PSE, Nequi) con la pasarela Wompi de SYNFLOW IA. <b>Se activa cuando el administrador lo solicite</b>; hasta entonces todo se paga en efectivo al recibir.',
+        '<h3>Cómo funciona (cuando está activo)</h3>' + pasos(['El cliente elige «Pago en línea» al finalizar la compra (solo con un negocio por pago).', 'El pedido queda en <b>«Esperando pago»</b>: el negocio y los domiciliarios <b>no lo ven</b> todavía.', 'El cliente paga en la página segura de Wompi (la plataforma nunca ve datos de tarjeta).', 'Wompi avisa a la plataforma; con el pago aprobado el pedido pasa a «Pendiente» y el negocio lo recibe, marcado como «Pagado en línea».', 'Si el pago se rechaza, el cliente puede reintentar; si no paga en 30 minutos, el pedido se cancela solo y el inventario se repone.']) +
+        '<h3>Qué debe hacer el administrador</h3>' + tabla(['Paso', 'Quién', 'Detalle'], [
+            ['1. Solicitar la activación', 'Administrador', 'Pídele a SYNFLOW IA habilitar el pago en línea (hoy el cobro es en efectivo).'],
+            ['2. Configuración técnica', 'SYNFLOW IA', 'Guarda las claves de la pasarela en el servidor, instala el aviso de pagos y registra su dirección en el panel de Wompi. Las claves nunca se comparten por chat ni se guardan en el repositorio.'],
+            ['3. Prueba real', 'Administrador', 'Compra con un monto pequeño y reembolsa desde el panel de Wompi. Verifica que el negocio recibe el pedido ya pagado.'],
+            ['4. Comunicar', 'Administrador', 'Informa a negocios y domiciliarios: pedido «Pagado en línea» = no se cobra efectivo.'],
+        ], ['24%', '18%', '58%']) +
+        '<h3>Reembolsos y conciliación</h3>' + checks(['Los reembolsos se hacen <b>desde el panel de Wompi</b>; el dinero de los pagos en línea llega a la cuenta de SYNFLOW IA.', 'Si un pago se aprueba <b>después</b> de que el pedido se canceló, queda marcado «por reembolsar»: pide a SYNFLOW IA la lista (documentada en <i>docs/PAGOS_WOMPI.md</i>) y reembolsa.', 'El reparto a negocios y domiciliarios sigue siendo manual (liquidaciones de Finanzas).', 'El administrador no ve automáticamente en su panel los pedidos «Esperando pago»; ante un reclamo, pide a SYNFLOW IA consultar el pago por la referencia.']) + '')))
+
+    ch.append(('rutina', 'Rutina de administración', nuevo('rutina', 'Operación', 'Rutina de administración',
+        'Una rutina corta mantiene la operación sana y evita que los problemas crezcan.',
+        tabla(['Cuándo', 'Qué revisar'], [
+            ['<b>Cada día</b>', '<ul class="checks"><li>Tickets abiertos y respuestas pendientes ([[tickets]]).</li><li>Reportes de conversación abiertos ([[chats]]).</li><li>Errores de la app nuevos o con muchas personas afectadas ([[errores]]).</li><li>Pedidos que nadie toma: avisa a los domiciliarios conectados.</li></ul>'],
+            ['<b>Cada semana</b>', '<ul class="checks"><li>Negocios nuevos: módulos correctos y plan asignado ([[negocios]]).</li><li>Cuentas sin perfil o de prueba para depurar ([[cuentas]]).</li><li>Domiciliarios nuevos: declaración y foto completas ([[declaraciones]]).</li><li>Que los negocios estén pagando las liquidaciones de domicilio a tiempo.</li></ul>'],
+            ['<b>Cada mes</b>', '<ul class="checks"><li>Planes y suscripciones por renovar.</li><li>Reembolsos pendientes de pagos en línea ([[pagos]]).</li><li>Revisión de solicitudes recurrentes para mejorar los manuales o pedir mejoras a SYNFLOW IA.</li></ul>'],
+        ], ['18%', '82%']) +
+        '<h3>Alta de un negocio nuevo</h3>' + pasos(['El dueño se registra como «Negocio» y elige su tipo.', 'Revisa en «Negocios registrados» que aparezca y su plan (Básico al inicio).', 'Ajusta los <b>módulos</b> que necesita.', 'Verifica que complete Configuración (logo, dirección, horario) y cargue productos.', 'Acompáñalo en su pedido de prueba y recuérdale cómo pagar las liquidaciones de domicilio.']) +
+        '<h3>Alta de un domiciliario</h3>' + pasos(['Se registra, firma la declaración y toma su foto.', 'Confirma en «Declaraciones de domiciliarios» que su declaración aparece y tiene «Cuenta creada».', 'Revisa que tenga sus documentos al día (el operador los verifica; la app no).', 'Acompaña su primera entrega.']) + '')))
+
+    ch.append(('limites', 'Lo que el panel no permite', nuevo('limites', 'Operación', 'Lo que el panel no permite y a quién pedirlo',
+        'Algunas cosas no se pueden hacer desde el Panel de Administración. Esta tabla evita buscar donde no hay.',
+        tabla(['Solicitud', '¿Desde el panel?', 'Quién y cómo'], [
+            ['Aprobar un negocio antes de que venda', 'No (quedan activos al registrarse)', 'Suspéndelo si incumple.'],
+            ['Asignar un pedido a un domiciliario', 'No', 'Aceptan los domiciliarios; avisa a los conectados.'],
+            ['Cancelar o editar un pedido', 'No', 'Lo cancela el negocio o el cliente según el estado; si hay conflicto, soporte lo gestiona con ambos.'],
+            ['Cambiar tarifa de servicio ($2.000), domicilio base ($4.000) o el reparto 70/30', 'No', 'Cambio solicitado a SYNFLOW IA.'],
+            ['Cambiar precios y comisiones de los planes', 'No', 'SYNFLOW IA (los planes se asignan sí desde el panel).'],
+            ['Crear o quitar cuentas de administrador', 'No', 'SYNFLOW IA, a petición del operador.'],
+            ['Leer un chat sin reporte', 'No', 'No se permite por privacidad.'],
+            ['Pagar liquidaciones a domiciliarios', 'No', 'Las paga el negocio y las marca en Finanzas.'],
+            ['Reembolsar un pago en línea', 'No', 'Se hace en el panel de Wompi.'],
+            ['Restaurar información borrada', 'No', 'La eliminación de cuentas es definitiva; SYNFLOW IA solo puede restaurar desde una copia de seguridad (si existe).'],
+        ], ['38%', '20%', '42%']) + '')))
+
+    ch.append(('faq', 'Preguntas frecuentes y glosario', nuevo('faq', 'Referencia', 'Preguntas frecuentes y glosario', '',
+        '<div class="dos"><div><p><b>¿Un negocio suspendido pierde sus datos?</b> No: se conservan; solo deja de recibir pedidos nuevos.</p><p><b>¿Puedo ver los pedidos de un negocio?</b> No desde este panel; el negocio los ve en el suyo y, ante un reclamo, soporte pide el número de pedido.</p><p><b>El negocio dice que no ve un módulo.</b> Revisa sus módulos y pídele recargar la app.</p></div>'
+        '<div><p><b>¿Puedo recuperar una cuenta eliminada?</b> No. El borrado es definitivo.</p><p><b>¿El cliente puede pagar en línea ya?</b> Solo si el administrador lo habilitó con SYNFLOW IA.</p><p><b>¿Quién ve mis respuestas a tickets?</b> El negocio que escribió.</p></div></div>'
+        '<h2>Glosario</h2>' + tabla(['Término', 'Significado'], [
+            ['Administrador', 'Perfil con acceso al Panel de Administración.'], ['Operador', 'Quien distribuye y administra AmiOriente en la región.'], ['SYNFLOW IA', 'Proveedor técnico de la plataforma.'],
+            ['Ticket', 'Solicitud de un negocio a Soporte.'], ['Módulo', 'Sección del menú de un negocio (Productos, Finanzas, Equipo…).'], ['Suspender', 'Impedir que un negocio reciba pedidos nuevos, sin borrar nada.'],
+            ['Esperando pago', 'Estado de un pedido de pago en línea aún no aprobado; invisible para negocio y domiciliarios.'], ['Wompi', 'Pasarela de pagos en línea de SYNFLOW IA.'],
+        ], ['26%', '74%']) + '')))
+
+    anexo = ('<section class="cap"><div class="kicker">Anexo</div><h1>Hoja de referencia rápida</h1><p class="lead">Para imprimir o tener a mano en la operación diaria.</p><div class="dos">' +
+        tarjeta('Qué puedes hacer', checks(['Cambiar plan de un negocio.', 'Suspender / reactivar negocios.', 'Elegir los módulos de su menú.', 'Buscar y eliminar cuentas.', 'Responder tickets de soporte.', 'Atender reportes de chat.', 'Consultar declaraciones de domiciliarios.', 'Revisar y cerrar errores de la app.'])) +
+        tarjeta('Qué NO puedes hacer', checks(['Aprobar negocios antes de vender.', 'Asignar o cancelar pedidos.', 'Cambiar tarifas, reparto o precios de planes.', 'Crear administradores.', 'Leer chats sin reporte.', 'Reembolsar (se hace en Wompi).'])) +
+        tarjeta('Eliminar una cuenta', checks(['Verifica identidad y motivo.', 'Revisa pedidos abiertos.', 'Escribe el correo para confirmar.', 'Es definitivo: sin vuelta atrás.'])) +
+        tarjeta('Contactos', '<p>Canal de soporte del operador: [__________]<br>Horario: [__________]<br>SYNFLOW IA (soporte técnico): lo contacta el operador.</p>') + '</div></section>')
+    ensamblar(m, ch, anexo)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
