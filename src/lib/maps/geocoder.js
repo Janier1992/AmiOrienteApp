@@ -58,3 +58,88 @@ export async function ciudadDesdeCoordenadas(lat, lon, { env, fetchFn = fetch } 
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Direcciones: de coordenadas a dirección completa y de texto a coordenadas.
+// Se usan al pulsar un botón (no al teclear) para respetar los límites de Nominatim.
+// ---------------------------------------------------------------------------------------------
+
+const sinPais = (texto) => String(texto || '').replace(/,\s*Colombia\s*$/i, '').trim();
+
+/** Normaliza un resultado de MapTiler: { direccion, lat, lng }. */
+export function resultadoDesdeMapTiler(feature) {
+  const centro = feature?.center || feature?.geometry?.coordinates;
+  if (!Array.isArray(centro) || centro.length < 2) return null;
+  const [lng, lat] = centro.map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { direccion: sinPais(feature.place_name_es || feature.place_name || feature.text), lat, lng };
+}
+
+/** Normaliza un resultado de Nominatim: { direccion, lat, lng }. */
+export function resultadoDesdeNominatim(item) {
+  const lat = Number(item?.lat);
+  const lng = Number(item?.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { direccion: sinPais(item.display_name), lat, lng };
+}
+
+/**
+ * Busca una dirección escrita (solo Colombia). `cerca` ({ lat, lng }) da prioridad a lo que está
+ * cerca de la persona. Devuelve hasta 5 resultados `{ direccion, lat, lng }`; si falla, [].
+ */
+export async function buscarDireccion(texto, { cerca, env, fetchFn = fetch } = {}) {
+  const consulta = String(texto || '').trim();
+  if (consulta.length < 4) return [];
+  if (proveedorActivo(env) === 'maptiler') {
+    try {
+      const { llaveMapTiler } = leerEntorno(env);
+      const proximidad = cerca ? `&proximity=${cerca.lng},${cerca.lat}` : '';
+      const res = await fetchFn(`https://api.maptiler.com/geocoding/${encodeURIComponent(consulta)}.json?language=es&country=co&limit=5${proximidad}&key=${encodeURIComponent(llaveMapTiler)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const lista = (Array.isArray(data?.features) ? data.features : []).map(resultadoDesdeMapTiler).filter(Boolean);
+        if (lista.length) return lista;
+      }
+    } catch (error) {
+      console.warn('MapTiler no pudo buscar la dirección:', error);
+    }
+  }
+  try {
+    const res = await fetchFn(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=co&q=${encodeURIComponent(consulta)}`, { headers: { 'Accept-Language': 'es' } });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (Array.isArray(data) ? data : []).map(resultadoDesdeNominatim).filter(Boolean);
+  } catch (error) {
+    console.warn('No se pudo buscar la dirección:', error);
+    return [];
+  }
+}
+
+/**
+ * Dirección legible de un punto: { direccion, ciudad }. «ciudad» es «Municipio, Departamento».
+ * Nunca lanza: si no se puede, devuelve { direccion: '', ciudad: '' }.
+ */
+export async function direccionDesdeCoordenadas(lat, lng, opciones = {}) {
+  const { env, fetchFn = fetch } = opciones;
+  const ciudad = (await ciudadDesdeCoordenadas(lat, lng, opciones)) || '';
+  let direccion = '';
+  try {
+    if (proveedorActivo(env) === 'maptiler') {
+      const { llaveMapTiler } = leerEntorno(env);
+      const res = await fetchFn(`https://api.maptiler.com/geocoding/${lng},${lat}.json?language=es&limit=1&key=${encodeURIComponent(llaveMapTiler)}`);
+      if (res.ok) direccion = resultadoDesdeMapTiler((await res.json())?.features?.[0])?.direccion || '';
+    }
+    if (!direccion) {
+      const res = await fetchFn(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, { headers: { 'Accept-Language': 'es' } });
+      if (res.ok) {
+        const data = await res.json();
+        const a = data?.address || {};
+        const via = [a.road, a.house_number].filter(Boolean).join(' ');
+        direccion = via ? [via, a.neighbourhood || a.suburb].filter(Boolean).join(', ') : sinPais(data?.display_name);
+      }
+    }
+  } catch (error) {
+    console.warn('No se pudo obtener la dirección del punto:', error);
+  }
+  return { direccion, ciudad };
+}

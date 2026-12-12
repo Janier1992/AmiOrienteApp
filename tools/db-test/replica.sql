@@ -319,6 +319,16 @@ CREATE POLICY "Allow public read access to product images" ON storage.objects FO
 GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA storage TO anon, authenticated, service_role;
 
+-- Direcciones guardadas del cliente (como en producción: solo texto y ciudad 'Rionegro' por defecto).
+CREATE TABLE public.user_addresses (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  name text NOT NULL, address_line text NOT NULL, city text DEFAULT 'Rionegro', is_default boolean DEFAULT false,
+  created_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.user_addresses ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can manage their own addresses" ON public.user_addresses FOR ALL USING (auth.uid() = user_id);
+
 -- Permisos por defecto de Supabase: anon y authenticated con todo; RLS es la barrera
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_role;

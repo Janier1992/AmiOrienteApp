@@ -8,6 +8,7 @@ import { Settings } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { subirImagenPublica, rutaDeImagen } from '@/lib/imageUpload';
+import SelectorDeUbicacion from '@/components/maps/SelectorDeUbicacion';
 
 const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated }) => {
   const [storeConfig, setStoreConfig] = useState({
@@ -15,6 +16,8 @@ const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated })
     description: '',
     logo_url: '',
     address: '',
+    latitude: null,
+    longitude: null,
     hours: '',
     contact_email: '',
     contact_phone: '',
@@ -49,6 +52,8 @@ const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated })
         description: initialStore.description || '',
         logo_url: initialStore.logo_url || '',
         address: initialStore.address || '',
+        latitude: initialStore.latitude ?? null,
+        longitude: initialStore.longitude ?? null,
         hours: initialStore.hours || '',
         contact_email: initialStore.contact_email || '',
         contact_phone: initialStore.contact_phone || '',
@@ -73,12 +78,14 @@ const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated })
     let updatedStore;
 
     if (initialStore) {
-        let payload = storeConfig;
+        // Sin punto marcado no se envían las columnas de ubicación (así guardar el resto nunca depende de ellas).
+        const { latitude, longitude, ...sinUbicacion } = storeConfig;
+        let payload = latitude === null ? sinUbicacion : storeConfig;
         if (logoFile) {
             try {
                 // El logo va dentro de la carpeta del negocio (la base solo deja escribir ahí).
                 const logoUrl = await subirImagenPublica(supabase, logoFile, rutaDeImagen(initialStore.id, logoFile.name, 'logos'));
-                payload = { ...storeConfig, logo_url: logoUrl };
+                payload = { ...payload, logo_url: logoUrl };
             } catch (uploadError) {
                 toast({ title: "Error al subir el logo", description: uploadError.message, variant: "destructive" });
                 setLoading(false);
@@ -151,6 +158,22 @@ const StoreConfigTab = ({ store: initialStore, setStore, user, onStoreCreated })
           <div>
             <label htmlFor="config-address" className="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
             <Input id="config-address" type="text" name="address" value={storeConfig.address} onChange={handleConfigChange} />
+          </div>
+          <div>
+            <p className="block text-sm font-medium text-gray-700 mb-2">Ubicación exacta del negocio</p>
+            {storeConfig.latitude === null && (
+              <p className="mb-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900" role="status">
+                Aún no marcaste dónde queda tu negocio. Sin el punto, el domiciliario no verá el lugar de recogida en el mapa.
+              </p>
+            )}
+            <SelectorDeUbicacion
+              value={storeConfig.latitude !== null ? { lat: Number(storeConfig.latitude), lng: Number(storeConfig.longitude) } : null}
+              textoDeBusqueda={storeConfig.address}
+              onChange={({ lat, lng, direccion }) => setStoreConfig((c) => ({
+                ...c, latitude: lat, longitude: lng, address: c.address.trim() ? c.address : (direccion || c.address),
+              }))}
+            />
+            <p className="mt-1 text-xs text-gray-500">Marca el punto estando en el negocio (botón «Usar mi ubicación actual») o arrastra el marcador hasta la puerta.</p>
           </div>
           <div>
             <label htmlFor="config-hours" className="block text-sm font-medium text-gray-700 mb-2">Horario de Atención</label>

@@ -208,6 +208,7 @@ const StoreRegister = () => {
                 required
                 className="mt-1"
               />
+              <p className="mt-1 text-xs text-muted-foreground">Al entrar a tu panel, en «Configuración» marcarás el punto exacto de tu negocio en el mapa.</p>
             </div>
             <div>
               <Label htmlFor="email">Email</Label>

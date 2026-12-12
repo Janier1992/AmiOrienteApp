@@ -15,7 +15,13 @@
 export function formatearEntregaActual(entrega) {
   if (!entrega?.orders) return [];
   const { orders, ...fila } = entrega;
-  return [{ ...orders, deliveries: fila }];
+  // Puntos del mapa: la entrega guarda el de entrega; el de recogida sale de la ubicación real del negocio.
+  const par = (a, b) => (a != null && b != null && Number.isFinite(Number(a)) && Number.isFinite(Number(b)) ? [Number(a), Number(b)] : null);
+  const pickup = (Array.isArray(fila.pickup_coords) && fila.pickup_coords.length >= 2 ? fila.pickup_coords : null)
+    ?? par(orders.stores?.latitude, orders.stores?.longitude);
+  const entrega_ = (Array.isArray(fila.delivery_coords) && fila.delivery_coords.length >= 2 ? fila.delivery_coords : null)
+    ?? par(orders.delivery_lat, orders.delivery_lng);
+  return [{ ...orders, deliveries: { ...fila, pickup_coords: pickup, delivery_coords: entrega_ } }];
 }
 
 /** Historial de entregas → lista de pedidos con la liquidación y las fechas de la entrega. */

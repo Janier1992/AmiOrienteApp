@@ -128,6 +128,12 @@ FROM (
         AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                      WHERE n.nspname = 'public' AND p.proname = 'get_my_delivery_detail')
         AND EXISTS (SELECT 1 FROM information_schema.columns
-                     WHERE table_schema = 'public' AND table_name = 'order_messages' AND column_name = 'image_path'))
+                     WHERE table_schema = 'public' AND table_name = 'order_messages' AND column_name = 'image_path')),
+    (27, '20261032_address_coordinates (direcciones con ubicación real: punto exacto del cliente y del negocio)',
+        EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = 'public' AND table_name = 'user_addresses' AND column_name = 'lat')
+        AND EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'latitude')
+        AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_addresses_coords_check'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

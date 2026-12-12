@@ -218,6 +218,7 @@ DELETE FROM public.deliveries;
   \ir test_store_modules.sql
   \ir test_wompi_payments.sql
   \ir test_delivery_photo_chat.sql
+  \ir test_address_coordinates.sql
 \endif
 
 -- ================================= resultado =================================
