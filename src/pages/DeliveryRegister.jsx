@@ -12,6 +12,9 @@ import { driverDeclarationService } from '@/services/driverDeclarationService';
 import { emptyDeclaration, validateDeclaration } from '@/lib/driverDeclaration';
 import { toast } from '@/components/ui/use-toast';
     import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { supabase } from '@/lib/customSupabaseClient';
+import { olvidarDispositivo } from '@/lib/pushNotifications';
+import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
     import { getPasswordError, PASSWORD_HINT } from '@/lib/passwordPolicy';
     import { buildAuthRedirectUrl, getHomeRouteForUser, isExistingUserResponse } from '@/lib/authRoutes';
 
@@ -28,7 +31,7 @@ import { toast } from '@/components/ui/use-toast';
       const [declaration, setDeclaration] = useState(emptyDeclaration);
       const [signature, setSignature] = useState(null);
       const navigate = useNavigate();
-      const { signUp } = useAuth();
+      const { signUp, session: sesionActiva } = useAuth();
       
             const handleInputChange = (e) => {
         setFormData({
@@ -76,6 +79,16 @@ import { toast } from '@/components/ui/use-toast';
         }
 
         setLoading(true);
+
+        // Si este navegador aún tiene una sesión abierta (de un cliente, un negocio u otro domiciliario), se cierra
+        // antes de registrar: con esa sesión el servidor tomaba la declaración como de OTRA persona y la rechazaba
+        // («Solo un domiciliario puede firmar esta declaración»), y la cuenta nueva quedaba mezclada con la anterior.
+        if (sesionActiva) {
+          try { await olvidarDispositivo(); } catch { /* sin avisos push que olvidar */ }
+          await supabase.auth.signOut({ scope: 'local' });
+          limpiarCachesDeDatos();
+        }
+
         // 1) Se firma y guarda la declaración (queda como soporte para administración);
         // 2) al crear la cuenta, el servidor la vincula con este identificador y el correo.
         let declarationId;
@@ -157,6 +170,11 @@ import { toast } from '@/components/ui/use-toast';
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleRegister} className="space-y-4">
+                  {sesionActiva && (
+                    <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+                      Tienes una sesión abierta en este navegador. Al crear la cuenta de domiciliario se cerrará esa sesión.
+                    </p>
+                  )}
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input type="text" name="name" placeholder="Nombre Completo" value={formData.name} onChange={handleInputChange} required className="pl-10" />
