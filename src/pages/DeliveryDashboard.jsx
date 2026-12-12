@@ -9,6 +9,7 @@ import { Truck, LogOut, Package, History, Loader2, Menu, Home, X, DollarSign, He
 import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { cierreDeSesionReciente } from '@/lib/cierreDeSesion';
 import { supabase } from '@/lib/customSupabaseClient';
 import { deliveryService } from '@/services/deliveryService';
 import { Helmet } from 'react-helmet';
@@ -174,7 +175,8 @@ const DeliveryDashboard = () => {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      navigate('/domiciliario/login');
+      // Si la persona acaba de cerrar sesión, el contexto ya la lleva a la página principal.
+      if (!cierreDeSesionReciente()) navigate('/domiciliario/login');
       return;
     }
     if (user.user_metadata?.role !== 'domiciliario') {
