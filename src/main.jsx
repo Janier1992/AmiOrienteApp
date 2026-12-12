@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ThemeProvider } from '@/contexts/ThemeContext';
+import ErrorBoundary from '@/components/shared/ErrorBoundary';
 import { supabase } from '@/lib/customSupabaseClient';
 import { iniciarRegistroDeErrores } from '@/lib/errorReporter';
 import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
@@ -39,10 +40,12 @@ if (import.meta.env.PROD) {
   });
 }
 
+// El último recurso: si algo falla al arrancar (antes de que exista cualquier pantalla), se muestra un mensaje
+// con «Reintentar» en vez de dejar la pantalla en blanco.
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <>
+  <ErrorBoundary>
     <ThemeProvider>
       <App />
     </ThemeProvider>
-  </>
+  </ErrorBoundary>
 );

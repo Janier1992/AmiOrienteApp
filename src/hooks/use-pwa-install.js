@@ -17,7 +17,10 @@ export function usePWAInstall() {
     };
 
     checkStandalone();
-    window.matchMedia('(display-mode: standalone)').addEventListener('change', checkStandalone);
+    // Safari anterior a 14 solo tiene addListener: se usa el que exista para no romper la app.
+    const consulta = window.matchMedia('(display-mode: standalone)');
+    if (consulta.addEventListener) consulta.addEventListener('change', checkStandalone);
+    else if (consulta.addListener) consulta.addListener(checkStandalone);
 
     // Detect iOS
     const userAgent = window.navigator.userAgent.toLowerCase();
@@ -46,7 +49,8 @@ export function usePWAInstall() {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
-      window.matchMedia('(display-mode: standalone)').removeEventListener('change', checkStandalone);
+      if (consulta.removeEventListener) consulta.removeEventListener('change', checkStandalone);
+      else if (consulta.removeListener) consulta.removeListener(checkStandalone);
     };
   }, []);
 
