@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useOrderChat } from '@/hooks/use-order-chat';
 import { chatService } from '@/services/chatService';
+import FotoDeEntrega from '@/components/shared/FotoDeEntrega';
 import { CHAT_RETENTION_DAYS, MAX_CHAT_LENGTH, RESPUESTAS_RAPIDAS, chatEstaAbierto } from '@/lib/orderChat';
 
 const hora = (fecha) => new Date(fecha).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
@@ -101,6 +102,7 @@ const OrderChat = ({ orderId, status, role, otraParte = role === 'cliente' ? 'tu
               return (
                 <div key={m.id} className={`flex ${mio ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mio ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}>
+                    {m.image_path && <FotoDeEntrega ruta={m.image_path} />}
                     <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     <p className={`mt-1 text-[10px] ${mio ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{hora(m.created_at)}</p>
                   </div>

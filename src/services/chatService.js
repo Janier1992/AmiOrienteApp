@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { crearManejadorDeErrores } from '@/lib/serviceError';
 import { solicitarAviso } from '@/lib/pushNotifications';
+import { BUCKET_PRUEBAS_ENTREGA } from '@/lib/imageUpload';
 
 const manejarError = crearManejadorDeErrores('chatService');
 
@@ -35,6 +36,14 @@ export const chatService = {
     if (error) manejarError(error, 'No se pudo enviar el mensaje');
     solicitarAviso('chat_message', idPedido); // aviso con la pantalla apagada (opcional, no espera)
     return data;
+  },
+
+  /** Enlace temporal (1 hora) para ver la foto de la entrega publicada en el chat (bucket privado). */
+  async urlDeFoto(ruta) {
+    if (!ruta) throw new Error('Falta la foto');
+    const { data, error } = await supabase.storage.from(BUCKET_PRUEBAS_ENTREGA).createSignedUrl(ruta, 3600);
+    if (error) manejarError(error, 'No se pudo cargar la foto');
+    return data.signedUrl;
   },
 
   async marcarLeidos(idPedido) {

@@ -102,7 +102,8 @@ const DevolverPedido = ({ order, onRelease }) => {
 
 /**
  * «Completar»: antes de cerrar la entrega ofrece tomar una foto como evidencia (opcional).
- * La foto es de uso interno de la plataforma; sin foto, igual se puede completar.
+ * La foto se muestra en el chat del pedido (la ven el cliente y el domiciliario) y queda como respaldo;
+ * sin foto, igual se puede completar.
  */
 const CompletarEntrega = ({ order, onComplete }) => {
   const [abierto, setAbierto] = useState(false);
@@ -146,8 +147,8 @@ const CompletarEntrega = ({ order, onComplete }) => {
           <DialogHeader>
             <DialogTitle>Completar entrega #{order.id.substring(0, 8)}</DialogTitle>
             <DialogDescription>
-              Si puedes, toma una foto de la entrega (el pedido en la puerta o con el cliente). Queda guardada como evidencia
-              interna de AmiOriente; el cliente no la ve.
+              Si puedes, toma una foto de la entrega (el pedido en la puerta o con el cliente). Se publica en el chat del pedido,
+              donde la ven el cliente y tú, y queda guardada como respaldo.
             </DialogDescription>
           </DialogHeader>
           <input ref={entrada} type="file" accept="image/*" capture="environment" className="hidden" onChange={elegir} aria-label="Foto de la entrega" />

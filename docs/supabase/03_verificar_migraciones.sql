@@ -113,6 +113,13 @@ FROM (
         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                  WHERE n.nspname = 'public' AND p.proname = 'admin_set_store_enabled_modules')
         AND EXISTS (SELECT 1 FROM information_schema.columns
-                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'enabled_modules'))
+                     WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'enabled_modules')),
+    (25, '20261031_delivery_photo_in_chat (foto de entrega en el chat y detalle del historial del domiciliario)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'post_delivery_photo_message')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'get_my_delivery_detail')
+        AND EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = 'public' AND table_name = 'order_messages' AND column_name = 'image_path'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

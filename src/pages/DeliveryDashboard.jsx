@@ -276,7 +276,8 @@ const DeliveryDashboard = () => {
       // La foto es opcional: si no se puede guardar, la entrega se completa igual y se avisa.
       if (foto) {
         try {
-          await deliveryService.guardarPruebaDeEntrega(user.id, orderId, foto);
+          const { publicada } = await deliveryService.guardarPruebaDeEntrega(user.id, orderId, foto);
+          if (!publicada) toast({ title: 'La foto quedó guardada', description: 'No pudo mostrarse en el chat, pero sirve como respaldo.' });
         } catch (errorFoto) {
           console.error('No se guardó la foto de entrega:', errorFoto);
           toast({ title: 'No se guardó la foto', description: 'La entrega se completará sin ella.', variant: 'destructive' });

@@ -119,7 +119,7 @@ describe('InProgressOrdersTab · Completar con foto opcional', () => {
 
   it('entrega la foto tomada al completar', async () => {
     const onComplete = abrir();
-    await screen.findByText(/evidencia/i);
+    await screen.findByText(/respaldo/i);
     const archivo = new File(['x'], 'entrega.jpg', { type: 'image/jpeg' });
     global.URL.createObjectURL = vi.fn(() => 'blob:vista');
     global.URL.revokeObjectURL = vi.fn();
