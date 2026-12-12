@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { MapContainer, Marker, Popup, useMap } from 'react-leaflet';
 import MapTileLayer from '@/components/maps/MapTileLayer';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { parCoordenadas, parDeArreglo } from '@/lib/maps/coordenadas';
+import { useMiPosicion } from '@/hooks/use-mi-posicion';
 import { storeIcon, customerIcon, deliveryPersonIcon } from '@/lib/maps/leafletIcons';
 
 const MapUpdater = ({ bounds }) => {
@@ -25,21 +26,28 @@ const DeliveryMap = ({ delivery }) => {
   const personLng = delivery?.delivery_person_location?.lng;
   const storePosition = useMemo(() => parDeArreglo(delivery?.pickup_coords), [pickupKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const customerPosition = useMemo(() => parDeArreglo(delivery?.delivery_coords), [deliveryKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Tu posición en vivo (GPS del aparato): antes el mapa del domiciliario nunca mostraba su propio punto.
+  const miPosicion = useMiPosicion(true);
+  const miLat = miPosicion?.lat;
+  const miLng = miPosicion?.lng;
   const deliveryPersonPosition = useMemo(() => {
-    const par = parCoordenadas(personLat, personLng);
+    const par = parCoordenadas(miLat ?? personLat, miLng ?? personLng);
     return par ? { lat: par[0], lng: par[1] } : null;
-  }, [personLat, personLng]);
+  }, [miLat, miLng, personLat, personLng]);
 
+  // El encuadre usa la primera posición del domiciliario: si siguiera cada lectura del GPS, el mapa saltaría
+  // y no se podría mover con el dedo.
+  const posicionInicial = useRef(null);
+  if (deliveryPersonPosition && !posicionInicial.current) posicionInicial.current = deliveryPersonPosition;
+  const inicial = posicionInicial.current;
   const bounds = useMemo(() => {
     const points = [];
     if (storePosition) points.push(storePosition);
     if (customerPosition) points.push(customerPosition);
-    if (deliveryPersonPosition) {
-        points.push([deliveryPersonPosition.lat, deliveryPersonPosition.lng]);
-    }
+    if (inicial) points.push([inicial.lat, inicial.lng]);
     if (points.length < 2) return null;
     return L.latLngBounds(points);
-  }, [storePosition, customerPosition, deliveryPersonPosition]);
+  }, [storePosition, customerPosition, inicial]);
 
   // Sin ningún punto real no se dibuja un mapa con un lugar inventado: se explica qué falta.
   const centerPosition = storePosition || customerPosition || (deliveryPersonPosition && [deliveryPersonPosition.lat, deliveryPersonPosition.lng]);
