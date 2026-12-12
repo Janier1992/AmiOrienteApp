@@ -13,9 +13,12 @@ vi.mock('framer-motion', () => {
 });
 
 const mockRpc = vi.fn();
-vi.mock('@/lib/customSupabaseClient', () => ({ supabase: { rpc: (...a) => mockRpc(...a) } }));
+const mockSignOut = vi.fn().mockResolvedValue({ error: null });
+vi.mock('@/lib/customSupabaseClient', () => ({ supabase: { rpc: (...a) => mockRpc(...a), auth: { signOut: (...a) => mockSignOut(...a) } } }));
+vi.mock('@/lib/pushNotifications', () => ({ olvidarDispositivo: vi.fn().mockResolvedValue(undefined) }));
+const auth = { signUp: null, user: null, session: null };
 const mockSignUp = vi.fn();
-vi.mock('@/contexts/SupabaseAuthContext', () => ({ useAuth: () => ({ signUp: mockSignUp, user: null }) }));
+vi.mock('@/contexts/SupabaseAuthContext', () => ({ useAuth: () => ({ ...auth, signUp: mockSignUp }) }));
 const toast = vi.fn();
 vi.mock('@/components/ui/use-toast', () => ({ toast: (...a) => toast(...a) }));
 
@@ -59,6 +62,7 @@ const fillEverything = () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  auth.session = null; auth.user = null;
   mockRpc.mockResolvedValue({ data: 'decl-uuid-123', error: null });
   mockSignUp.mockResolvedValue({ user: { identities: [{ id: '1' }] }, session: null, error: null });
 });
@@ -136,5 +140,34 @@ describe('registro de domiciliario con declaración firmada', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'No se pudo guardar tu declaración' })));
     expect(mockSignUp).not.toHaveBeenCalled();
+  });
+});
+
+describe('registro de domiciliario con una sesión abierta en el navegador', () => {
+  const llenarYEnviar = async () => {
+    const { default: DeliveryRegister } = await import('../DeliveryRegister');
+    render(<MemoryRouter><DeliveryRegister /></MemoryRouter>);
+    fillEverything();
+    screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
+    fireEvent.click(screen.getByText('Tomar foto (prueba)'));
+    fireEvent.click(screen.getByText('Firmar (prueba)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+  };
+
+  it('cierra la sesión ajena ANTES de firmar la declaración (si no, el servidor la rechazaba con 403)', async () => {
+    auth.session = { user: { id: 'un-cliente' } };
+    const orden = [];
+    mockSignOut.mockImplementation(async () => { orden.push('cerrar'); return { error: null }; });
+    mockRpc.mockImplementation(async () => { orden.push('firmar'); return { data: 'decl-uuid-123', error: null }; });
+    await llenarYEnviar();
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalled());
+    expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(orden).toEqual(['cerrar', 'firmar']);
+  });
+
+  it('sin sesión abierta no cierra nada', async () => {
+    await llenarYEnviar();
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalled());
+    expect(mockSignOut).not.toHaveBeenCalled();
   });
 });
