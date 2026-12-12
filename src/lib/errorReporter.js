@@ -23,6 +23,7 @@ const RUIDO = [
   /^Script error\.?$/i,
   /ResizeObserver loop/i,
   /^Non-Error promise rejection captured/i,
+  /^Rejected$/, // rechazo sin información (p. ej. registro del service worker en navegadores automatizados)
 ];
 const EXTENSIONES = /(chrome|moz|safari(-web)?)-extension:\/\//i;
 
