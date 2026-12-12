@@ -154,6 +154,10 @@ const CustomerDashboard = () => {
     );
   }
 
+  // Al cerrar sesión `user` pasa a null un instante antes de que la navegación termine: sin esta
+  // guarda, el panel intentaba leer `user.id` y mostraba «Algo salió mal» (error visto en producción).
+  if (!user) return null;
+
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row relative">
       <Helmet>

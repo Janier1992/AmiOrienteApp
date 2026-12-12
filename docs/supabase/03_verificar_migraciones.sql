@@ -121,6 +121,13 @@ FROM (
         AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                      WHERE n.nspname = 'public' AND p.proname = 'cancel_stale_unpaid_orders')
         AND EXISTS (SELECT 1 FROM pg_policies
-                     WHERE schemaname = 'public' AND tablename = 'orders' AND policyname = 'Hide unpaid online orders'))
+                     WHERE schemaname = 'public' AND tablename = 'orders' AND policyname = 'Hide unpaid online orders')),
+    (26, '20261031_delivery_photo_in_chat (foto de entrega en el chat y detalle del historial del domiciliario)',
+        EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = 'public' AND p.proname = 'post_delivery_photo_message')
+        AND EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.proname = 'get_my_delivery_detail')
+        AND EXISTS (SELECT 1 FROM information_schema.columns
+                     WHERE table_schema = 'public' AND table_name = 'order_messages' AND column_name = 'image_path'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

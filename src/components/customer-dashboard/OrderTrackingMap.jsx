@@ -4,6 +4,7 @@ import MapTileLayer from '@/components/maps/MapTileLayer';
 import 'leaflet/dist/leaflet.css';
 import { deliveryPersonIcon } from '@/lib/maps/leafletIcons';
 import { supabase } from '@/lib/customSupabaseClient';
+import { parCoordenadas, parDeArreglo } from '@/lib/maps/coordenadas';
 
 
 const OrderTrackingMap = ({ delivery }) => {
@@ -20,9 +21,8 @@ const OrderTrackingMap = ({ delivery }) => {
         .eq('delivery_person_id', delivery.delivery_person_id)
         .single();
       
-      if (data) {
-        setDeliveryPersonLocation({ lat: data.lat, lng: data.lng });
-      }
+      const posicion = data && parCoordenadas(data.lat, data.lng);
+      if (posicion) setDeliveryPersonLocation({ lat: posicion[0], lng: posicion[1] });
     };
     fetchInitialLocation();
 
@@ -38,7 +38,9 @@ const OrderTrackingMap = ({ delivery }) => {
           filter: `delivery_person_id=eq.${delivery.delivery_person_id}`
         },
         (payload) => {
-          setDeliveryPersonLocation({ lat: payload.new.lat, lng: payload.new.lng });
+          // Un evento sin coordenadas (fila borrada o incompleta) no debe romper el mapa.
+          const posicion = parCoordenadas(payload.new?.lat, payload.new?.lng);
+          if (posicion) setDeliveryPersonLocation({ lat: posicion[0], lng: posicion[1] });
         }
       )
       .subscribe();
@@ -48,17 +50,15 @@ const OrderTrackingMap = ({ delivery }) => {
     };
   }, [delivery]);
   
-  const hasDeliveryCoords = Array.isArray(delivery?.delivery_coords) && delivery.delivery_coords.length >= 2;
-  const hasPickupCoords = Array.isArray(delivery?.pickup_coords) && delivery.pickup_coords.length >= 2;
-  const personPosition = deliveryPersonLocation ? [deliveryPersonLocation.lat, deliveryPersonLocation.lng] : null;
+  const deliveryPosition = parDeArreglo(delivery?.delivery_coords);
+  const pickupPosition = parDeArreglo(delivery?.pickup_coords);
+  const hasDeliveryCoords = !!deliveryPosition;
+  const personPosition = deliveryPersonLocation ? parCoordenadas(deliveryPersonLocation.lat, deliveryPersonLocation.lng) : null;
 
   // Basta con saber dónde va el domiciliario o dónde se entrega; la recogida es opcional.
   if (!hasDeliveryCoords && !personPosition) {
     return <div className="text-center text-sm text-muted-foreground">Aún no tenemos la ubicación de tu domiciliario. Aparecerá aquí cuando comience a moverse.</div>;
   }
-
-  const pickupPosition = hasPickupCoords ? [delivery.pickup_coords[0], delivery.pickup_coords[1]] : null;
-  const deliveryPosition = hasDeliveryCoords ? [delivery.delivery_coords[0], delivery.delivery_coords[1]] : null;
 
   const centerPosition = personPosition || deliveryPosition;
   const routePositions = personPosition && deliveryPosition ? [personPosition, deliveryPosition] : [];

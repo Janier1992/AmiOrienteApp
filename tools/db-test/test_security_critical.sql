@@ -217,6 +217,7 @@ DELETE FROM public.deliveries;
   \ir test_delivery_proof_push.sql
   \ir test_store_modules.sql
   \ir test_wompi_payments.sql
+  \ir test_delivery_photo_chat.sql
 \endif
 
 -- ================================= resultado =================================

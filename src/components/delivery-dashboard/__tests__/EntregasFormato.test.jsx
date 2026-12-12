@@ -8,6 +8,7 @@ import EarningsTab from '../EarningsTab';
 
 vi.mock('@/components/delivery-dashboard/DeliveryMap', () => ({ default: () => null }));
 vi.mock('@/components/shared/OrderChat', () => ({ default: () => null }));
+vi.mock('@/services/chatService', () => ({ chatService: { obtenerMensajes: vi.fn(), urlDeFoto: vi.fn() } }));
 vi.mock('@/services/deliveryService', () => ({ deliveryService: { obtenerContactoDelCliente: vi.fn().mockResolvedValue('3000000000') } }));
 vi.mock('recharts', () => {
   const Nada = () => null;

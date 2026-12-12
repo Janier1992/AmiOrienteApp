@@ -1,5 +1,6 @@
 
 import { lazy } from 'react';
+import { importarConReintento } from '@/lib/recargaPorVersion';
 
 // Registry to keep track of loaded and preloaded components
 const componentCache = new Map();
@@ -10,7 +11,8 @@ const componentCache = new Map();
  * @param {Function} importFunc - The dynamic import function () => import(...)
  */
 export function lazyWithPrefetch(chunkName, importFunc) {
-  const Component = lazy(importFunc);
+  // Si la app quedó en una versión vieja (archivos que ya no existen), se reintenta y se recarga una vez.
+  const Component = lazy(() => importarConReintento(importFunc));
   
   // Store the import function for manual prefetching
   componentCache.set(chunkName, importFunc);
