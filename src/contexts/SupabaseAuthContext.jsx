@@ -7,6 +7,7 @@ import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
 import { olvidarDispositivo } from '@/lib/pushNotifications';
 import { useToast } from '@/components/ui/use-toast';
 import { adminService } from '@/services/adminService';
+import { marcarCierreDeSesion } from '@/lib/cierreDeSesion';
 
 const AuthContext = createContext(undefined);
 
@@ -139,6 +140,8 @@ export const AuthProvider = ({ children }) => {
   }, [toast]);
 
   const signOut = useCallback(async () => {
+    // Los paneles no deben mandar a la pantalla de login mientras se cierra la sesión: se va a la principal.
+    marcarCierreDeSesion();
     try {
       // 1. Clear Global Stores (Crucial for Data Isolation)
       // We import it dynamically to avoid circular dependencies if possible, 
@@ -176,7 +179,7 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
       setSession(null);
       setLoading(false);
-      navigate('/'); // Redirect to home immediately
+      navigate('/', { replace: true }); // A la vista principal; «Atrás» no regresa al panel
     }
 
     return { error: null };

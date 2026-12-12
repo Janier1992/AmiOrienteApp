@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { cierreDeSesionReciente } from '@/lib/cierreDeSesion';
 import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Loader2, Menu } from 'lucide-react';
@@ -101,7 +102,8 @@ const CustomerDashboard = () => {
     if (authLoading) return;
 
     if (!user) {
-      navigate('/cliente/login');
+      // Si la persona acaba de cerrar sesión, el contexto ya la lleva a la página principal.
+      if (!cierreDeSesionReciente()) navigate('/cliente/login');
       return;
     }
 

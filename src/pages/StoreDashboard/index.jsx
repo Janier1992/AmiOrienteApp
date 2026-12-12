@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { cierreDeSesionReciente } from '@/lib/cierreDeSesion';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,8 @@ const StoreDashboardRouter = () => {
 
     useEffect(() => {
         if (!user) {
-            navigate('/tienda/login');
+            // Si la persona acaba de cerrar sesión, el contexto ya la lleva a la página principal.
+            if (!cierreDeSesionReciente()) navigate('/tienda/login');
             return;
         }
         if (hasNoAccess) {
