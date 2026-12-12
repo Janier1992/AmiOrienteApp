@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { createCartStore } from '@/stores/cartStore';
 import { mergeCartItems, readStoredCartItems } from '@/lib/cartMerge';
+import { almacenLocal } from '@/lib/almacenamiento';
 
 const GUEST_CART_KEY = 'cart-storage-guest';
 
@@ -17,16 +18,16 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     const cartKey = user ? `cart-storage-${user.id}` : GUEST_CART_KEY;
 
-    let items = readStoredCartItems(localStorage, cartKey);
+    let items = readStoredCartItems(almacenLocal, cartKey);
 
     // Al iniciar sesión, el carrito armado como invitado pasa al del usuario
     // (si no, quien elige productos y luego inicia sesión para pagar los perdería).
     if (user) {
-      const guestItems = readStoredCartItems(localStorage, GUEST_CART_KEY);
+      const guestItems = readStoredCartItems(almacenLocal, GUEST_CART_KEY);
       if (guestItems.length > 0) {
         items = mergeCartItems(items, guestItems);
-        localStorage.setItem(cartKey, JSON.stringify({ items }));
-        localStorage.removeItem(GUEST_CART_KEY);
+        almacenLocal.setItem(cartKey, JSON.stringify({ items }));
+        almacenLocal.removeItem(GUEST_CART_KEY);
       }
     }
 
@@ -34,7 +35,7 @@ export const CartProvider = ({ children }) => {
 
     const unsubscribe = storeRef.current.subscribe(
       (currentState) => {
-        localStorage.setItem(cartKey, JSON.stringify({ items: currentState.items }));
+        almacenLocal.setItem(cartKey, JSON.stringify({ items: currentState.items }));
       },
       (state) => state.items
     );

@@ -1,4 +1,5 @@
 
+import { almacenLocal } from '@/lib/almacenamiento';
 import React, { useState, useEffect } from 'react';
 import { usePWAInstall } from '@/hooks/use-pwa-install';
 import { X, Download, Share, PlusSquare } from 'lucide-react';
@@ -13,7 +14,7 @@ export const PWAInstallPrompt = () => {
 
   useEffect(() => {
     // Check if user dismissed recently (within 3 days)
-    const dismissed = localStorage.getItem('pwa-install-dismissed');
+    const dismissed = almacenLocal.getItem('pwa-install-dismissed');
     if (dismissed) {
       const dismissedTime = parseInt(dismissed, 10);
       const oneMinute = 60 * 1000; // 1 minute for testing purposes
@@ -43,7 +44,7 @@ export const PWAInstallPrompt = () => {
   const handleDismiss = () => {
     setIsVisible(false);
     // Save dismissal to localStorage to suppress for 3 days
-    localStorage.setItem('pwa-install-dismissed', Date.now().toString());
+    almacenLocal.setItem('pwa-install-dismissed', Date.now().toString());
   };
 
   if (isStandalone) return null;

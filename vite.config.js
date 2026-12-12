@@ -125,6 +125,8 @@ export default defineConfig({
 		allowedHosts: true,
 	},
 	build: {
+		// Navegadores mínimos: iPhone con iOS 14 o superior (Safari 14), Chrome/Android 90 o superior. Ver docs/COMPATIBILIDAD.md.
+		target: ['es2020', 'safari14', 'chrome90', 'firefox90', 'edge90'],
 		rollupOptions: {
 			output: {
 				// Separa dependencias estables para que el navegador las cachee entre despliegues
