@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { iniciarRegistroDeErrores } from '@/lib/errorReporter';
 import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
+import { recargarUnaVez } from '@/lib/recargaPorVersion';
 import './index.css';
 
 // Service worker registration is handled automatically by vite-plugin-pwa
@@ -14,6 +15,11 @@ import './index.css';
 
 // Teléfonos que usaron versiones anteriores todavía guardan datos de la API en la caché del navegador.
 limpiarCachesDeDatos();
+
+// Vite avisa cuando no puede precargar un archivo (versión vieja en el teléfono): se recarga una vez.
+window.addEventListener('vite:preloadError', (evento) => {
+  if (recargarUnaVez()) evento.preventDefault();
+});
 
 // Errores que ven los usuarios → Panel de Administración (solo en la app publicada;
 // en desarrollo ya se ven en la consola). Ver src/lib/errorReporter.js.

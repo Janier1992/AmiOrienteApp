@@ -3,6 +3,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
 import { reportarError } from '@/lib/errorReporter';
+import { esErrorDeCarga, recargarUnaVez } from '@/lib/recargaPorVersion';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -17,6 +18,8 @@ class ErrorBoundary extends React.Component {
   componentDidCatch(error, errorInfo) {
     console.error("Uncaught error:", error, errorInfo);
     reportarError(error, 'pantalla');
+    // Versión vieja en el teléfono (archivos que ya no existen): se recarga sola, una vez, y se evita mostrar el error.
+    if (esErrorDeCarga(error)) recargarUnaVez();
   }
 
   componentDidUpdate(prevProps) {
@@ -29,8 +32,18 @@ class ErrorBoundary extends React.Component {
     }
   }
 
+  // «Reintentar» vuelve a dibujar la pantalla sin recargar toda la app (suele bastar con un fallo pasajero).
+  handleRetry = () => {
+    this.setState({ hasError: false, error: null });
+  };
+
   handleReset = () => {
     this.setState({ hasError: false, error: null });
+    window.location.reload();
+  };
+
+  handleHome = () => {
+    window.location.assign(`${window.location.pathname}#/`);
     window.location.reload();
   };
 
@@ -43,11 +56,13 @@ class ErrorBoundary extends React.Component {
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">Algo salió mal</h2>
           <p className="text-gray-600 mb-6 max-w-md">
-            Ha ocurrido un error inesperado en este componente. Por favor intenta recargar.
+            Ocurrió un problema al mostrar esta pantalla. Prueba «Reintentar»; si sigue igual, recarga la página o vuelve al inicio.
           </p>
-          <Button onClick={this.handleReset} variant="destructive">
-            Recargar Página
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button onClick={this.handleRetry}>Reintentar</Button>
+            <Button onClick={this.handleReset} variant="outline">Recargar Página</Button>
+            <Button onClick={this.handleHome} variant="ghost">Ir al inicio</Button>
+          </div>
           {import.meta.env.DEV && (
             <pre className="mt-4 p-4 bg-gray-900 text-red-400 rounded text-xs text-left w-full overflow-auto max-w-lg">
               {this.state.error?.toString()}
