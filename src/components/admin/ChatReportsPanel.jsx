@@ -3,6 +3,7 @@ import { Flag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import FotoDeEntrega from '@/components/shared/FotoDeEntrega';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
@@ -75,6 +76,7 @@ const ReporteFila = ({ reporte, onResuelto }) => {
             <p key={m.id}>
               <span className="font-medium">{ROL[m.sender_role] || m.sender_role}</span>{' '}
               <span className="text-xs text-muted-foreground">{fecha(m.created_at)}</span>: {m.body}
+              {m.image_path && <FotoDeEntrega ruta={m.image_path} className="mt-1 max-h-40 rounded-md object-cover" />}
             </p>
           ))}
         </div>

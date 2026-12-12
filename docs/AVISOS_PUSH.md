@@ -25,4 +25,4 @@ Migración: `database_updates/20261027_delivery_proof_and_push.sql` · Función:
 - **iPhone:** solo funciona con iOS 16.4 o superior y con la app agregada a la pantalla de inicio (Safari → Compartir → «Agregar a pantalla de inicio») y abierta desde ese ícono.
 - **Android:** funciona con Chrome (navegador o app instalada). Algunos fabricantes (ahorro de batería agresivo) pueden retrasar los avisos si la app está restringida.
 - Los avisos a domiciliarios van a **todos** los que los activaron (aún no se filtra por zona ni por «conectado»).
-- La foto de entrega es evidencia interna: aún no hay pantalla en el panel de administración para verla (se consulta en Supabase → Storage → `delivery-proofs`).
+- La foto de entrega se publica en el chat del pedido (la ven el cliente y el domiciliario; migración 20261031). El administrador la ve dentro de un reporte de conversación; no hay una pantalla propia para listarlas: se consultan en Supabase → Storage → `delivery-proofs` o con `select order_id, proof_path, proof_taken_at from deliveries where proof_path is not null order by proof_taken_at desc;`.

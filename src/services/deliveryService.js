@@ -262,17 +262,34 @@ export const deliveryService = {
   },
 
   /**
-   * Guarda la foto de entrega (evidencia interna, bucket privado) y la deja registrada en la entrega.
+   * Guarda la foto de entrega (bucket privado), la deja registrada en la entrega y la publica en el
+   * chat del pedido para que el cliente y el domiciliario la vean. Debe llamarse con el pedido «En curso».
+   * Si la foto se guardó pero no pudo publicarse en el chat, devuelve `publicada: false` (la entrega sigue válida).
    * @param {string} idDomiciliario
    * @param {string} idPedido
    * @param {File} archivo
+   * @returns {Promise<{ruta: string, publicada: boolean}>}
    */
   async guardarPruebaDeEntrega(idDomiciliario, idPedido, archivo) {
     const ruta = rutaDePruebaDeEntrega(idDomiciliario, idPedido, archivo?.name);
     const rutaGuardada = await subirPruebaDeEntrega(supabase, archivo, ruta);
     const { error } = await supabase.rpc('save_delivery_proof', { p_order_id: idPedido, p_path: rutaGuardada });
     if (error) manejarError(error, 'No se pudo registrar la foto de la entrega');
-    return rutaGuardada;
+    const { error: errorChat } = await supabase.rpc('post_delivery_photo_message', { p_order_id: idPedido });
+    if (errorChat) console.error('No se publicó la foto en el chat:', errorChat);
+    return { ruta: rutaGuardada, publicada: !errorChat };
+  },
+
+  /**
+   * Detalle completo de una entrega ya completada (historial del domiciliario): negocio, dirección,
+   * productos, pago, tiempos, ganancia y foto. No incluye el teléfono del cliente.
+   * @param {string} idPedido
+   */
+  async obtenerDetalleDeEntrega(idPedido) {
+    validarId(idPedido, 'ID del pedido');
+    const { data, error } = await supabase.rpc('get_my_delivery_detail', { p_order_id: idPedido });
+    if (error) manejarError(error, 'No se pudo cargar el detalle de la entrega');
+    return data;
   },
 
   /**

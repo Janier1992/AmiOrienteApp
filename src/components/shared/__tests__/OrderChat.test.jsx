@@ -99,3 +99,16 @@ describe('OrderChat', () => {
     await waitFor(() => expect(chatService.reportarConversacion).toHaveBeenCalledWith('p1', 'Me trató mal'));
   });
 });
+
+describe('OrderChat · foto de la entrega', () => {
+  it('muestra la foto publicada por el domiciliario dentro de la conversación', async () => {
+    chatService.obtenerMensajes.mockResolvedValue([
+      mensaje(1, { body: 'Foto de la entrega', image_path: 'dom/p1/1.jpg' }),
+    ]);
+    chatService.urlDeFoto = vi.fn().mockResolvedValue('https://firmada.test/foto.jpg');
+    await abrir({ status: 'En curso' });
+    const foto = await screen.findByAltText('Foto de la entrega');
+    expect(foto.getAttribute('src')).toBe('https://firmada.test/foto.jpg');
+    expect(chatService.urlDeFoto).toHaveBeenCalledWith('dom/p1/1.jpg');
+  });
+});
