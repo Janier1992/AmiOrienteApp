@@ -8,19 +8,23 @@ vi.mock('react-helmet', () => ({ Helmet: () => null }));
 vi.mock('@/lib/customSupabaseClient', () => ({
   supabase: {
     from: () => ({ select: () => ({ order: () => Promise.resolve({
-      data: [
-        { id: 'basic', name: 'Básico', description: 'd', price_cop: 0, commission_percent: 8, max_team_members: 2, features: ['Uno'], sort_order: 1 },
-        { id: 'pro', name: 'Profesional', description: 'd', price_cop: 69900, commission_percent: 0, max_team_members: 10, features: ['Dos'], sort_order: 2 },
-      ], error: null }) }) }),
+      data: [{ id: 'basic', name: 'Comisión por venta', description: 'd', price_cop: 0, commission_percent: 12, max_team_members: 10, features: ['Uno'], sort_order: 1 }],
+      error: null }) }) }),
   },
 }));
 
-describe('PricingPage', () => {
-  it('muestra los planes y comisiones que vienen de la base de datos', async () => {
+describe('PricingPage · todo por comisión', () => {
+  it('muestra un solo modelo con el 12 % y un ejemplo con números', async () => {
     render(<MemoryRouter><PricingPage /></MemoryRouter>);
-    expect(await screen.findByText(/8 % por venta/)).toBeTruthy();
-    expect(screen.getByText(/Sin comisión por venta/)).toBeTruthy();
-    expect(screen.getByText(/69\.900/)).toBeTruthy();
-    expect(screen.queryByText(/22/)).toBeNull();
+    expect(await screen.findByText('Todo es por comisión')).toBeTruthy();
+    expect(screen.getByText('12 %')).toBeTruthy();
+    expect(screen.getByLabelText('Ejemplo').textContent.replace(/\s/g, '')).toContain('$12.000');
+    expect(screen.getByLabelText('Ejemplo').textContent.replace(/\s/g, '')).toContain('$88.000');
+    expect(screen.queryByText(/Profesional/)).toBeNull();
+    expect(screen.queryByText(/mes/)).toBeNull();
+  });
+  it('lleva al registro del negocio', async () => {
+    render(<MemoryRouter><PricingPage /></MemoryRouter>);
+    expect((await screen.findByRole('link', { name: /registrar mi negocio/i })).getAttribute('href')).toBe('/tienda/registro');
   });
 });

@@ -44,7 +44,7 @@ export const COMMON_MODULE_LABELS = {
     envios: 'Envíos',
     impuestos: 'Impuestos',
     equipo: 'Equipo',
-    suscripcion: 'Mi Plan',
+    suscripcion: 'Comisión',
 };
 
 export const MODULE_CATALOG = {

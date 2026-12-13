@@ -176,7 +176,7 @@ const TeamTab = ({ storeId, store }) => {
           <CardContent>
             {limitReached ? (
               <p className="text-sm text-muted-foreground">
-                Llegaste al límite de tu plan ({plan.max_team_members} personas). Mejora tu plan en «Mi Plan» para agregar más.
+                Llegaste al límite del equipo ({plan.max_team_members} personas). Si necesitas más, escribe a Soporte.
               </p>
             ) : (
               <form onSubmit={handleAdd} className="flex flex-col gap-3 sm:flex-row sm:items-end">

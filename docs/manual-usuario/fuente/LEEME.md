@@ -1,6 +1,6 @@
-# Fuente del manual (v4, diciembre 2026)
+# Fuente del manual (v5, diciembre 2026)
 
-- `manual-v4.html`: el manual completo, autocontenido (estilos y diagramas incluidos). Las
+- `manual-v5.html`: el manual completo, autocontenido (estilos y diagramas incluidos). Las
   imágenes están en `img/`.
 - Para generar el PDF: abrir el HTML con Chromium e imprimir a PDF respetando el tamaño de
   página del CSS (en Playwright: `page.pdf({ preferCSSPageSize: true, printBackground: true })`).

@@ -205,7 +205,7 @@ export const DELIVERY_COMMISSION_PERCENT = 0.10; // 10%
 /**
  * Porcentaje de comisión de la plataforma (del subtotal).
  */
-export const PLATFORM_COMMISSION_PERCENT = 0.05; // 5%
+export const PLATFORM_COMMISSION_PERCENT = 0.12; // 12 % (modelo único: todo por comisión)
 
 // =============================================================================
 // CONFIGURACIÓN DE TIEMPOS

@@ -26,8 +26,6 @@ import ChatReportsPanel from '@/components/admin/ChatReportsPanel';
 import ClientErrorsPanel from '@/components/admin/ClientErrorsPanel';
 import AccountsPanel from '@/components/admin/AccountsPanel';
 import { COMMON_MODULE_LABELS, SECCIONES_FIJAS, etiquetaDeModulo, modulosDisponibles, modulosHabilitados, nichoDeTienda } from '@/config/dashboardModules';
-import { planService } from '@/services/planService';
-import { FALLBACK_PLANS } from '@/config/plans';
 
 const STATUS_LABEL = {
     active: { label: 'Activa', variant: 'default' },
@@ -44,7 +42,6 @@ const AdminDashboard = () => {
     const [moduleEditingStore, setModuleEditingStore] = useState(null);
     const [pendingEnabled, setPendingEnabled] = useState([]);
     const [savingModules, setSavingModules] = useState(false);
-    const [plans, setPlans] = useState(FALLBACK_PLANS);
 
     const fetchStores = useCallback(async () => {
         setIsLoading(true);
@@ -55,21 +52,7 @@ const AdminDashboard = () => {
 
     useEffect(() => {
         fetchStores();
-        planService.listarPlanes().then(setPlans);
     }, [fetchStores]);
-
-    const handleChangePlan = async (store, planId) => {
-        setUpdatingId(store.id);
-        try {
-            await planService.cambiarPlanDelNegocio(store.id, planId);
-            toast({ title: 'Plan actualizado', description: `${store.name} ahora tiene el plan ${plans.find(p => p.id === planId)?.name || planId}.` });
-            await fetchStores();
-        } catch (error) {
-            toast({ title: 'No se pudo cambiar el plan', description: error.message, variant: 'destructive' });
-        } finally {
-            setUpdatingId(null);
-        }
-    };
 
     const handleToggleStatus = async (store) => {
         const newStatus = store.status === 'suspended' ? 'active' : 'suspended';
@@ -207,7 +190,6 @@ const AdminDashboard = () => {
                                         <TableHead>Categoría</TableHead>
                                         <TableHead>Dueño</TableHead>
                                         <TableHead>Registrado</TableHead>
-                                        <TableHead>Plan</TableHead>
                                         <TableHead>Estado</TableHead>
                                         <TableHead className="text-right">Acción</TableHead>
                                     </TableRow>
@@ -232,17 +214,6 @@ const AdminDashboard = () => {
                                                     <div className="text-xs text-muted-foreground">{store.profiles?.email}</div>
                                                 </TableCell>
                                                 <TableCell>{new Date(store.created_at).toLocaleDateString('es-CO')}</TableCell>
-                                                <TableCell>
-                                                    <select
-                                                        aria-label={`Plan de ${store.name}`}
-                                                        className="h-8 rounded-md border border-input bg-background px-2 text-sm"
-                                                        value={(Array.isArray(store.subscriptions) ? store.subscriptions[0] : store.subscriptions)?.plan_id || 'basic'}
-                                                        disabled={updatingId === store.id}
-                                                        onChange={(e) => handleChangePlan(store, e.target.value)}
-                                                    >
-                                                        {plans.map(pl => <option key={pl.id} value={pl.id}>{pl.name}</option>)}
-                                                    </select>
-                                                </TableCell>
                                                 <TableCell>
                                                     <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                                                 </TableCell>

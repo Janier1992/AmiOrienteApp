@@ -205,16 +205,8 @@ Para mantener la plataforma en funcionamiento, se estiman los siguientes costos 
 *   **Dominio y SSL**: ~$15 USD/año (AmiOriente.com).
 *   **Mantenimiento**: Costos variables de desarrollo para nuevas funcionalidades.
 
-### Modelo de Suscripción para Negocios
-Los planes viven en la tabla `plans` de Supabase (única fuente de verdad: precio, comisión por venta y límite de equipo). Valores iniciales (decisión de negocio, se cambian con un `UPDATE`):
-
-| Plan | Precio | Comisión por venta | Equipo (incluye al dueño) |
-|---|---|---|---|
-| **Básico** | Gratis | 10 % | hasta 2 personas |
-| **Profesional** | $59.900 COP / mes | 0 % | hasta 10 personas |
-| **Empresarial** | A convenir | A convenir | ilimitado |
-
-La comisión de cada venta se toma del plan del negocio y se guarda en la transacción (cambiar de plan no altera el historial). Mientras no haya pagos en línea, el cambio de plan lo activa el administrador de la plataforma desde el Panel de Administración (el negocio lo solicita en «Mi Plan»).
+### Modelo para Negocios: todo por comisión
+Un solo modelo, sin planes ni mensualidad: la plataforma cobra el **12 % del subtotal de productos** de cada venta (no incluye servicio, domicilio ni impuestos) y cada negocio puede tener **hasta 10 personas** en su equipo (incluye al dueño). La cifra vive en la tabla `plans` de Supabase (una sola fila, id interno `basic`, única fuente de verdad: se cambia con un `UPDATE`) y la comisión de cada venta se guarda en la transacción, así que un cambio futuro aplica solo a los pedidos nuevos. Migración: `database_updates/20261033_single_commission_model.sql`.
 
 ---
 

@@ -134,6 +134,9 @@ FROM (
                  WHERE table_schema = 'public' AND table_name = 'user_addresses' AND column_name = 'lat')
         AND EXISTS (SELECT 1 FROM information_schema.columns
                      WHERE table_schema = 'public' AND table_name = 'stores' AND column_name = 'latitude')
-        AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_addresses_coords_check'))
+        AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_addresses_coords_check')),
+    (28, '20261033_single_commission_model (todo por comisión: un solo plan al 12 %, equipo de 10)',
+        (SELECT count(*) FROM public.plans) = 1
+        AND EXISTS (SELECT 1 FROM public.plans WHERE id = 'basic' AND commission_percent = 12 AND max_team_members = 10))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;
