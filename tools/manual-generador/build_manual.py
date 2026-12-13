@@ -3,11 +3,11 @@
 import sys, json, os
 PAGS = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else {}
 
-VERSION = 'Diciembre 2026 · v4'
+VERSION = 'Diciembre 2026 · v5'
 CSS = r'''
 @page { size: A4; margin: 20mm 15mm 18mm;
   @top-left { content: "AMIORIENTE · MANUAL DE OPERACIÓN Y DE USUARIO"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
-  @top-right { content: "VERSIÓN DICIEMBRE 2026 · V4"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
+  @top-right { content: "VERSIÓN DICIEMBRE 2026 · V5"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
   @bottom-right { content: counter(page); font: 7.5pt Arial, sans-serif; color:#6b7280; } }
 @page portada { margin:0; @top-left{content:none} @top-right{content:none} @bottom-right{content:none} }
 @page parte { margin:0; @top-left{content:none} @top-right{content:none} @bottom-right{content:none} }
@@ -229,7 +229,7 @@ add(f'''<section class="portada"><div class="caja">
 <div class="sub">Manual de operación y de usuario<br><b>El flujo completo del pedido, de la compra a la entrega, en el mercado digital del Oriente Antioqueño.</b></div>
 <div class="chips"><span>Restaurantes</span><span>Farmacias</span><span>Mercados</span><span>Tiendas de ropa</span><span>Agro y cultivos</span><span>Hoteles y turismo</span><span>Papelerías</span><span>Panaderías</span><span>Variedades</span><span>Veterinarias</span><span>Comercio general</span></div>
 <div class="panel"><b>Para quién es:</b> el agente o representante legal que opera AmiOriente en la región, su equipo de administración y los negocios, clientes y domiciliarios que la usan.<br><br><b>Qué encuentras:</b> cómo funciona todo el ecosistema, el recorrido real de un pedido paso a paso, la guía de cada pantalla y cómo operar el día a día.</div>
-<div class="version">{VERSION} · reemplaza a la v3 (diciembre 2026)<br>Plataforma: SYNFLOW IA S.A.S.</div>
+<div class="version">{VERSION} · reemplaza a la v4 (diciembre 2026)<br>Plataforma: SYNFLOW IA S.A.S.</div>
 </div></section>''')
 
 # ---- Cómo usar + índice
@@ -286,7 +286,7 @@ add(cap('01', 'Parte A · El ecosistema', '¿Qué es AmiOriente y quién partici
     '<b>Operador:</b> visibilidad de todo el ecosistema y control de la calidad del servicio.']) + '''</div></div>
 <h2>Las cinco figuras del ecosistema</h2>''' + tabla(['Quién', 'Qué hace', 'Cómo entra'], [
     [R_CLI, 'Explora negocios y productos, hace el pedido, lo paga al recibir y lo sigue hasta su puerta.', 'Se registra con su correo. Puede mirar sin cuenta; la necesita para comprar.'],
-    [R_NEG, 'Carga su catálogo, recibe cada pedido al instante, lo confirma, lo prepara y lo deja listo para recoger. Maneja su equipo, sus ventas y su plan.', 'Se registra desde «Para Negocios» y elige su tipo de negocio.'],
+    [R_NEG, 'Carga su catálogo, recibe cada pedido al instante, lo confirma, lo prepara y lo deja listo para recoger. Maneja su equipo y sus ventas.', 'Se registra desde «Para Negocios» y elige su tipo de negocio.'],
     [R_DOM, 'Trabajador independiente que ve los pedidos listos, acepta uno, lo recoge y lo entrega. Cobra el 70 % del valor del domicilio.', 'Se registra, firma su declaración y se toma una fotografía.'],
     [R_ADM, 'Equipo del operador: supervisa negocios, atiende soporte, revisa reportes del chat y las declaraciones de domiciliarios.', 'Cuenta creada y asignada por SYNFLOW IA (no existe registro público).'],
     [R_PLAT, 'El sistema: calcula totales, controla los estados, avisa en vivo, guarda todo y protege los datos.', 'Siempre activa, administrada por SYNFLOW IA.'],
@@ -318,7 +318,7 @@ add(cap('03', 'Parte A · El ecosistema', 'Mapa de pantallas y accesos',
     ['Productos', '/#/productos', 'Todos los productos, con buscador y carrito.'],
     ['Servicios', '/#/servicios', 'Directorio de negocios con filtros por tipo.'],
     ['Turismo', '/#/turismo', 'Lugares de Marinilla y alrededores.'],
-    ['Precios', '/#/precios', 'Planes para negocios (Básico, Profesional, Empresarial).'],
+    ['Tarifas', '/#/precios', 'Cómo cobra AmiOriente: todo por comisión (12 % por venta, sin mensualidad).'],
     ['Centro de ayuda y Contacto', '/#/centro-de-ayuda · /#/contacto', 'Preguntas frecuentes y datos de contacto.'],
     ['Términos y Privacidad', '/#/terminos · /#/privacidad', 'Condiciones de uso y tratamiento de datos.'],
     ['Mis datos personales', '/#/datos-personales', 'Solicitudes de consulta, corrección o eliminación de datos.'],
@@ -507,7 +507,7 @@ add('<section class="cap" style="break-before:auto">' + '''<h3>Mi cuenta: el men
     ['Cupones', 'Códigos de descuento disponibles.'],
 ], ['26%', '74%']) + fig('perfil', 'Mi perfil: datos personales y dirección de entrega.', '140mm') + box('Pedidos de varios negocios', 'Puedes llevar productos de más de un negocio en el mismo carrito. El pedido se separa por negocio y cada uno tiene su propia preparación, su estado y su domiciliario.') + fin())
 
-add(cap('13', 'Parte C · Guía de cada pantalla', 'Negocio', 'Todo lo que necesitas para vender: productos, pedidos en vivo, caja, equipo, plan y las herramientas propias de tu tipo de negocio.') + '''
+add(cap('13', 'Parte C · Guía de cada pantalla', 'Negocio', 'Todo lo que necesitas para vender: productos, pedidos en vivo, caja, equipo y las herramientas propias de tu tipo de negocio.') + '''
 <h3>Registro y tipo de negocio</h3>
 <p>Al registrar el negocio se elige su tipo. A partir de esa elección el panel cambia los nombres (por ejemplo, «Platos» en un restaurante o «Medicamentos» en una farmacia) y muestra solo las herramientas que ese negocio necesita. El negocio queda activo al registrarse; el administrador puede suspenderlo si es necesario.</p>''' + fig('registro-negocio', 'Registro de negocio: se elige primero el tipo de negocio.', '150mm') + tabla(['Tipo de negocio', 'Cómo llama a sus cosas', 'Herramientas propias'], [
     ['Restaurante', 'Platos, comandas, ingredientes', 'Mesas, menú digital, mantenimiento de cocina, punto de venta'],
@@ -520,7 +520,7 @@ add(cap('13', 'Parte C · Guía de cada pantalla', 'Negocio', 'Todo lo que neces
 ], ['26%', '32%', '42%']) + fin())
 
 add('<section class="cap" style="break-before:auto">' + '''<h3>Los menús del panel</h3>''' + tabla(['Menú', 'Para qué sirve'], [
-    ['Resumen', 'Primera pantalla: ventas totales, pedidos completados, inventario activo, comisión de la plataforma según tu plan y gráfica de ingresos por período.'],
+    ['Resumen', 'Primera pantalla: ventas totales, pedidos completados, inventario activo, comisión de la plataforma (12 %) y gráfica de ingresos por período.'],
     ['Productos (Platos, Medicamentos…)', 'Lo que vendes: nombre, precio, existencias, categoría, descripción y foto. Pon foto y descripción corta a tus productos más vendidos.'],
     ['Pedidos (Comandas)', 'El corazón del día a día: ver el Paso 2 (capítulo 7).'],
     ['Punto de venta', 'Venta en el mostrador: tocas los productos, se arma el pedido, ves el total y cobras. Descuenta del inventario como un pedido en línea.'],
@@ -532,7 +532,7 @@ add('<section class="cap" style="break-before:auto">' + '''<h3>Los menús del pa
     ['Envíos <i>(solo dueño)</i>', 'Zonas y tarifas de domicilio que el cliente elige al pagar. Sin tarifas, se cobra el domicilio base de la plataforma.'],
     ['Impuestos <i>(solo dueño)</i>', 'Tasas (por ejemplo, IVA) que se suman al subtotal. Consulta a tu contador antes de configurarlas: se cobran tal cual a tus clientes.'],
     ['Equipo', 'Invita personas por su correo y asigna rol (ver tabla siguiente).'],
-    ['Mi Plan', 'Plan actual, comisión y uso del equipo.'],
+    ['Comisión', 'La comisión del 12 % por venta que cobra AmiOriente y el uso de tu equipo (hasta 10 personas).'],
     ['Configuración <i>(solo dueño)</i>', 'Datos públicos: nombre, descripción, logo, dirección, horario, contacto y redes.'],
     ['Soporte', 'Describe un problema y llega al equipo de administración.'],
     ['<i>Módulos que ves</i>', 'El administrador decide qué módulos aparecen en tu menú; Resumen, Configuración y Soporte siempre están. Si necesitas otro, pídelo por Soporte.'],
@@ -541,14 +541,15 @@ add('<section class="cap" style="break-before:auto">' + '''<h3>Los menús del pa
 
 add('<section class="cap" style="break-before:auto">' + '''<h3>Equipo de trabajo</h3>
 <p>Invita a otras personas a trabajar en el mismo negocio con el correo con el que ya se registraron en AmiOriente.</p>''' + tabla(['Rol', 'Qué puede hacer'], [
-    ['Dueño', 'Todo, incluidos pagos, plan, envíos, impuestos y configuración. No se puede quitar.'],
+    ['Dueño', 'Todo, incluidos pagos, envíos, impuestos y configuración. No se puede quitar.'],
     ['Administrador', 'Opera el negocio y el equipo.'],
-    ['Colaborador', 'Gestiona pedidos y productos, y vende en caja. No toca pagos, plan ni configuración.'],
-], ['26%', '74%']) + '''<h3>Mi plan y comisiones</h3>''' + tabla(['Plan', 'Precio', 'Comisión por venta', 'Equipo'], [
-    ['Básico', 'Gratis', '10 %', 'Hasta 2 personas'],
-    ['Profesional', '$59.900 al mes', 'Sin comisión', 'Hasta 10 personas'],
-    ['Empresarial', 'A convenir', 'A convenir', 'Ilimitado'],
-], ['26%', '26%', '26%', '22%']) + '''<p style="font-size:8.5pt;color:#6b7280">Los valores pueden ajustarse; la página de precios siempre muestra los vigentes. El cobro en línea de la suscripción llegará más adelante: por ahora el cambio de plan lo activa el administrador.</p>
+    ['Colaborador', 'Gestiona pedidos y productos, y vende en caja. No toca pagos ni configuración.'],
+], ['26%', '74%']) + '''<h3>Comisión: todo es por comisión</h3>''' + tabla(['Concepto', 'Cómo funciona'], [
+    ['Comisión por venta', '<b>12 %</b> del subtotal de los productos de cada venta (no incluye servicio, domicilio ni impuestos).'],
+    ['Mensualidad', 'No hay: sin planes ni costos fijos. Pagas solo cuando vendes.'],
+    ['Equipo', 'Hasta 10 personas por negocio (el dueño cuenta).'],
+    ['Ejemplo', 'Vendes $100.000 en productos: la comisión es $12.000 y te quedan $88.000.'],
+], ['24%', '76%']) + '''<p style="font-size:8.5pt;color:#6b7280">La comisión se registra con la tasa vigente al momento de cada pedido; si algún día cambia, aplica solo a los pedidos nuevos. En «Tarifas» (/#/precios) y en el menú «Comisión» siempre ves la vigente.</p>
 <div class="dos"><div>''' + fig('equipo', 'Equipo de trabajo: agregar una persona por correo y rol.') + '''</div><div>''' + fig('config', 'Configuración: datos públicos, horario y contacto.') + '''</div></div>
 <h3>Herramientas según el nicho</h3>
 <p><b>Restaurante:</b> mesas, menú digital, mantenimiento de cocina e ingredientes. <b>Farmacia:</b> ficha propia de medicamento y control de stock. <b>Ropa:</b> variantes de talla y color. <b>Agro:</b> cosechas, insumos y un entrenador virtual que explica cómo poner precios y vender más. <b>Hotel:</b> habitaciones, reservas, recepción y huéspedes. <b>Veterinaria:</b> productos y servicios («Cita/Venta»).</p>''' + fin())
@@ -571,7 +572,7 @@ add(cap('14', 'Parte C · Guía de cada pantalla', 'Domiciliario', 'Trabajo inde
 add(cap('15', 'Parte C · Guía de cada pantalla', 'Administrador', 'El perfil de administrador es para el equipo del operador. Entra con su cuenta y abre el Panel de Administración en /#/admin.') + '''
 <p>Las cuentas de administrador no se crean desde el registro público: las asigna SYNFLOW IA a las personas que el operador designe.</p>''' + fig('admin', 'Panel de Administración: resumen, negocios registrados, solicitudes de soporte y reportes de conversaciones.', '135mm') + tabla(['Sección', 'Para qué sirve'], [
     ['Resumen', 'Tres cifras: negocios totales, activos y suspendidos.'],
-    ['Negocios registrados', 'Lista con buscador y plan de cada negocio. Permite <b>cambiar el plan</b>, <b>Suspender</b> o reactivar un negocio y elegir los <b>Módulos</b> que ve cada negocio en su panel.'],
+    ['Negocios registrados', 'Lista con buscador de cada negocio. Permite <b>Suspender</b> o reactivar un negocio y elegir los <b>Módulos</b> que ve cada negocio en su panel.'],
     ['Módulos por negocio', 'En «Módulos» marcas exactamente lo que cada negocio verá en su menú, según su tipo; lo no marcado no aparece. Un módulo nuevo no se muestra hasta habilitarlo.'],
     ['Pagos en línea (Wompi)', 'Se habilitan a solicitud del administrador: SYNFLOW IA configura las claves de la pasarela y el aviso de pagos, y se prueba con un monto pequeño. Guía técnica: documento «Pagos Wompi».'],
     ['Solicitudes de soporte', 'Mensajes que envían los negocios desde «Soporte». Se atienden desde aquí.'],
@@ -586,7 +587,7 @@ add(parte('D', 'Operar el ecosistema', 'Lo que necesita el agente o representant
 add(cap('16', 'Parte D · Operar el ecosistema', 'Rutina de operación', 'Una plataforma de pedidos vive de la confianza: que el negocio responda, que el domiciliario llegue y que el cliente reciba. Esta rutina ayuda a cuidar eso.') + tabla(['Cuándo', 'Qué revisar', 'Dónde'], [
     ['<b>Todos los días</b>', ['Solicitudes de soporte nuevas y reportes de chat abiertos.', 'Pedidos que llevan mucho tiempo en «Pendiente» o «Listo para recogida» sin movimiento.', 'Que haya domiciliarios conectados en las horas pico.'][0] + '<br>' + 'Pedidos que llevan mucho tiempo en «Pendiente» o «Listo para recogida» sin movimiento.<br>Que haya domiciliarios conectados en las horas pico.', 'Panel de Administración; avisos de los negocios'],
     ['<b>Cada semana</b>', 'Negocios nuevos y su configuración (horario, productos, fotos); domiciliarios nuevos con declaración y foto; negocios suspendidos o inactivos; sugerencias recibidas.', 'Negocios registrados; Declaraciones'],
-    ['<b>Cada mes</b>', 'Reporte mensual de SYNFLOW IA (disponibilidad, soporte, copias, uso); liquidaciones pendientes de pago a domiciliarios; cambios de plan; mejoras y funciones pedidas.', 'Reporte mensual; Finanzas de los negocios'],
+    ['<b>Cada mes</b>', 'Reporte mensual de SYNFLOW IA (disponibilidad, soporte, copias, uso); liquidaciones pendientes de pago a domiciliarios; mejoras y funciones pedidas.', 'Reporte mensual; Finanzas de los negocios'],
     ['<b>Cada trimestre</b>', 'Revisión de las reglas operativas (zonas, tarifas, horarios), de los documentos de domiciliarios y de la satisfacción de negocios y clientes.', 'Reunión de operación'],
 ], ['16%', '58%', '26%']) + '''
 <h3>Cifras que conviene mirar</h3>''' + checks(['Pedidos por día y por negocio; pedidos cancelados y sus motivos.', 'Tiempo desde que entra un pedido hasta que el negocio lo confirma, y hasta que un domiciliario lo acepta.', 'Entregas completadas por domiciliario y liquidaciones pendientes.', 'Solicitudes de soporte abiertas y tiempo de respuesta.']) + box('Metas operativas sugeridas', 'La plataforma no impone tiempos. Un punto de partida razonable: confirmar un pedido en menos de 5 minutos, tener un domiciliario asignado en menos de 10 minutos desde «Listo», y responder soporte el mismo día hábil. Ajústalas con la experiencia de la región.') + fin())
@@ -597,7 +598,7 @@ add(cap('17', 'Parte D · Operar el ecosistema', 'Incorporar negocios y domicili
     'Ayúdale a cargar sus productos principales con precio, existencias y foto.',
     'Configura Envíos e Impuestos con su contador, si aplica.',
     'Explica el aviso de pedidos (sonido y notificaciones) y haz con él un pedido de prueba.',
-    'Define el plan (Básico al inicio) y verifica que sepa cómo pagar las liquidaciones de domicilio.']) + '</div><div class="tarjeta"><h3>' + R_DOM + ' Alta de un domiciliario</h3>' + pasos([
+    'Explícale que todo es por comisión (12 % por venta, sin mensualidad) y verifica que sepa cómo pagar las liquidaciones de domicilio.']) + '</div><div class="tarjeta"><h3>' + R_DOM + ' Alta de un domiciliario</h3>' + pasos([
     'Se registra, firma la declaración y se toma la fotografía.',
     'Verifica que sus documentos estén vigentes (licencia, SOAT y revisión técnico-mecánica si usa vehículo motorizado) y que esté afiliado a seguridad social.',
     'Explica cómo conectarse, aceptar, navegar, escribir y completar.',
@@ -613,8 +614,7 @@ add(cap('18', 'Parte D · Operar el ecosistema', 'El dinero en el ecosistema', '
     ['Servicio', 'Cliente', 'Plataforma', '$2.000 por pedido', 'Incluido en el total del pedido'],
     ['Domicilio', 'Cliente', '70 % domiciliario, 30 % plataforma', 'Tarifa del negocio o $4.000 base', 'El negocio paga el 70 % al domiciliario y lo marca en Finanzas'],
     ['Impuestos', 'Cliente', 'Según el negocio', '% sobre el subtotal, configurado por el dueño', 'Los declara el negocio'],
-    ['Comisión por venta', 'Negocio', 'Plataforma', 'Según el plan (Básico 10 %, Profesional sin comisión)', 'Se muestra en Finanzas del negocio'],
-    ['Suscripción del plan', 'Negocio', 'Plataforma', '$59.900 al mes (Profesional)', 'Hoy lo activa el administrador'],
+    ['Comisión por venta', 'Negocio', 'Plataforma', '12 % del subtotal de productos', 'Se muestra en Finanzas del negocio'],
 ], ['16%', '12%', '20%', '28%', '24%']) + box('Lo que la plataforma NO hace hoy', 'Hoy el cobro es en efectivo: la plataforma solo calcula totales y registra liquidaciones; no paga a los domiciliarios ni a los negocios. El pago en línea con Wompi (tarjeta, PSE, Nequi) está construido y se activará cuando el administrador lo solicite; aun así, el dinero llega a la cuenta de SYNFLOW IA y el reparto a negocios y domiciliarios sigue siendo manual.', 'aviso') + '''
 <h3>Acuerdos operativos que debe definir el operador</h3>
 <p>Como el cobro es en efectivo, hay decisiones que no están automatizadas y deben quedar escritas y comunicadas a negocios y domiciliarios:</p>''' + tabla(['Decisión', 'Opciones habituales', 'Recomendación'], [
@@ -625,7 +625,7 @@ add(cap('18', 'Parte D · Operar el ecosistema', 'El dinero en el ecosistema', '
     ['¿Qué zonas y horarios cubre el servicio?', 'Municipios, barrios, horas de atención.', 'Empezar con pocas zonas y ampliar con la experiencia.'],
 ], ['28%', '38%', '34%']) + '''
 <h3>Valores que cambian solo con SYNFLOW IA</h3>
-<p>La tarifa de servicio ($2.000), el domicilio base ($4.000), el reparto 70/30 del domicilio y los planes (precios y comisiones) están configurados en la plataforma. Para cambiarlos, el operador lo solicita a SYNFLOW IA (cotización de cambio según el contrato).</p>''' + fin())
+<p>La tarifa de servicio ($2.000), el domicilio base ($4.000), el reparto 70/30 del domicilio y la comisión del 12 % por venta están configurados en la plataforma. Para cambiarlos, el operador lo solicita a SYNFLOW IA (cotización de cambio según el contrato).</p>''' + fin())
 
 add(cap('19', 'Parte D · Operar el ecosistema', 'Cumplimiento y datos personales', 'Resumen para el representante legal. No es asesoría jurídica: sirve para saber qué hace la plataforma y qué sigue siendo responsabilidad del operador.') + '''
 <h3>Quién es responsable de los datos</h3>
@@ -670,7 +670,7 @@ add(cap('20', 'Parte D · Operar el ecosistema', 'Soporte y continuidad', 'Quié
 
 add(cap('21', 'Parte D · Operar el ecosistema', 'Preguntas frecuentes y glosario') + '<div class="dos"><div>' +
     '<h3>' + 'Clientes' + '</h3><p><b>¿Puedo comprar sin cuenta?</b> Puedes mirar todo, pero al finalizar la compra la app te lleva a crear tu cuenta y vuelves al pago.</p><p><b>¿Cómo pago?</b> En efectivo al recibir el pedido; el pago en línea llegará cuando el administrador lo active.</p><p><b>¿Puedo cancelar?</b> Sí, mientras el pedido esté «Pendiente» o «Confirmado». Después, llama al negocio.</p><p><b>¿Cómo sé quién me trae el pedido?</b> En «Mis pedidos» ves su foto, nombre, placa y vehículo, y el mapa.</p>' +
-    '<h3>Negocios</h3><p><b>¿Cómo me entero de un pedido?</b> Por el aviso en pantalla, el sonido y la notificación del navegador.</p><p><b>¿Puedo cancelar un pedido?</b> Hasta que el domiciliario lo recoja. Usa «Cancelar», no la papelera.</p><p><b>¿Quién paga al domiciliario?</b> El negocio, el 70 % del domicilio, y lo marca en Finanzas.</p><p><b>¿Cuánto cuesta usar AmiOriente?</b> Plan Básico gratis con 10 % de comisión por venta, o Profesional con cuota mensual y sin comisión.</p>' +
+    '<h3>Negocios</h3><p><b>¿Cómo me entero de un pedido?</b> Por el aviso en pantalla, el sonido y la notificación del navegador.</p><p><b>¿Puedo cancelar un pedido?</b> Hasta que el domiciliario lo recoja. Usa «Cancelar», no la papelera.</p><p><b>¿Quién paga al domiciliario?</b> El negocio, el 70 % del domicilio, y lo marca en Finanzas.</p><p><b>¿Cuánto cuesta usar AmiOriente?</b> Todo es por comisión: 12 % del subtotal de productos de cada venta, sin mensualidad.</p>' +
     '</div><div>' + '<h3>Domiciliarios</h3><p><b>¿Por qué no puedo aceptar?</b> Revisa que estés «Conectado» y que tengas la declaración y la fotografía.</p><p><b>¿Qué pasa si otro acepta primero?</b> La app avisa y el pedido sale de tu lista.</p><p><b>¿Cuándo comparto mi ubicación?</b> Solo mientras llevas una entrega en curso.</p><p><b>¿Cuánto gano?</b> El 70 % del valor del domicilio por entrega completada; lo ves en «Ganancias».</p><p><b>¿Puedo dejar un pedido que ya acepté?</b> Sí: en «En curso» pulsa «No puedo entregar», elige el motivo e indica si ya lo recogiste. Vuelve al negocio.</p>' +
     '<h3>Operador</h3><p><b>¿Puedo cambiar la tarifa de servicio o el domicilio base?</b> Se solicita a SYNFLOW IA.</p><p><b>¿Hay cobro en línea?</b> Está construido con Wompi y se activa a tu solicitud (ver capítulo 15 y el documento de pagos).</p><p><b>¿Dónde veo los errores o caídas?</b> En el reporte mensual de SYNFLOW IA; ante una falla, repórtala a soporte.</p></div></div>' + '''
 <h2>Glosario</h2>''' + tabla(['Término', 'Significado'], [
@@ -689,7 +689,7 @@ add(cap('21', 'Parte D · Operar el ecosistema', 'Preguntas frecuentes y glosari
 add('<section class="cap">' + '''<div class="kicker">Anexo</div><h1>Hoja de referencia rápida</h1>
 <p class="lead">Para imprimir o tener a mano en la operación diaria.</p>''' + estados_cadena() + '''
 <div class="dos"><div class="tarjeta"><h3>Quién mueve cada estado</h3>''' + checks(['<b>Cliente:</b> crea el pedido; puede cancelar en Pendiente y Confirmado.', '<b>Negocio:</b> Confirmar → Preparar → Listo; puede cancelar hasta Listo.', '<b>Domiciliario:</b> acepta (pasa a En curso) y Completar (Entregado).', '<b>Nadie</b> cancela un pedido «En curso» desde la app; el domiciliario lo devuelve con «No puedo entregar» y, en otros casos, se escala a Soporte.']) + '''</div><div class="tarjeta"><h3>Lo que paga el cliente</h3>''' + checks(['Productos + servicio $2.000 + domicilio ($4.000 o tarifa del negocio) + impuestos − descuento.', 'Pago en efectivo al recibir.', 'Un pedido por negocio.']) + '''</div>
-<div class="tarjeta"><h3>Reparto del domicilio</h3>''' + checks(['70 % domiciliario · 30 % plataforma.', 'El negocio paga y marca «Marcar pagado» en Finanzas.', 'Comisión del negocio: 10 % en plan Básico; 0 % en Profesional.']) + '''</div><div class="tarjeta"><h3>Chat y ubicación</h3>''' + checks(['Chat solo en «En curso»; 500 caracteres; 5 mensajes cada 10 s.', 'Se guarda 30 días y se borra.', 'Ubicación solo durante la entrega, cada 30 s.']) + '''</div>
+<div class="tarjeta"><h3>Reparto del domicilio</h3>''' + checks(['70 % domiciliario · 30 % plataforma.', 'El negocio paga y marca «Marcar pagado» en Finanzas.', 'Comisión del negocio: 12 % del subtotal de productos.']) + '''</div><div class="tarjeta"><h3>Chat y ubicación</h3>''' + checks(['Chat solo en «En curso»; 500 caracteres; 5 mensajes cada 10 s.', 'Se guarda 30 días y se borra.', 'Ubicación solo durante la entrega, cada 30 s.']) + '''</div>
 <div class="tarjeta"><h3>Antes de aceptar (domiciliario)</h3>''' + checks(['Conectado.', 'Declaración firmada.', 'Fotografía tomada.']) + '''</div><div class="tarjeta"><h3>Contactos de soporte</h3><p>Canal del operador: [__________]<br>Soporte técnico SYNFLOW IA: [correo / WhatsApp según contrato]<br>Horario: lunes a viernes, [8:00 a. m. a 5:00 p. m.]</p></div></div>''' + fin())
 
 def _pag(m):

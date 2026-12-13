@@ -25,7 +25,7 @@ const MoreServicesPage = () => {
 
   const menuItems = [
     { icon: UserPlus, label: "Registro de Tiendas", description: "Inscribe tu negocio en nuestra plataforma.", path: "/tienda/registro" },
-    { icon: DollarSign, label: "Planes y Precios", description: "Elige el plan que mejor se adapte a tu negocio.", path: "/precios" },
+    { icon: DollarSign, label: "Comisión y tarifas", description: "Todo es por comisión: pagas solo cuando vendes.", path: "/precios" },
     { icon: Package, label: "Control de Inventarios", description: "Gestiona tu stock de forma inteligente.", path: "/tienda/dashboard/inventario" },
     { icon: Settings, label: "Automatización de Procesos", description: "Entrenador virtual con consejos de negocio con IA.", path: "/tienda/dashboard/automatizacion" },
     { icon: BarChart, label: "Administración de Negocios", description: "Analíticas de ventas en tiempo real.", path: "/tienda/dashboard/analiticas" },

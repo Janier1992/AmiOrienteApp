@@ -19,8 +19,8 @@ describe('planService', () => {
     expect(await planService.listarPlanes()).toBe(FALLBACK_PLANS);
   });
   it('obtenerPlanDelNegocio normaliza arreglo/objeto y lanza el mensaje del servidor', async () => {
-    m.estado.rpc.mockResolvedValue({ data: [{ plan_id: 'pro' }], error: null });
-    expect(await planService.obtenerPlanDelNegocio('s1')).toEqual({ plan_id: 'pro' });
+    m.estado.rpc.mockResolvedValue({ data: [{ plan_id: 'basic' }], error: null });
+    expect(await planService.obtenerPlanDelNegocio('s1')).toEqual({ plan_id: 'basic' });
     m.estado.rpc.mockResolvedValue({ data: [], error: null });
     expect(await planService.obtenerPlanDelNegocio('s1')).toBe(null);
     m.estado.rpc.mockResolvedValue({ data: null, error: { message: 'Sin permiso' } });

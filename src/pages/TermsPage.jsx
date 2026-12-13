@@ -84,10 +84,10 @@ const TermsPage = () => (
         <li>Es responsable de sus propias obligaciones tributarias, laborales y de seguridad social.</li>
         <li>Debe tratar los datos personales de los clientes que reciba solo para atender el pedido, y cumplir la Política de Privacidad.</li>
         <li>
-          Por el uso de la Plataforma se aplican los planes, la comisión por venta y los límites vigentes, publicados en
-          la página de <Link to="/precios" className="text-primary underline">planes y precios</Link>. La comisión de
-          cada venta se registra con la tasa del plan que tenga el negocio al momento del pedido. Los planes pueden cambiar;
-          los cambios aplican hacia el futuro y se informan con antelación razonable.
+          Por el uso de la Plataforma se aplica una comisión por venta, sin mensualidad, sobre el subtotal de los productos
+          de cada pedido, publicada en la página de <Link to="/precios" className="text-primary underline">tarifas</Link>.
+          La comisión de cada venta se registra con la tasa vigente al momento del pedido. La tasa puede cambiar; los
+          cambios aplican hacia el futuro y se informan con antelación razonable.
         </li>
       </ul>
     </LegalSection>

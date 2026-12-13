@@ -219,7 +219,7 @@ const COMMON_TABS = [
     },
     {
         path: 'suscripcion',
-        label: 'Mi Plan',
+        label: 'Comisión',
         icon: Gem,
         component: SubscriptionTab,
     },

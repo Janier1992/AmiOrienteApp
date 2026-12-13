@@ -41,10 +41,10 @@ Auditoría en `docs/AUDITORIA_SUPABASE_2026-10-07.md`. Las correcciones están e
 - `bash tools/db-test/run.sh` prueba las migraciones contra una réplica local de PostgreSQL (**no** contra tu Supabase real): 241 verificaciones.
 
 ## Equipos, planes y comisiones (octubre 2026)
-- **Planes**: tabla `plans` (Básico gratis + 10 %, Profesional $59.900 + 0 %, Empresarial a convenir). Precios y comisiones son una decisión de negocio **por confirmar**: se cambian con un `UPDATE` (ejemplos al final de la migración). La página de precios, «Mi Plan» y el Panel de Administración leen de esa tabla (`src/config/plans.js` solo es respaldo).
-- **Comisión por venta**: sale del plan del negocio (antes: 22 % fijo dentro de un trigger, contradiciendo lo que mostraba la interfaz) y queda guardada en cada transacción.
+- **Modelo único «todo por comisión»**: tabla `plans` con una sola fila (`basic`, «Comisión por venta»): 12 % del subtotal de productos, sin mensualidad, equipo de hasta 10 personas (migración `20261033`). La página de tarifas (/precios), «Comisión» y el Panel de Administración leen de esa tabla (`src/config/plans.js` solo es respaldo). Los planes Profesional y Empresarial se eliminaron.
+- **Comisión por venta**: sale de la tabla `plans` (12 %) (antes: 22 % fijo dentro de un trigger, contradiciendo lo que mostraba la interfaz) y queda guardada en cada transacción.
 - **Equipo de trabajo**: pestaña «Equipo». El dueño o un administrador del equipo agrega personas por correo (deben tener cuenta), cambia roles y quita miembros; el límite lo da el plan. Roles: *Administrador* (opera y gestiona el equipo) y *Colaborador* (pedidos y productos). Solo el dueño administra pagos, plan y configuración. Las cuentas de cliente agregadas ven «Ir a mi negocio» en su panel.
-- **Cambio de plan**: manual por el administrador de la plataforma (Panel de Administración) hasta que existan pagos en línea; el negocio lo solicita desde «Mi Plan» (se crea un ticket de soporte).
+- **Cambio de plan**: ya no existe (modelo único). Para cambiar la comisión o el límite de equipo se actualiza la fila de `plans` a solicitud del operador.
 - Pendiente de esta área: invitaciones para correos sin cuenta, permisos más finos por rol (hoy los colaboradores operan pedidos/productos/mesas/habitaciones; otras tablas siguen solo para el dueño) y cobro automático de la suscripción.
 
 ## Avisos de pedidos y cancelación (octubre 2026)
