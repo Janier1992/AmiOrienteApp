@@ -35,3 +35,9 @@ El código se compila para ese mínimo (`build.target` en `vite.config.js`).
 3. Compra completa y seguimiento en el mapa.
 4. Agregar a la pantalla de inicio y abrir desde ese ícono; activar avisos (iOS 16.4+).
 5. Si algo falla, anotar el modelo, la versión de iOS y el mensaje; el panel de administración → «Errores de la app» muestra el sistema y el navegador de cada error.
+
+## Áreas seguras del iPhone (diciembre 2026)
+Con `viewport-fit=cover` la app ocupa toda la pantalla, también bajo la hora/batería y el indicador de inicio. Por eso:
+- La cabecera (`SiteHeader`) suma `env(safe-area-inset-top)` y la barra inferior (`BottomNavBar`) suma `env(safe-area-inset-bottom)`; el contenido deja ese espacio extra.
+- El color de la barra de estado (`theme-color`) cambia con el tema (blanco/oscuro) para no mostrar una franja de otro color (`ThemeContext.aplicarColorBarraEstado`).
+- Qué probar en el iPhone: Safari y la app instalada en pantalla de inicio, modo claro y oscuro: la hora no queda sobre la cabecera, la barra inferior no toca el indicador de inicio y no hay franja verde arriba.

@@ -140,7 +140,7 @@ const AppContent = () => {
     <div className={cn("min-h-screen flex flex-col transition-colors duration-300 ease-in-out", bgClass)}>
       {!hideHeader && <SiteHeader />}
 
-      <main className={`flex-grow ${showBottomNav ? 'pb-20 md:pb-0' : ''}`}>
+      <main className={`flex-grow ${showBottomNav ? 'pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
         {/* resetKey (no `key`): limpia el error al navegar sin remontar todo
             el árbol de rutas en cada click de pestaña (ver ErrorBoundary). */}
         <ErrorBoundary resetKey={location.pathname}>
