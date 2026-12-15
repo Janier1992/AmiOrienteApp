@@ -1,5 +1,6 @@
 import React from 'react';
 import { visualDeCategoria } from '@/config/categoriasVisuales';
+import ImagenDeCategoria from './ImagenDeCategoria';
 import { cn } from '@/lib/utils';
 
 /**
@@ -8,14 +9,15 @@ import { cn } from '@/lib/utils';
  * lugar de una imagen.
  */
 const PortadaIlustrada = ({ categoria, etiqueta, className, tamano = 'h-20 w-20' }) => {
-  const { Ilustracion, portada, nombre } = visualDeCategoria(categoria);
+  const { portada, nombre, foto } = visualDeCategoria(categoria);
   return (
     <div
       role="img"
       aria-label={etiqueta || `Sin foto · ${nombre}`}
-      className={cn('flex h-full w-full items-center justify-center bg-gradient-to-br', portada, className)}
+      className={cn('relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br', portada, className)}
     >
-      <Ilustracion className={cn('drop-shadow-sm', tamano)} />
+      <ImagenDeCategoria categoria={categoria} className={foto ? 'absolute inset-0' : ''} ilustracionClassName={cn('drop-shadow-md', tamano)} />
+      {foto && <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" aria-hidden="true" />}
     </div>
   );
 };
