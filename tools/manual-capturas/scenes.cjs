@@ -26,7 +26,7 @@ function handler(role,esc,vars){return async(r)=>{const u=decodeURIComponent(r.r
  if(t==='profiles'){if(q.includes('select=role'))return out([{role}]);return out([{id:'u-'+role,full_name:role==='cliente'?'Andrés Gómez':'Camilo Restrepo',phone:'3000000001',email:'andres@ejemplo.co',address:'Cra 31 #27-10, Marinilla',role}]);}
  if(t==='products')return out(vars.products||[]);
  if(t==='tourism_spots')return out(vars.spots||[]);
- if(t==='stores')return out([STORE]);
+ if(t==='stores')return out(vars.stores||[STORE]);
  if(t==='store_members')return out(role==='tienda'?[{role:'owner',stores:STORE}]:[]);
  if(t==='orders'){
    if(q.includes('customer_id=eq'))return out(vars.customerOrders||[]);

@@ -1,4 +1,4 @@
-import imagenSinFoto from '@/assets/placeholder.svg';
+import PortadaIlustrada from '@/components/ilustraciones/PortadaIlustrada';
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -43,10 +43,21 @@ const ProductCard = ({ product }) => {
   return (
     <Card className="relative overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 group border border-border flex flex-col bg-card text-card-foreground">
       <Link to={`/productos/${product.id}`} className="relative block">
-        <img
-          alt={product.name}
-          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-          src={product.image_url || imagenSinFoto} />
+        {product.image_url ? (
+          <img
+            alt={product.name}
+            className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+            src={product.image_url} />
+        ) : (
+          <div className="h-48 w-full overflow-hidden">
+            <PortadaIlustrada
+              categoria={product.stores?.service_categories?.name || product.category}
+              etiqueta={`${product.name} (sin foto)`}
+              tamano="h-24 w-24"
+              className="group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+        )}
         {agotado && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <span className="bg-red-600 text-white text-sm font-bold px-3 py-1 rounded-full">Agotado</span>

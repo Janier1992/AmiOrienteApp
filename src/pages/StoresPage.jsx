@@ -1,5 +1,6 @@
 
-import imagenSinFoto from '@/assets/placeholder.svg';
+import PortadaIlustrada from '@/components/ilustraciones/PortadaIlustrada';
+import { visualDeCategoria } from '@/config/categoriasVisuales';
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { useSearchParams } from 'react-router-dom';
@@ -25,11 +26,15 @@ const StoreCard = ({ store }) => (
   >
     <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-200 group overflow-hidden border-border rounded-2xl">
       <div className="relative h-40 overflow-hidden bg-primary/5">
-        <img
-          src={store.logo_url || store.image_url || imagenSinFoto}
-          alt={store.name}
-          className="w-full h-full object-cover"
-        />
+        {store.logo_url || store.image_url ? (
+          <img
+            src={store.logo_url || store.image_url}
+            alt={store.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} tamano="h-24 w-24" />
+        )}
         {(store.star_rating || store.rating) && (
           <span className="absolute bottom-2 left-2 bg-white rounded-full px-2 py-0.5 text-[11px] font-bold text-amber-600 flex items-center gap-1 shadow-sm">
             <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
@@ -170,17 +175,21 @@ const StoresPage = () => {
               >
                 Todos
               </Button>
-              {SERVICE_CATEGORIES_LIST.map(cat => (
-                <Button
-                  key={cat}
-                  variant={selectedCategory === cat ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => handleCategoryChange(cat)}
-                  className="whitespace-nowrap"
-                >
-                  {cat}
-                </Button>
-              ))}
+              {SERVICE_CATEGORIES_LIST.map(cat => {
+                const { Ilustracion } = visualDeCategoria(cat);
+                return (
+                  <Button
+                    key={cat}
+                    variant={selectedCategory === cat ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => handleCategoryChange(cat)}
+                    className="whitespace-nowrap min-h-[44px] gap-1.5"
+                  >
+                    <Ilustracion className="h-5 w-5" />
+                    {cat}
+                  </Button>
+                );
+              })}
             </div>
           </div>
         </div>
