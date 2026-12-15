@@ -17,7 +17,7 @@ export default defineConfig({
 		VitePWA({
 			registerType: 'autoUpdate',
 			injectRegister: 'auto',
-			includeAssets: ['logo.png', 'icons/*.png'], // Logo e iconos de la app instalada
+			includeAssets: ['logo.png', 'logo.svg', 'icons/*.png'], // Logo e iconos de la app instalada
 			manifest: {
 				name: 'AmiOriente - Servicios', // Shorter name
 				short_name: 'AmiOriente',

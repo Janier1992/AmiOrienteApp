@@ -21,6 +21,15 @@ describe('iconos de la app instalada', () => {
     });
   });
 
+  it('el logo de la cabecera es un PNG real, cuadrado y con transparencia, y existe su versión SVG', () => {
+    const png = leer('public/logo.png');
+    expect(dimensiones(png).w).toBe(dimensiones(png).h);
+    expect(png[25]).toBe(6); // tipo de color 6 = RGBA (fondo transparente: se ve bien en tema claro y oscuro)
+    const svg = leer('public/logo.svg').toString();
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('AmiOriente');
+  });
+
   it('el manifiesto declara los iconos reales, con uno «maskable» aparte', () => {
     const cfg = leer('vite.config.js').toString();
     ['/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png'].forEach((r) => expect(cfg).toContain(r));

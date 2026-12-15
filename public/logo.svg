@@ -1,4 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#16a34a" rx="100"/>
-  <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="256" fill="white" text-anchor="middle" dy=".35em" font-weight="bold">M</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 32 452 452" role="img" aria-label="AmiOriente">
+  <title>AmiOriente</title>
+  <defs>
+    <linearGradient id="amiVerde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d37a"/><stop offset="1" stop-color="#0f8f45"/></linearGradient>
+    <linearGradient id="amiOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  </defs>
+  <!-- casa: el tejado dibuja una A -->
+  <path d="M256 74 L462 252 Q474 263 462 274 L440 274 L440 420 Q440 442 418 442 L94 442 Q72 442 72 420 L72 274 L50 274 Q38 263 50 252 Z" fill="url(#amiVerde)"/>
+  <path d="M352 96 h52 v92 l-52 -45 z" fill="#0f8f45"/>
+  <!-- pin de ubicación -->
+  <path d="M256 138 c-48 0 -86 37 -86 84 c0 60 86 138 86 138 s86 -78 86 -138 c0 -47 -38 -84 -86 -84 z" fill="#ffffff"/>
+  <circle cx="256" cy="220" r="34" fill="url(#amiVerde)"/>
+  <!-- caja de entrega -->
+  <g transform="translate(300 300)">
+    <path d="M60 0 L120 28 L120 98 L60 126 L0 98 L0 28 Z" fill="url(#amiOro)"/>
+    <path d="M60 0 L120 28 L60 56 L0 28 Z" fill="#ffe3a0"/>
+    <path d="M60 56 L60 126" stroke="#c97a00" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- líneas de velocidad -->
+  <g stroke="#ffffff" stroke-width="12" stroke-linecap="round"><path d="M110 346 h104"/><path d="M134 378 h80"/><path d="M158 410 h56"/></g>
 </svg>
