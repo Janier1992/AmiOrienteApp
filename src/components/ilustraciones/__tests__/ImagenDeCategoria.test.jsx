@@ -42,4 +42,17 @@ describe('ImagenDeCategoria', () => {
     expect(getByRole('img', { name: 'Aja y Qué (sin foto)' })).toBeTruthy();
     expect(container.querySelector('.bg-gradient-to-t')).toBeTruthy();
   });
+
+  it('la marca «Imagen de referencia» solo aparece si se pide y hay foto de categoría', () => {
+    visual.foto = '/categorias/restaurante.webp';
+    const con = render(<PortadaIlustrada categoria="Restaurante" marcaReferencia />);
+    expect(con.getByText('Imagen de referencia')).toBeTruthy();
+    con.unmount();
+    const sin = render(<PortadaIlustrada categoria="Restaurante" />);
+    expect(sin.queryByText('Imagen de referencia')).toBeNull();
+    sin.unmount();
+    visual.foto = null;
+    const sinFoto = render(<PortadaIlustrada categoria="Restaurante" marcaReferencia />);
+    expect(sinFoto.queryByText('Imagen de referencia')).toBeNull();
+  });
 });
