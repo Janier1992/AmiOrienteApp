@@ -25,19 +25,29 @@ const Field = ({ id, label, children, hint }) => (
  * Formulario de la declaración y compromiso del domiciliario independiente
  * (datos, documentos al día, afiliaciones, declaraciones y firma digital).
  * Es controlado: el padre guarda `value` (ver emptyDeclaration) y `signature`.
+ * `section` permite mostrarlo por partes en un registro de varios pasos: «datos» (fotografía, documentos,
+ * vehículo y afiliaciones), «firma» (declaraciones y firma) o «todo» (por defecto, una sola pieza).
  */
-const DriverDeclarationForm = ({ fullName, value, onChange, signature, onSignatureChange }) => {
+const DriverDeclarationForm = ({ fullName, value, onChange, signature, onSignatureChange, section = 'todo' }) => {
   const set = (field) => (e) => onChange({ ...value, [field]: e.target.value });
   const motor = isMotorized(value.vehicleType);
 
+  const verDatos = section !== 'firma';
+  const verFirma = section !== 'datos';
+  const titulo = section === 'datos' ? 'Documentos, vehículo y afiliaciones'
+    : section === 'firma' ? 'Declaración y firma'
+    : 'Declaración y compromiso del domiciliario independiente';
+
   return (
     <fieldset className="space-y-4 rounded-lg border border-border p-4">
-      <legend className="px-2 text-sm font-semibold">Declaración y compromiso del domiciliario independiente</legend>
+      <legend className="px-2 text-sm font-semibold">{titulo}</legend>
       <p className="text-xs text-muted-foreground">
-        Este documento queda firmado y guardado como soporte para el equipo de administración. Completa tus datos reales:
-        tus documentos deben estar vigentes.
+        {section === 'firma'
+          ? 'Lee las declaraciones, márcalas y firma. Queda guardado como soporte para el equipo de administración.'
+          : 'Este documento queda firmado y guardado como soporte para el equipo de administración. Completa tus datos reales: tus documentos deben estar vigentes.'}
       </p>
 
+      {verDatos && (<>
       <div className="space-y-2">
         <Label>Tu fotografía</Label>
         <PhotoCapture value={value.photo} onChange={(photo) => onChange({ ...value, photo })} />
@@ -95,6 +105,9 @@ const DriverDeclarationForm = ({ fullName, value, onChange, signature, onSignatu
         </Field>
       </div>
 
+      </>)}
+
+      {verFirma && (<>
       <div className="space-y-3 rounded-md bg-muted/40 p-3">
         <p className="text-sm font-medium">
           {fullName?.trim() ? `Yo, ${fullName.trim()}, ` : 'Yo '}declaro bajo la gravedad del juramento que:
@@ -117,6 +130,7 @@ const DriverDeclarationForm = ({ fullName, value, onChange, signature, onSignatu
         <SignaturePad onChange={onSignatureChange} />
         {signature && <p className="sr-only">Firma capturada</p>}
       </div>
+      </>)}
     </fieldset>
   );
 };

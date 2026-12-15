@@ -225,7 +225,7 @@ const TourismPage = () => {
                 <Search className="h-6 w-6 text-slate-500 ml-3" />
                 <Input 
                   type="text" 
-                  placeholder="¿Qué buscas? (Ej: Hotel Cannua, Iglesia...)"
+                  placeholder="Busca hoteles, restaurantes, lugares..."
                   className="border-none shadow-none focus-visible:ring-0 text-slate-800 placeholder:text-slate-400 h-12 text-base bg-transparent"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}

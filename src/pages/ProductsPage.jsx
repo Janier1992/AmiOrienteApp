@@ -176,7 +176,7 @@ const ProductsPage = () => {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5" />
               <Input
-                placeholder="Buscar productos (ej. Zanahoria, Café, Arepas)..."
+                placeholder="Buscar productos..."
                 className="pl-10 py-6 text-lg shadow-lg border-primary/20 focus-visible:ring-primary"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}

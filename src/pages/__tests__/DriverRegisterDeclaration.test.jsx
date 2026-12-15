@@ -60,6 +60,12 @@ const fillEverything = () => {
   typeIn('Riesgos laborales (ARL)', 'Positiva', 'label');
 };
 
+// El registro es de 4 pasos: se avanza con «Siguiente» (3 veces si todo está completo) y se envía en el último.
+const crearCuenta = () => {
+  for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   auth.session = null; auth.user = null;
@@ -82,7 +88,7 @@ describe('registro de domiciliario con declaración firmada', () => {
     screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(screen.getByText('Tomar foto (prueba)'));
     fireEvent.click(screen.getByText('Firmar (prueba)'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    crearCuenta();
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ description: expect.stringMatching(/SOAT está vencido/) })));
     expect(mockRpc).not.toHaveBeenCalled();
     expect(mockSignUp).not.toHaveBeenCalled();
@@ -95,7 +101,7 @@ describe('registro de domiciliario con declaración firmada', () => {
     screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(screen.getByText('Tomar foto (prueba)'));
     fireEvent.click(screen.getByText('Firmar (prueba)'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    crearCuenta();
 
     await waitFor(() => expect(mockSignUp).toHaveBeenCalled());
     expect(mockRpc).toHaveBeenCalledWith('submit_driver_declaration_v2', expect.objectContaining({
@@ -123,7 +129,7 @@ describe('registro de domiciliario con declaración firmada', () => {
     fillEverything();
     screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(screen.getByText('Firmar (prueba)'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    crearCuenta();
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ description: expect.stringMatching(/fotograf/i) })));
     expect(mockRpc).not.toHaveBeenCalled();
     expect(mockSignUp).not.toHaveBeenCalled();
@@ -137,7 +143,7 @@ describe('registro de domiciliario con declaración firmada', () => {
     screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(screen.getByText('Tomar foto (prueba)'));
     fireEvent.click(screen.getByText('Firmar (prueba)'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    crearCuenta();
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'No se pudo guardar tu declaración' })));
     expect(mockSignUp).not.toHaveBeenCalled();
   });
@@ -151,7 +157,7 @@ describe('registro de domiciliario con una sesión abierta en el navegador', () 
     screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(screen.getByText('Tomar foto (prueba)'));
     fireEvent.click(screen.getByText('Firmar (prueba)'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
+    crearCuenta();
   };
 
   it('cierra la sesión ajena ANTES de firmar la declaración (si no, el servidor la rechazaba con 403)', async () => {
@@ -169,5 +175,64 @@ describe('registro de domiciliario con una sesión abierta en el navegador', () 
     await llenarYEnviar();
     await waitFor(() => expect(mockSignUp).toHaveBeenCalled());
     expect(mockSignOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('registro de domiciliario por pasos', () => {
+  const abrir = async () => {
+    const { default: DeliveryRegister } = await import('../DeliveryRegister');
+    render(<MemoryRouter><DeliveryRegister /></MemoryRouter>);
+  };
+  const barra = () => screen.getByRole('progressbar', { name: 'Avance del registro' });
+
+  it('empieza en el paso 1 de 4 y no deja avanzar con datos incompletos', async () => {
+    await abrir();
+    expect(barra().getAttribute('aria-valuenow')).toBe('1');
+    expect(screen.getByText('Paso 1 de 4')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ description: 'Por favor completa todos los campos.' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('1');
+  });
+
+  it('una contraseña insegura se avisa en el paso 1', async () => {
+    await abrir();
+    fillEverything();
+    fireEvent.change(screen.getByPlaceholderText(/Contraseña/), { target: { value: 'abc' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Contraseña insegura' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('1');
+  });
+
+  it('avanza paso a paso, se puede volver atrás y solo el último paso crea la cuenta', async () => {
+    await abrir();
+    fillEverything();
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('2');
+    // Paso 2 sin foto: no avanza.
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Revisa tus documentos' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('2');
+    fireEvent.click(screen.getByText('Tomar foto (prueba)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('3');
+    // Atrás conserva lo escrito.
+    fireEvent.click(screen.getByRole('button', { name: 'Atrás' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('2');
+    expect(screen.getByLabelText('Número de documento').value).toBe('1037000111');
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    // Paso 3 sin firmar: no avanza.
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Revisa tu declaración' }));
+    expect(barra().getAttribute('aria-valuenow')).toBe('3');
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
+  it('«Enter» en un campo avanza de paso en vez de crear la cuenta', async () => {
+    await abrir();
+    fillEverything();
+    fireEvent.submit(screen.getByPlaceholderText('Nombre Completo').closest('form'));
+    expect(barra().getAttribute('aria-valuenow')).toBe('2');
+    expect(mockSignUp).not.toHaveBeenCalled();
   });
 });

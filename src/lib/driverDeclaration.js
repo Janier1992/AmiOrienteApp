@@ -58,8 +58,11 @@ export const emptyDeclaration = () => ({
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-/** Devuelve un mensaje de error en español o null si la declaración está completa y vigente. */
-export const validateDeclaration = (values, signature, today = todayIso()) => {
+/**
+ * Paso «documentos»: fotografía, documento, vehículo, vencimientos y afiliaciones.
+ * Devuelve un mensaje de error en español o null si todo está completo y vigente.
+ */
+export const validateDeclarationData = (values, today = todayIso()) => {
   const v = values;
   if (!isPhotoDataUrl(v.photo)) return 'Tómate la fotografía con la cámara: la verá tu cliente.';
   if (!v.documentNumber.trim() || !/^[A-Za-z0-9.\- ]{4,30}$/.test(v.documentNumber.trim())) {
@@ -84,11 +87,21 @@ export const validateDeclaration = (values, signature, today = todayIso()) => {
   if (!v.health.trim() || !v.pension.trim() || !v.arl.trim()) {
     return 'Indica tu entidad de salud (EPS), de pensión y de riesgos laborales (ARL). Debes estar afiliado para operar.';
   }
+  return null;
+};
+
+/** Paso «declaración»: todas las afirmaciones marcadas y la firma dibujada. */
+export const validateDeclarationSigning = (values, signature) => {
+  const v = values;
   const pending = DECLARATION_STATEMENTS.find((s) => !v.statements[s.key]);
   if (pending) return 'Debes marcar todas las declaraciones para poder firmar.';
   if (!signature) return 'Dibuja tu firma en el recuadro.';
   return null;
 };
+
+/** Devuelve un mensaje de error en español o null si la declaración está completa y vigente. */
+export const validateDeclaration = (values, signature, today = todayIso()) =>
+  validateDeclarationData(values, today) ?? validateDeclarationSigning(values, signature);
 
 const fmtDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' }) : 'No aplica');
 
