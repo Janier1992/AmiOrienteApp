@@ -67,7 +67,7 @@ import React, { useState } from 'react';
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <KeyRound className="h-8 w-8 text-primary" />
                 </div>
-                <CardTitle className="text-2xl font-bold">¿Olvidaste tu Contraseña?</CardTitle>
+                <CardTitle as="h1" className="text-2xl font-bold">¿Olvidaste tu Contraseña?</CardTitle>
                 <CardDescription>No te preocupes. Ingresa tu correo y te enviaremos un enlace para recuperarla.</CardDescription>
               </CardHeader>
               <CardContent>
