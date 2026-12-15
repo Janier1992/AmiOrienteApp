@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Desactivado en cada fusión (diciembre 2026): la publicación oficial es Vercel
+# (https://ami-oriente-app.vercel.app). Este flujo queda solo para ejecutarse a mano
+# (Actions → Run workflow) si algún día se necesita una copia en GitHub Pages.
 on:
-  push:
-    branches: ["main"]
   workflow_dispatch:
 
 permissions:

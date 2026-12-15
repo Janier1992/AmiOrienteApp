@@ -137,6 +137,11 @@ FROM (
         AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_addresses_coords_check')),
     (28, '20261033_single_commission_model (todo por comisión: un solo plan al 12 %, equipo de 10)',
         (SELECT count(*) FROM public.plans) = 1
-        AND EXISTS (SELECT 1 FROM public.plans WHERE id = 'basic' AND commission_percent = 12 AND max_team_members = 10))
+        AND EXISTS (SELECT 1 FROM public.plans WHERE id = 'basic' AND commission_percent = 12 AND max_team_members = 10)),
+    (29, '20261034_legacy_functions_cleanup (funciones antiguas: sin acceso a complete_delivery, search_path fijo)',
+        (to_regprocedure('public.complete_delivery(uuid)') IS NULL
+         OR NOT has_function_privilege('authenticated', to_regprocedure('public.complete_delivery(uuid)'), 'EXECUTE'))
+        AND (to_regprocedure('public.get_store_stats(uuid)') IS NULL
+             OR (SELECT proconfig IS NOT NULL FROM pg_proc WHERE oid = to_regprocedure('public.get_store_stats(uuid)'))))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;

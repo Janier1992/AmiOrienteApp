@@ -172,8 +172,11 @@ Los tres comandos corren solos en cada pull request (`.github/workflows/ci.yml`)
 
 Para colaborar: `CONTRIBUTING.md` (flujo, convenciones, cómo escribir migraciones SQL). Documentación del proyecto: `docs/ESTADO_DEL_PROYECTO.md` (estado y pendientes), `docs/NORMATIVA_COLOMBIA.md` (marco legal), `docs/AUDITORIA_SUPABASE_2026-10-07.md` (auditoría de seguridad) y `docs/manual-usuario/` (manual de usuario).
 
-### Despliegue en GitHub Pages
-El despliegue es automático: cada push a `main` ejecuta `.github/workflows/deploy.yml`, que corre lint, tests y build y publica `dist/`.
+### Despliegue
+La publicación oficial es **Vercel** (`https://ami-oriente-app.vercel.app`): cada fusión a `main` se despliega allí, con las variables de entorno definidas en el proyecto de Vercel y las cabeceras de seguridad de `vercel.json`.
+
+### Despliegue en GitHub Pages (opcional, manual)
+Ya no corre en cada fusión. `.github/workflows/deploy.yml` solo se ejecuta a mano (*Actions → Run workflow*) y, si se usa, publica `dist/` con lint, tests y build.
 1.  En GitHub → *Settings → Secrets and variables → Actions* define `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 2.  La app usa `HashRouter`, por lo que funciona bajo el subdirectorio `/AmiOrienteApp/` sin configuración extra.
 3.  En Supabase → *Authentication → URL Configuration* agrega cada URL publicada (por ejemplo `https://janier1992.github.io/AmiOrienteApp/` y `https://ami-oriente-app.vercel.app/`) a *Redirect URLs*; si no, los enlaces de confirmación de correo y de recuperación de contraseña no funcionarán.
