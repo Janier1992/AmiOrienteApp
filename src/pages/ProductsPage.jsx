@@ -115,7 +115,6 @@ const ProductsPage = () => {
 
       if (productsError) {
         console.error("Error fetching products:", productsError);
-        toast({ title: "Error", description: "No se pudieron cargar los productos." });
         setLoadError(true);
         setProducts([]);
         setLoading(false);

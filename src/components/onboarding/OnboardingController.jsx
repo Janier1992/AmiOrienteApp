@@ -92,6 +92,13 @@ export function OnboardingController() {
   const cancelarReplay = useRef(null);
   pathnameRef.current = pathname;
 
+  // La ventana de bienvenida pertenece a una pantalla: si la persona cambia de ruta, se cierra
+  // (así no queda tapando el formulario de ingreso o de registro).
+  useEffect(() => {
+    const { welcomeGuideId, closeWelcome } = useOnboardingStore.getState();
+    if (welcomeGuideId && guideForPath(pathname) !== welcomeGuideId) closeWelcome();
+  }, [pathname]);
+
   // Lanzamiento automático al entrar a una pantalla con guía.
   useEffect(() => {
     const guideId = guideForPath(pathname);

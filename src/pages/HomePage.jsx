@@ -219,13 +219,13 @@ const HomePage = () => {
                 <button
                   type="button"
                   onClick={() => detectarUbicacion(true)}
-                  className="flex items-center gap-1.5 text-sm font-semibold mb-3 text-left"
+                  className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold mb-1 text-left"
                   aria-label={ubicacionEstado === 'ok' ? `Tu ubicación: ${locationLabel}` : `Ubicación por defecto: ${locationLabel}. Toca para usar tu ubicación`}
                 >
                   {locatingUser ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
                   <span>{locationLabel}</span>
                   {(ubicacionEstado === 'denegada' || ubicacionEstado === 'error') && (
-                    <span className="text-xs font-normal underline decoration-dotted">· toca para usar tu ubicación</span>
+                    <span className="text-sm font-normal underline decoration-dotted">· toca para usar tu ubicación</span>
                   )}
                 </button>
                 <h1 className="text-2xl sm:text-3xl font-bold mb-1">
@@ -265,7 +265,7 @@ const HomePage = () => {
           <section data-tour="home-nearby">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-foreground">Cerca de ti</h2>
-              <Link to="/servicios" className="text-xs font-semibold text-primary">Ver todo</Link>
+              <Link to="/servicios" className="inline-flex min-h-[44px] items-center px-2 -mr-2 text-sm font-semibold text-primary">Ver todo</Link>
             </div>
             {loadingStores ? (
               <div className="flex items-center justify-center py-10 text-muted-foreground">
@@ -297,11 +297,11 @@ const HomePage = () => {
 
         <footer className="max-w-5xl mx-auto px-5 sm:px-6 pb-24 md:pb-10 pt-2 text-xs text-muted-foreground">
           <nav aria-label="Información legal" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link to="/terminos" className="hover:text-primary hover:underline">Términos y Condiciones</Link>
-            <Link to="/privacidad" className="hover:text-primary hover:underline">Privacidad y tratamiento de datos</Link>
-            <Link to="/datos-personales" className="hover:text-primary hover:underline">Mis datos personales</Link>
-            <Link to="/precios" className="hover:text-primary hover:underline">Comisión y tarifas</Link>
-            <Link to="/contacto" className="hover:text-primary hover:underline">Contacto</Link>
+            <Link to="/terminos" className="inline-flex min-h-[44px] items-center hover:text-primary hover:underline">Términos y Condiciones</Link>
+            <Link to="/privacidad" className="inline-flex min-h-[44px] items-center hover:text-primary hover:underline">Privacidad y tratamiento de datos</Link>
+            <Link to="/datos-personales" className="inline-flex min-h-[44px] items-center hover:text-primary hover:underline">Mis datos personales</Link>
+            <Link to="/precios" className="inline-flex min-h-[44px] items-center hover:text-primary hover:underline">Comisión y tarifas</Link>
+            <Link to="/contacto" className="inline-flex min-h-[44px] items-center hover:text-primary hover:underline">Contacto</Link>
           </nav>
         </footer>
         </div>

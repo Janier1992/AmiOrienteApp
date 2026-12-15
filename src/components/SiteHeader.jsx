@@ -66,7 +66,7 @@ const SiteHeader = () => {
           <ThemeSwitcher />
 
           {/* Cart Button - Visible on Mobile */}
-          <Button id="cart-button" data-tour="cart-button" variant="ghost" size="icon" onClick={() => setIsCartOpen(true)} className="relative">
+          <Button id="cart-button" data-tour="cart-button" variant="ghost" size="icon" onClick={() => setIsCartOpen(true)} className="relative h-11 w-11">
             <ShoppingBag className="h-5 w-5" />
             <span className="sr-only">Carrito</span>
           </Button>

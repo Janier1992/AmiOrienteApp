@@ -4,7 +4,8 @@ import React, { useState } from 'react';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-    import { Users, ArrowLeft, User, Mail, Phone, Lock, MapPin } from 'lucide-react';
+import VolverAlInicio from '@/components/shared/VolverAlInicio';
+    import { Users, User, Mail, Phone, Lock, MapPin } from 'lucide-react';
 import LegalConsent from '@/components/auth/LegalConsent';
 import { LEGAL_VERSION } from '@/config/legal';
 import { toast } from '@/components/ui/use-toast';
@@ -119,10 +120,7 @@ import { toast } from '@/components/ui/use-toast';
             className="w-full max-w-md"
           >
             <div className="text-center mb-8">
-              <Link to="/" className="inline-flex items-center text-primary hover:text-primary/80 transition-colors font-semibold">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Volver al inicio
-              </Link>
+              <VolverAlInicio />
             </div>
 
             <Card className="w-full bg-card text-card-foreground border-border">
@@ -130,7 +128,7 @@ import { toast } from '@/components/ui/use-toast';
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Users className="h-8 w-8 text-primary" />
                 </div>
-                <CardTitle className="text-2xl font-bold">Crea tu Cuenta</CardTitle>
+                <CardTitle as="h1" className="text-2xl font-bold">Crea tu Cuenta</CardTitle>
                 <CardDescription>Regístrate para empezar a comprar.</CardDescription>
               </CardHeader>
 
@@ -168,7 +166,7 @@ import { toast } from '@/components/ui/use-toast';
                 <div className="mt-6 text-center text-sm">
                   <p className="text-muted-foreground">
                     ¿Ya tienes una cuenta?{' '}
-                    <Link to={`/cliente/login${location.search}`} className="font-semibold text-primary hover:text-primary/80">
+                    <Link to={`/cliente/login${location.search}`} className="inline-flex min-h-[44px] items-center font-semibold text-primary hover:text-primary/80">
                       Inicia sesión aquí
                     </Link>
                   </p>

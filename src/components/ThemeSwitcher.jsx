@@ -7,7 +7,7 @@ const ThemeSwitcher = () => {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <Button variant="ghost" size="icon" onClick={toggleTheme}>
+    <Button variant="ghost" size="icon" onClick={toggleTheme} className="h-11 w-11">
       {theme === 'light' ? (
         <Moon className="h-[1.2rem] w-[1.2rem]" />
       ) : (

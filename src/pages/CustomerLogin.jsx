@@ -4,7 +4,8 @@ import React, { useState } from 'react';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-    import { Users, ArrowLeft, Mail, Lock } from 'lucide-react';
+import VolverAlInicio from '@/components/shared/VolverAlInicio';
+    import { Users, Mail, Lock } from 'lucide-react';
     import { useAuth } from '@/contexts/SupabaseAuthContext';
     import { getPostLoginRoute, getSafeRedirect } from '@/lib/authRoutes';
     import { consumirDestinoPostAuth } from '@/lib/postAuthRedirect';
@@ -42,10 +43,7 @@ import React, { useState } from 'react';
             className="w-full max-w-md"
           >
             <div className="text-center mb-8">
-              <Link to="/" className="inline-flex items-center text-primary hover:text-primary/80 transition-colors font-semibold">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Volver al inicio
-              </Link>
+              <VolverAlInicio />
             </div>
 
             <Card className="w-full bg-card text-card-foreground border-border">
@@ -53,7 +51,7 @@ import React, { useState } from 'react';
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Users className="h-8 w-8 text-primary" />
                 </div>
-                <CardTitle className="text-2xl font-bold">Bienvenido de Nuevo</CardTitle>
+                <CardTitle as="h1" className="text-2xl font-bold">Bienvenido de Nuevo</CardTitle>
                 <CardDescription>Inicia sesión en tu cuenta de cliente.</CardDescription>
               </CardHeader>
               <CardContent>
@@ -67,7 +65,7 @@ import React, { useState } from 'react';
                     <Input type="password" name="password" placeholder="Contraseña" value={formData.password} onChange={handleInputChange} required className="pl-10" />
                   </div>
                    <div className="text-right text-sm">
-                    <Link to="/recuperar-contrasena" className="font-semibold text-primary hover:text-primary/80">
+                    <Link to="/recuperar-contrasena" className="inline-flex min-h-[44px] items-center font-semibold text-primary hover:text-primary/80">
                       ¿Olvidaste tu contraseña?
                     </Link>
                   </div>
@@ -78,7 +76,7 @@ import React, { useState } from 'react';
                 <div className="mt-6 text-center text-sm">
                   <p className="text-muted-foreground">
                     ¿No tienes una cuenta?{' '}
-                    <Link to={`/cliente/registro${location.search}`} className="font-semibold text-primary hover:text-primary/80">
+                    <Link to={`/cliente/registro${location.search}`} className="inline-flex min-h-[44px] items-center font-semibold text-primary hover:text-primary/80">
                       Regístrate aquí
                     </Link>
                   </p>

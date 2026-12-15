@@ -32,6 +32,9 @@ describe('cuando no hay conexión con el servidor', () => {
     render(<MemoryRouter><ProductsPage /></MemoryRouter>);
     expect(await screen.findByText('No pudimos cargar los productos')).toBeTruthy();
     expect(screen.queryByText(/aún no tiene productos/)).toBeNull();
+    // El error ya se ve en pantalla con «Reintentar»: no se repite en un aviso flotante.
+    const { toast } = await import('@/components/ui/use-toast');
+    expect(toast).not.toHaveBeenCalled();
 
     const antes = consulta.llamadas;
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
