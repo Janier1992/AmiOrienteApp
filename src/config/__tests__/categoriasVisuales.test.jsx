@@ -45,14 +45,14 @@ describe('aspecto visual de las categorías', () => {
 
 describe('portada ilustrada (sin foto)', () => {
   it('ocupa el lugar de una imagen: tiene nombre accesible y la ilustración es decorativa', () => {
-    const { container } = render(<PortadaIlustrada categoria="Farmacia" etiqueta="Droguería Central (sin foto)" />);
-    expect(screen.getByRole('img', { name: 'Droguería Central (sin foto)' })).toBeTruthy();
+    const { container } = render(<PortadaIlustrada categoria="Ropa" etiqueta="Boutique Central (sin foto)" />);
+    expect(screen.getByRole('img', { name: 'Boutique Central (sin foto)' })).toBeTruthy();
     expect(container.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
   });
 
   it('sin etiqueta usa el nombre de la categoría', () => {
-    render(<PortadaIlustrada categoria="Panadería" />);
-    expect(screen.getByRole('img', { name: 'Sin foto · Panadería' })).toBeTruthy();
+    render(<PortadaIlustrada categoria="Veterinaria" />);
+    expect(screen.getByRole('img', { name: 'Sin foto · Veterinaria' })).toBeTruthy();
   });
 });
 
@@ -73,7 +73,12 @@ describe('barra de navegación inferior', () => {
 });
 
 describe('foto real opcional por categoría', () => {
-  it('sin archivos en src/assets/categorias, ninguna categoría trae foto (se usa la ilustración)', () => {
-    SERVICE_CATEGORIES_LIST.forEach((c) => expect(visualDeCategoria(c).foto).toBeNull());
+  it('la foto es una URL si existe el archivo en src/assets/categorias y null si no (entonces se usa la ilustración)', () => {
+    SERVICE_CATEGORIES_LIST.forEach((c) => {
+      const { foto } = visualDeCategoria(c);
+      expect(foto === null || typeof foto === 'string').toBe(true);
+    });
+    expect(visualDeCategoria('Ropa').foto).toBeNull();
+    expect(visualDeCategoria('Restaurante').foto).toMatch(/restaurante/);
   });
 });
