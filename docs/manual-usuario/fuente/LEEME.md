@@ -8,3 +8,8 @@
 - Los números de página del índice son fijos en el HTML: si cambia el contenido, revísalos.
 - `novedades-noviembre-2026.html`: fuente de las páginas de novedades de la v2 (reemplazada por la v4).
 - Las capturas se generan con `tools/manual-capturas/` (datos de demostración).
+
+## Logo (diciembre 2026)
+La portada de cada manual incrusta el logo de la app (`public/logo.svg`) en lugar de la letra «A» provisional.
+Las capturas con encabezado del sitio (`home`, `directorio`, `productos`, `turismo`, `precios`, `confirmacion`, `admin`)
+se regeneraron con el logo nuevo y la interfaz vigente (la de tarifas ahora muestra «Todo es por comisión · 12 %»).

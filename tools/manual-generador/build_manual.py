@@ -4,6 +4,10 @@ import sys, json, os
 PAGS = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else {}
 
 VERSION = 'Diciembre 2026 · v5'
+# Logo de la marca: se incrusta el SVG de la app (public/logo.svg) para que cada manual quede autocontenido.
+import base64
+_RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), '..', '..'))
+LOGO_URI = 'data:image/svg+xml;base64,' + base64.b64encode(open(os.path.join(_RAIZ, 'public', 'logo.svg'), 'rb').read()).decode()
 CSS = r'''
 @page { size: A4; margin: 20mm 15mm 18mm;
   @top-left { content: "AMIORIENTE · MANUAL DE OPERACIÓN Y DE USUARIO"; font: 600 6.5pt Arial, sans-serif; letter-spacing:.08em; color:#6b7280; }
@@ -24,7 +28,7 @@ p { margin:0 0 2.2mm; }
 .lead { font-size:10.4pt; color:#374151; margin-bottom:3mm; }
 .portada { page:portada; width:210mm; height:297mm; padding:14mm; break-after:page; }
 .portada .caja { height:100%; border-radius:7mm; background:linear-gradient(#f7eee1,#efe1cf); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 16mm; }
-.logo { width:20mm; height:20mm; background:var(--verde); color:#fff; border-radius:4mm; font-weight:bold; font-size:31pt; line-height:20mm; margin-bottom:8mm; }
+.logo { width:24mm; height:24mm; background:#fff; border-radius:5mm; padding:2.4mm; margin-bottom:8mm; box-shadow:0 1mm 3mm rgba(0,0,0,.12); }
 .portada h1 { font-size:36pt; margin:0 0 5mm; }
 .portada .sub { color:#4b5563; font-size:12.5pt; margin-bottom:8mm; line-height:1.45; }
 .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:2.4mm; margin-bottom:9mm; }
@@ -225,7 +229,7 @@ add = P.append
 
 # ---- Portada
 add(f'''<section class="portada"><div class="caja">
-<div class="logo">A</div><h1>AmiOriente</h1>
+<img class="logo" src="{LOGO_URI}" alt="AmiOriente"><h1>AmiOriente</h1>
 <div class="sub">Manual de operación y de usuario<br><b>El flujo completo del pedido, de la compra a la entrega, en el mercado digital del Oriente Antioqueño.</b></div>
 <div class="chips"><span>Restaurantes</span><span>Farmacias</span><span>Mercados</span><span>Tiendas de ropa</span><span>Agro y cultivos</span><span>Hoteles y turismo</span><span>Papelerías</span><span>Panaderías</span><span>Variedades</span><span>Veterinarias</span><span>Comercio general</span></div>
 <div class="panel"><b>Para quién es:</b> el agente o representante legal que opera AmiOriente en la región, su equipo de administración y los negocios, clientes y domiciliarios que la usan.<br><br><b>Qué encuentras:</b> cómo funciona todo el ecosistema, el recorrido real de un pedido paso a paso, la guía de cada pantalla y cómo operar el día a día.</div>

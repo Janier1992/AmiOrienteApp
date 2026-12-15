@@ -16,6 +16,7 @@ CSS0 = ns['CSS']
 fig, tel, box, pasos, checks, tabla = (ns[k] for k in ('fig', 'tel', 'box', 'pasos', 'checks', 'tabla'))
 R_CLI, R_NEG, R_DOM, R_ADM, R_PLAT = (ns[k] for k in ('R_CLI', 'R_NEG', 'R_DOM', 'R_ADM', 'R_PLAT'))
 estados_cadena = ns['estados_cadena']
+LOGO_URI = ns['LOGO_URI']
 
 OUT = sys.argv[1]
 PAGES_DIR = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -87,7 +88,7 @@ def excepciones(rol, lead_extra=''):
 def portada(m):
     chips = ''.join(f'<span>{c}</span>' for c in m['chips'])
     return f'''<section class="portada"><div class="caja">
-<div class="logo">A</div><h1>{m['titulo']}</h1>
+<img class="logo" src="{LOGO_URI}" alt="AmiOriente"><h1>{m['titulo']}</h1>
 <div class="sub">{m['sub']}</div>
 <div class="chips">{chips}</div>
 <div class="panel"><b>Para quién es:</b> {m['para']}<br><br><b>Qué encuentras:</b> {m['encuentras']}</div>
@@ -122,7 +123,7 @@ def ensamblar(m, chapters, anexo):
     body = re.sub(r'<i data-n="([^"]+)"></i>', lambda mt: f'<i>{pags.get(mt.group(1), "")}</i>', body)
     css = CSS0.replace('MANUAL DE OPERACIÓN Y DE USUARIO', m['cabecera']).replace('VERSIÓN DICIEMBRE 2026 · V5', 'DICIEMBRE 2026 · V3')
     css = css.replace('--verde:#166534; --verde-claro:#dcfce7;', f"--verde:{m['color']}; --verde-claro:{m['claro']};")
-    css += f".nota{{background:{m['fondo']};}} .logo{{background:{m['color']};}} .portada .caja{{background:{m['portada_bg']};}}\n"
+    css += f".nota{{background:{m['fondo']};}} .portada .caja{{background:{m['portada_bg']};}}\n"
     html = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>AmiOriente · {m["titulo"]} · {VERSION}</title><style>{css}</style></head><body>{body}</body></html>'
     path = os.path.join(OUT, f"{m['slug']}.html")
     open(path, 'w', encoding='utf-8').write(html)
