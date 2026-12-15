@@ -75,7 +75,7 @@ const UpdatePasswordPage = () => {
         <Card className="w-full bg-card text-card-foreground border-border">
           <CardHeader className="text-center pb-6">
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">{icono}</div>
-            <CardTitle className="text-2xl font-bold">{titulo}</CardTitle>
+            <CardTitle as="h1" className="text-2xl font-bold">{titulo}</CardTitle>
             <CardDescription>{descripcion}</CardDescription>
           </CardHeader>
           <CardContent>{contenido}</CardContent>
