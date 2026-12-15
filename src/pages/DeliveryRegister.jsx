@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
     import { motion } from 'framer-motion';
     import { Link, useNavigate } from 'react-router-dom';
     import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import LegalConsent from '@/components/auth/LegalConsent';
 import { LEGAL_VERSION } from '@/config/legal';
 import DriverDeclarationForm from '@/components/delivery/DriverDeclarationForm';
 import { driverDeclarationService } from '@/services/driverDeclarationService';
-import { emptyDeclaration, validateDeclaration } from '@/lib/driverDeclaration';
+import { emptyDeclaration, validateDeclarationData, validateDeclarationSigning } from '@/lib/driverDeclaration';
 import { toast } from '@/components/ui/use-toast';
     import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -19,7 +19,18 @@ import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
     import { getPasswordError, PASSWORD_HINT } from '@/lib/passwordPolicy';
     import { buildAuthRedirectUrl, getHomeRouteForUser, isExistingUserResponse } from '@/lib/authRoutes';
 
+    // Pasos del registro: el formulario es largo, así que se muestra por partes (menos abandono en el celular).
+    const PASOS = [
+      { id: 'datos', titulo: 'Tus datos' },
+      { id: 'documentos', titulo: 'Documentos y vehículo' },
+      { id: 'declaracion', titulo: 'Declaración y firma' },
+      { id: 'confirmar', titulo: 'Confirmar' },
+    ];
+    const ULTIMO_PASO = PASOS.length - 1;
+
     const DeliveryRegister = () => {
+      const [paso, setPaso] = useState(0);
+      const tituloPasoRef = useRef(null);
       const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -41,8 +52,49 @@ import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
         });
       };
 
+      // Mensaje de error del paso indicado (null si está completo). Mismas reglas de siempre, repartidas por paso.
+      const errorDelPaso = (n) => {
+        if (n === 0) {
+          if (['name', 'email', 'phone', 'address', 'password'].some((field) => !formData[field])) {
+            return { title: 'Error de validación', description: 'Por favor completa todos los campos.' };
+          }
+          const passwordError = getPasswordError(formData.password);
+          if (passwordError) return { title: 'Contraseña insegura', description: passwordError };
+        }
+        if (n === 1) {
+          const e1 = validateDeclarationData(declaration);
+          if (e1) return { title: 'Revisa tus documentos', description: e1 };
+        }
+        if (n === 2) {
+          const e2 = validateDeclarationSigning(declaration, signature);
+          if (e2) return { title: 'Revisa tu declaración', description: e2 };
+        }
+        return null;
+      };
+
+      const irAlPaso = (n) => setPaso(Math.max(0, Math.min(ULTIMO_PASO, n)));
+
+      const siguiente = () => {
+        const problema = errorDelPaso(paso);
+        if (problema) {
+          toast({ ...problema, variant: 'destructive' });
+          return;
+        }
+        irAlPaso(paso + 1);
+      };
+
+      // Al cambiar de paso se sube al inicio y se lee el título del nuevo paso (lectores de pantalla).
+      useEffect(() => {
+        if (paso === 0) return;
+        if (typeof window.scrollTo === 'function') { try { window.scrollTo({ top: 0 }); } catch { /* sin desplazamiento */ } }
+        tituloPasoRef.current?.focus();
+      }, [paso]);
+
       const handleRegister = async (e) => {
         e.preventDefault();
+
+        // «Enter» en un campo avanza de paso; solo en el último paso se crea la cuenta.
+        if (paso < ULTIMO_PASO) { siguiente(); return; }
 
         const requiredFields = ['name', 'email', 'phone', 'address', 'password'];
         if (requiredFields.some(field => !formData[field])) {
@@ -63,20 +115,14 @@ import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
           return;
         }
 
-        const declarationError = validateDeclaration(declaration, signature);
-        if (declarationError) {
-          toast({ title: "Revisa tu declaración", description: declarationError, variant: "destructive" });
-          return;
-        }
-
-        const passwordError = getPasswordError(formData.password);
-        if (passwordError) {
-          toast({
-            title: "Contraseña insegura",
-            description: passwordError,
-            variant: "destructive"
-          });
-          return;
+        // Revisión completa por si algo cambió al volver atrás.
+        for (const n of [0, 1, 2]) {
+          const problema = errorDelPaso(n);
+          if (problema) {
+            irAlPaso(n);
+            toast({ ...problema, variant: 'destructive' });
+            return;
+          }
         }
 
         setLoading(true);
@@ -167,7 +213,27 @@ import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
                 <CardDescription>Regístrate para empezar a hacer entregas.</CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleRegister} className="space-y-4">
+                <form onSubmit={handleRegister} className="space-y-4" noValidate>
+                  <div className="space-y-2" aria-live="polite">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>Paso {paso + 1} de {PASOS.length}</span>
+                      <span>{PASOS[paso].titulo}</span>
+                    </div>
+                    <div
+                      className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                      role="progressbar"
+                      aria-label="Avance del registro"
+                      aria-valuemin={1}
+                      aria-valuemax={PASOS.length}
+                      aria-valuenow={paso + 1}
+                      aria-valuetext={`Paso ${paso + 1} de ${PASOS.length}: ${PASOS[paso].titulo}`}
+                    >
+                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((paso + 1) / PASOS.length) * 100}%` }} />
+                    </div>
+                    <h2 ref={tituloPasoRef} tabIndex={-1} className="text-lg font-semibold outline-none">{PASOS[paso].titulo}</h2>
+                  </div>
+
+                  <div className={paso === 0 ? 'space-y-4' : 'hidden'}>
                   {sesionActiva && (
                     <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
                       Tienes una sesión abierta en este navegador. Al crear la cuenta de domiciliario se cerrará esa sesión.
@@ -195,11 +261,38 @@ import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
                   </div>
 
                   <p className="text-xs text-muted-foreground -mt-2">{PASSWORD_HINT}</p>
-                  <DriverDeclarationForm fullName={formData.name} value={declaration} onChange={setDeclaration} signature={signature} onSignatureChange={setSignature} />
-                  <LegalConsent accepted={acceptedLegal} onAcceptedChange={setAcceptedLegal} />
-                  <Button type="submit" className="w-full" disabled={loading || !acceptedLegal || !signature}>
-                    {loading ? 'Creando cuenta...' : 'Crear Cuenta'}
-                  </Button>
+                  </div>
+
+                  <div className={paso === 1 ? 'space-y-4' : 'hidden'}>
+                    <DriverDeclarationForm section="datos" fullName={formData.name} value={declaration} onChange={setDeclaration} signature={signature} onSignatureChange={setSignature} />
+                  </div>
+
+                  <div className={paso === 2 ? 'space-y-4' : 'hidden'}>
+                    <DriverDeclarationForm section="firma" fullName={formData.name} value={declaration} onChange={setDeclaration} signature={signature} onSignatureChange={setSignature} />
+                  </div>
+
+                  <div className={paso === 3 ? 'space-y-4' : 'hidden'}>
+                    <p className="text-sm text-muted-foreground">
+                      Último paso: acepta los términos para crear tu cuenta. Podrás volver atrás para corregir cualquier dato.
+                    </p>
+                    <LegalConsent accepted={acceptedLegal} onAcceptedChange={setAcceptedLegal} />
+                  </div>
+
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+                    {paso > 0 && (
+                      <Button type="button" variant="outline" className="min-h-[44px] sm:w-auto" onClick={() => irAlPaso(paso - 1)} disabled={loading}>
+                        Atrás
+                      </Button>
+                    )}
+                    {paso < ULTIMO_PASO && (
+                      <Button type="button" className="min-h-[44px] sm:ml-auto sm:w-auto" onClick={siguiente}>
+                        Siguiente
+                      </Button>
+                    )}
+                    <Button type="submit" className={paso === ULTIMO_PASO ? 'min-h-[44px] w-full sm:ml-auto sm:w-auto' : 'hidden'} disabled={loading || !acceptedLegal || !signature}>
+                      {loading ? 'Creando cuenta...' : 'Crear Cuenta'}
+                    </Button>
+                  </div>
                 </form>
                 <div className="mt-6 text-center text-sm">
                   <p className="text-muted-foreground">

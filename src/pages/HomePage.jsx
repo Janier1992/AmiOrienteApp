@@ -6,7 +6,7 @@ import marinillaPhoto from '@/assets/marinilla.jpg';
 import { Helmet } from 'react-helmet';
 import {
   Search, MapPin, Star, Utensils, ShoppingCart, Pill, Shirt,
-  Croissant, Sprout, Hotel, Store, Loader2, User, Truck, ArrowRight
+  Croissant, Sprout, Hotel, Store, Loader2, User, Truck, ArrowRight, BookOpen, PawPrint, LayoutGrid
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { toast } from '@/components/ui/use-toast';
@@ -20,12 +20,12 @@ const CATEGORY_ICON = {
   'Hotel': Hotel,
   'Ropa': Shirt,
   'Farmacia': Pill,
-  'Papelería': Store,
+  'Papelería': BookOpen,
   'Panadería': Croissant,
   'Supermercado': ShoppingCart,
   'Cultivador': Sprout,
-  'Veterinaria': Store,
-  'General': Store,
+  'Veterinaria': PawPrint,
+  'General': LayoutGrid,
 };
 
 const CategoryTile = ({ name }) => {
