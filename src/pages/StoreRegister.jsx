@@ -168,7 +168,7 @@ const StoreRegister = () => {
 
       <Card className="w-full max-w-md shadow-lg rounded-lg">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold">Registrar Negocio</CardTitle>
+          <CardTitle as="h1" className="text-3xl font-bold">Registrar Negocio</CardTitle>
           <CardDescription className="text-muted-foreground mt-2">
             Únete a AmiOriente y empieza a vender tus productos/servicios.
           </CardDescription>

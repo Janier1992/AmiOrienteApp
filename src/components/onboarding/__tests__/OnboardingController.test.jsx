@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
 import { useOnboardingStore } from '@/stores/useOnboardingStore';
 import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 import { OnboardingController } from '../OnboardingController';
@@ -53,6 +53,25 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); delete Element.prototype.getBoundingClientRect; });
 
 describe('Recorrido de bienvenida', () => {
+  it('la bienvenida se cierra si la persona cambia de ruta (no tapa el ingreso ni el registro)', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <OnboardingController />
+        <Link to="/productos">ir a productos</Link>
+        <Routes>
+          <Route path="/" element={PORTADA} />
+          <Route path="/productos" element={<div>Productos</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+    await avanzar(1000);
+    expect(screen.getByText('¡Bienvenido a AmiOriente!')).toBeTruthy();
+    fireEvent.click(screen.getByText('ir a productos'));
+    await avanzar(300);
+    expect(screen.queryByText('¡Bienvenido a AmiOriente!')).toBeNull();
+    expect(useOnboardingStore.getState().welcomeGuideId).toBeNull();
+  });
+
   it('visitante sin cuenta: se ofrece en la portada y se anota como visto al aparecer', async () => {
     render(app('/'));
     await avanzar(1000);
