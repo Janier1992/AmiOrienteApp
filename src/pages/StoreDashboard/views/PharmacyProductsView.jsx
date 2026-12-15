@@ -70,7 +70,7 @@ const PharmacyProductCard = ({ product, onEdit, onDelete }) => {
 
                 <div className="mt-auto pt-2 flex items-center justify-between">
                     <div>
-                        <span className="text-lg font-bold text-blue-900">${Number(product.price).toLocaleString()}</span>
+                        <span className="text-lg font-bold text-blue-900">${Number(product.price).toLocaleString('es-CO')}</span>
                         <p className="text-xs text-slate-500">Stock: {product.stock}</p>
                     </div>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

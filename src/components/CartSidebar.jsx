@@ -70,7 +70,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                             </div>
                                             <div className="flex-grow">
                                                 <h4 className="font-semibold text-foreground">{item.name}</h4>
-                                                <p className="text-sm text-muted-foreground">${Number(item.price).toLocaleString()}</p>
+                                                <p className="text-sm text-muted-foreground">${Number(item.price).toLocaleString('es-CO')}</p>
                                                 <div className="flex items-center mt-2">
                                                     <Button variant="outline" size="icon" className="h-8 w-8" aria-label={`Disminuir cantidad de ${item.name}`} onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}>
                                                         <Minus className="h-4 w-4" />
@@ -82,7 +82,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="font-bold text-foreground">${(Number(item.price) * item.quantity).toLocaleString()}</p>
+                                                <p className="font-bold text-foreground">${(Number(item.price) * item.quantity).toLocaleString('es-CO')}</p>
                                                 <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 mt-2" aria-label={`Quitar ${item.name} del carrito`} onClick={() => removeFromCart(item.id)}>
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
@@ -93,7 +93,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                 <div className="p-4 border-t border-border space-y-4 bg-muted">
                                     <div className="flex justify-between font-bold text-lg text-foreground">
                                         <span>Subtotal</span>
-                                        <span>${getCartTotal().toLocaleString()}</span>
+                                        <span>${getCartTotal().toLocaleString('es-CO')}</span>
                                     </div>
                                     <Button onClick={handleCheckout} size="lg" className="w-full">
                                         Continuar al Checkout

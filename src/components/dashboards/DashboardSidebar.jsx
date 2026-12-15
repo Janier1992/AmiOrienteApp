@@ -101,7 +101,7 @@ export const DashboardSidebar = ({ title, navItems }) => {
       {/* Mobile Drawer (Sheet) */}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button data-tour="store-nav" variant="outline" size="icon" className="fixed top-4 left-4 z-40 lg:hidden bg-white shadow-md border-slate-200">
+          <Button data-tour="store-nav" variant="outline" size="icon" className="fixed top-4 left-4 z-40 h-11 w-11 lg:hidden bg-white shadow-md border-slate-200" aria-label="Abrir el menú">
             <Menu className="h-5 w-5 text-slate-700" />
           </Button>
         </SheetTrigger>

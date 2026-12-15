@@ -66,7 +66,7 @@ const ProductCard = ({ product }) => {
           <h3 className="text-md font-semibold text-foreground truncate flex-grow hover:text-primary">{product.name}</h3>
         </Link>
         <p className="text-lg font-bold text-foreground mt-2">
-          ${price.toLocaleString()}
+          ${price.toLocaleString('es-CO')}
         </p>
         {pocasUnidades && <p className="text-xs font-medium text-orange-600 mt-1">¡Quedan solo {stock}!</p>}
         <Button onClick={handleAddToCart} disabled={agotado} className="w-full mt-4">

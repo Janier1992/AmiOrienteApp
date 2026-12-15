@@ -102,7 +102,7 @@ const ProductDetailPage = () => {
               <h1 className="text-3xl font-bold text-foreground">{product.name}</h1>
               <WishlistButton productId={product.id} className="shrink-0" />
             </div>
-            <p className="text-2xl font-bold text-primary">${price.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-primary">${price.toLocaleString('es-CO')}</p>
 
             {product.description && (
               <p className="text-muted-foreground">{product.description}</p>

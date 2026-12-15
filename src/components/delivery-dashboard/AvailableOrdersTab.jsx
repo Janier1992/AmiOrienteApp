@@ -33,8 +33,8 @@ const AvailableOrdersTab = ({ isConnected, orders, onAcceptOrder, onConnect }) =
                 <p className="text-xs text-muted-foreground"><MapPin className="inline h-3 w-3 mr-1" />{order.stores.address}</p>
               )}
               {order.zone_name && <p className="text-sm text-muted-foreground">Zona de entrega: <span className="font-semibold">{order.zone_name}</span></p>}
-              <p className="text-sm text-muted-foreground mt-1">Domicilio: <span className="font-semibold">${Number(order.delivery_fee).toLocaleString()}</span></p>
-              <p className="text-lg font-bold text-green-700 dark:text-green-400">Ganas ${Number(order.driver_earning).toLocaleString()}</p>
+              <p className="text-sm text-muted-foreground mt-1">Domicilio: <span className="font-semibold">${Number(order.delivery_fee).toLocaleString('es-CO')}</span></p>
+              <p className="text-lg font-bold text-green-700 dark:text-green-400">Ganas ${Number(order.driver_earning).toLocaleString('es-CO')}</p>
               {order.pay_cash && <p className="text-xs font-semibold text-white bg-blue-600 px-2 py-1 rounded-full inline-block mt-2">Cobrar en efectivo</p>}
               <p className="text-xs text-muted-foreground mt-2">La dirección y los datos del cliente los ves al aceptar.</p>
             </div>

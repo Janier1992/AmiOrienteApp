@@ -97,7 +97,7 @@ const MenuProductCard = ({ product, onEdit, onDelete, onToggleAvailability }) =>
                 </div>
 
                 <div className="flex items-center justify-between mt-2 pt-3 border-t border-orange-50">
-                    <span className="text-xl font-extrabold text-slate-800">${Number(product.price).toLocaleString()}</span>
+                    <span className="text-xl font-extrabold text-slate-800">${Number(product.price).toLocaleString('es-CO')}</span>
                     <div className="flex items-center gap-2">
                         <Label htmlFor={`stock-${product.id}`} className="text-xs text-gray-500 cursor-pointer">Activo</Label>
                         <Switch

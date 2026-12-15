@@ -225,7 +225,7 @@ const KitchenMaintenanceView = ({ storeId }) => {
                                         <p className="text-gray-800">{log.description}</p>
                                         {(log.cost > 0 || log.performed_by) && (
                                             <div className="mt-2 text-xs text-gray-500 flex gap-4 pt-1 border-t border-gray-100">
-                                                {log.cost > 0 && <span>Coste: ${Number(log.cost).toLocaleString()}</span>}
+                                                {log.cost > 0 && <span>Coste: ${Number(log.cost).toLocaleString('es-CO')}</span>}
                                                 {log.performed_by && <span>Por: {log.performed_by}</span>}
                                             </div>
                                         )}

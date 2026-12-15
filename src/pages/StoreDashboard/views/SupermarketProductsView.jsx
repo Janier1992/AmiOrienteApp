@@ -170,7 +170,7 @@ const SupermarketProductsView = () => {
                                     <Badge variant="outline" className="font-normal">{product.category}</Badge>
                                 </TableCell>
                                 <TableCell className="text-right font-bold text-emerald-700">
-                                    ${Number(product.price).toLocaleString()}
+                                    ${Number(product.price).toLocaleString('es-CO')}
                                 </TableCell>
                                 <TableCell className="text-center">
                                     <div className="flex items-center justify-center gap-2">

@@ -114,7 +114,7 @@ const HotelGuestsTab = ({ storeId }) => {
                                     </TableCell>
                                     <TableCell className="text-right">{guest.stays}</TableCell>
                                     <TableCell className="text-right text-muted-foreground text-sm">
-                                        {new Date(guest.lastStay).toLocaleDateString()}
+                                        {new Date(guest.lastStay).toLocaleDateString('es-CO')}
                                     </TableCell>
                                 </TableRow>
                             ))

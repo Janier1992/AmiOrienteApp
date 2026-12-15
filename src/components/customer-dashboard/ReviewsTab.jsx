@@ -91,7 +91,7 @@ const ReviewsTab = ({ userId }) => {
                         <img src={item.products?.image_url || imagenSinFoto} className="w-20 h-20 object-cover rounded" alt={item.products?.name} />
                         <div className="flex-grow">
                             <h4 className="font-semibold">{item.products?.name}</h4>
-                            <p className="text-xs text-muted-foreground mb-3">Comprado el {new Date(item.order_date).toLocaleDateString()}</p>
+                            <p className="text-xs text-muted-foreground mb-3">Comprado el {new Date(item.order_date).toLocaleDateString('es-CO')}</p>
                             
                             <div className="flex items-center gap-1 mb-2">
                                 {[1,2,3,4,5].map(star => (

@@ -58,7 +58,7 @@ const CouponsTab = () => {
                         </div>
 
                         <div className="mt-4 pt-4 border-t border-primary/10 flex justify-between items-center">
-                            <span className="text-xs text-muted-foreground">Vence: {new Date(coupon.expires_at).toLocaleDateString()}</span>
+                            <span className="text-xs text-muted-foreground">Vence: {new Date(coupon.expires_at).toLocaleDateString('es-CO')}</span>
                             <Button size="sm" variant="outline" className="h-8" onClick={() => copyCode(coupon.code)}>
                                 <Copy className="h-3 w-3 mr-2" /> Copiar
                             </Button>

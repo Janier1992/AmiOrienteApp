@@ -31,3 +31,14 @@ describe('OrderAlertsBar', () => {
     expect(screen.getByText('Sonido apagado')).toBeTruthy();
   });
 });
+
+describe('OrderAlertsBar · accesibilidad', () => {
+  it('cuando los avisos están bloqueados explica cómo activarlos', () => {
+    render(<OrderAlertsBar pendingCount={0} soundOn onToggleSound={() => {}} permission="denied" onEnableNotifications={() => {}} />);
+    expect(screen.getByText(/toca el candado/i)).toBeTruthy();
+  });
+  it('el botón de sonido tiene alto táctil de 44 px', () => {
+    render(<OrderAlertsBar pendingCount={0} soundOn onToggleSound={() => {}} permission="granted" onEnableNotifications={() => {}} />);
+    expect(screen.getByRole('button', { name: /sonido/i }).className).toContain('min-h-[44px]');
+  });
+});

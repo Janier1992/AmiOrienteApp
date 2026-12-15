@@ -204,7 +204,7 @@ const HotelReservationsTab = ({ storeId }) => {
                         </div>
                         <div className="text-xs text-muted-foreground grid grid-cols-2 gap-2">
                             <span className="flex items-center gap-1"><CalendarIcon className="h-3 w-3"/> {res.reservation.checkIn}</span>
-                            <span className="flex items-center gap-1"><CreditCard className="h-3 w-3"/> ${Number(res.total).toLocaleString()}</span>
+                            <span className="flex items-center gap-1"><CreditCard className="h-3 w-3"/> ${Number(res.total).toLocaleString('es-CO')}</span>
                         </div>
                     </div>
                 ))}
@@ -276,7 +276,7 @@ const HotelReservationsTab = ({ storeId }) => {
                                             <SelectItem value="none">Sin asignar</SelectItem>
                                             {rooms.map(room => (
                                                 <SelectItem key={room.id} value={room.id}>
-                                                    {room.number} - {room.type} (${Number(room.price_per_night).toLocaleString()})
+                                                    {room.number} - {room.type} (${Number(room.price_per_night).toLocaleString('es-CO')})
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>

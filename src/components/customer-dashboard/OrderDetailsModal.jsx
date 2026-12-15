@@ -9,7 +9,7 @@ const OrderDetailsModal = ({ order, isOpen, onClose }) => (
       <DialogHeader>
         <DialogTitle>Detalles del Pedido #{order?.id.substring(0, 8)}</DialogTitle>
         <DialogDescription>
-          Realizado el {new Date(order?.created_at).toLocaleString()} en {order?.stores?.name}.
+          Realizado el {new Date(order?.created_at).toLocaleString('es-CO')} en {order?.stores?.name}.
         </DialogDescription>
       </DialogHeader>
       {order && ['En curso', 'Entregado'].includes(order.status) && <DriverCard orderId={order.id} />}
@@ -23,14 +23,14 @@ const OrderDetailsModal = ({ order, isOpen, onClose }) => (
                 <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
               </div>
             </div>
-            <p className="font-semibold">${(item.price * item.quantity).toLocaleString()}</p>
+            <p className="font-semibold">${(item.price * item.quantity).toLocaleString('es-CO')}</p>
           </div>
         ))}
       </div>
       <DialogFooter className="pt-4 border-t">
         <div className="w-full flex justify-between font-bold text-lg">
           <span>Total del Pedido:</span>
-          <span>${Number(order?.total).toLocaleString()}</span>
+          <span>${Number(order?.total).toLocaleString('es-CO')}</span>
         </div>
       </DialogFooter>
     </DialogContent>

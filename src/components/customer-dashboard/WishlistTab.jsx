@@ -84,7 +84,7 @@ const WishlistTab = ({ userId }) => {
                   <div className="p-4 flex flex-col flex-grow">
                     <h3 className="font-semibold truncate" title={product.name}>{product.name}</h3>
                     <p className="text-xs text-muted-foreground mb-2">{product.stores?.name}</p>
-                    <p className="font-bold text-lg mb-4">${Number(product.price).toLocaleString()}</p>
+                    <p className="font-bold text-lg mb-4">${Number(product.price).toLocaleString('es-CO')}</p>
                     
                     <div className="mt-auto flex gap-2">
                       <Button 

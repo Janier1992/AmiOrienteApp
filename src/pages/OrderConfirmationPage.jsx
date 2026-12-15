@@ -74,31 +74,31 @@ const OrderConfirmationPage = () => {
                   <div className="border-t border-border mt-3 pt-3 space-y-1 text-sm">
                     <div className="flex justify-between text-muted-foreground">
                       <span>Subtotal</span>
-                      <span>${Number(order.subtotal).toLocaleString()}</span>
+                      <span>${Number(order.subtotal).toLocaleString('es-CO')}</span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
                       <span>Servicio</span>
-                      <span>${Number(order.service_fee).toLocaleString()}</span>
+                      <span>${Number(order.service_fee).toLocaleString('es-CO')}</span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
                       <span>Domicilio</span>
-                      <span>${Number(order.delivery_fee).toLocaleString()}</span>
+                      <span>${Number(order.delivery_fee).toLocaleString('es-CO')}</span>
                     </div>
                     {Number(order.tax_amount) > 0 && (
                       <div className="flex justify-between text-muted-foreground">
                         <span>Impuestos</span>
-                        <span>${Number(order.tax_amount).toLocaleString()}</span>
+                        <span>${Number(order.tax_amount).toLocaleString('es-CO')}</span>
                       </div>
                     )}
                     {Number(order.discount_amount) > 0 && (
                       <div className="flex justify-between text-green-700 dark:text-green-400">
                         <span>Descuento {order.discount_code ? `(${order.discount_code})` : ''}</span>
-                        <span>-${Number(order.discount_amount).toLocaleString()}</span>
+                        <span>-${Number(order.discount_amount).toLocaleString('es-CO')}</span>
                       </div>
                     )}
                     <div className="flex justify-between font-bold text-foreground pt-1 border-t border-border">
                       <span>Total</span>
-                      <span>${Number(order.total).toLocaleString()}</span>
+                      <span>${Number(order.total).toLocaleString('es-CO')}</span>
                     </div>
                   </div>
                 </div>
