@@ -15,8 +15,8 @@ describe('AvailableOrdersTab · solo lo necesario antes de aceptar', () => {
     expect(screen.getByText('Restaurante Prueba')).toBeTruthy();
     expect(screen.getByText('Calle 2 # 3-4')).toBeTruthy();
     expect(screen.getByText('Centro')).toBeTruthy();
-    expect(screen.getByText('$5,000', { exact: false })).toBeTruthy();
-    expect(screen.getByText(/Ganas \$3,500/)).toBeTruthy();
+    expect(screen.getByText('$5.000', { exact: false })).toBeTruthy();
+    expect(screen.getByText(/Ganas \$3.500/)).toBeTruthy();
     expect(screen.getByText('Cobrar en efectivo')).toBeTruthy();
     expect(screen.getByText(/dirección y los datos del cliente los ves al aceptar/)).toBeTruthy();
   });

@@ -403,21 +403,21 @@ const DeliveryDashboard = () => {
               {loading ? <div className="flex items-center justify-center p-8"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div> : (
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                   <TabsList className="grid w-full grid-cols-4 mb-6 bg-muted/50 p-1">
-                    <TabsTrigger id="tab-trigger-disponibles" value="disponibles" className="text-xs sm:text-sm">
-                      <Package className="mr-1 sm:mr-2 h-4 w-4" />
-                      <span className="hidden sm:inline">Disponibles</span> ({availableOrders.length})
+                    <TabsTrigger id="tab-trigger-disponibles" value="disponibles" className="flex-col gap-0.5 px-1 py-2 text-[11px] leading-tight sm:flex-row sm:gap-0 sm:text-sm">
+                      <Package className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                      <span>Disponibles{" "}({availableOrders.length})</span>
                     </TabsTrigger>
-                    <TabsTrigger id="tab-trigger-curso" value="curso" className="text-xs sm:text-sm">
-                      <Truck className="mr-1 sm:mr-2 h-4 w-4" />
-                      <span className="hidden sm:inline">En curso</span> ({currentDelivery ? currentDelivery.length : 0})
+                    <TabsTrigger id="tab-trigger-curso" value="curso" className="flex-col gap-0.5 px-1 py-2 text-[11px] leading-tight sm:flex-row sm:gap-0 sm:text-sm">
+                      <Truck className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                      <span>En curso{" "}({currentDelivery ? currentDelivery.length : 0})</span>
                     </TabsTrigger>
-                    <TabsTrigger id="tab-trigger-historial" value="historial" className="text-xs sm:text-sm">
-                      <History className="mr-1 sm:mr-2 h-4 w-4" />
-                      <span className="hidden sm:inline">Historial</span> ({historyOrders.length})
+                    <TabsTrigger id="tab-trigger-historial" value="historial" className="flex-col gap-0.5 px-1 py-2 text-[11px] leading-tight sm:flex-row sm:gap-0 sm:text-sm">
+                      <History className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                      <span>Historial{" "}({historyOrders.length})</span>
                     </TabsTrigger>
-                    <TabsTrigger id="tab-trigger-ganancias" value="ganancias" className="text-xs sm:text-sm">
-                      <DollarSign className="mr-1 sm:mr-2 h-4 w-4" />
-                      <span className="hidden sm:inline">Ganancias</span>
+                    <TabsTrigger id="tab-trigger-ganancias" value="ganancias" className="flex-col gap-0.5 px-1 py-2 text-[11px] leading-tight sm:flex-row sm:gap-0 sm:text-sm">
+                      <DollarSign className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                      <span>Ganancias</span>
                     </TabsTrigger>
                   </TabsList>
 

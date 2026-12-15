@@ -61,9 +61,9 @@ const EarningsTab = ({ history }) => {
                         <DollarSign className="h-4 w-4 text-green-700 dark:text-green-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-700 dark:text-green-400">${stats.totalEarnings.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-green-700 dark:text-green-400">${stats.totalEarnings.toLocaleString('es-CO')}</div>
                         <p className="text-xs text-muted-foreground">
-                            +${stats.todayEarnings.toLocaleString()} hoy
+                            +${stats.todayEarnings.toLocaleString('es-CO')} hoy
                         </p>
                     </CardContent>
                 </Card>
@@ -73,9 +73,9 @@ const EarningsTab = ({ history }) => {
                         <Clock className="h-4 w-4 text-amber-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-amber-600">${stats.pendingEarnings.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-amber-600">${stats.pendingEarnings.toLocaleString('es-CO')}</div>
                         <p className="text-xs text-muted-foreground">
-                            Ya pagado: ${stats.paidEarnings.toLocaleString()}
+                            Ya pagado: ${stats.paidEarnings.toLocaleString('es-CO')}
                         </p>
                     </CardContent>
                 </Card>
@@ -98,7 +98,7 @@ const EarningsTab = ({ history }) => {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">
-                            ${stats.completedDeliveries > 0 ? Math.round(stats.totalEarnings / stats.completedDeliveries).toLocaleString() : 0}
+                            ${stats.completedDeliveries > 0 ? Math.round(stats.totalEarnings / stats.completedDeliveries).toLocaleString('es-CO') : 0}
                         </div>
                     </CardContent>
                 </Card>
@@ -124,7 +124,7 @@ const EarningsTab = ({ history }) => {
                                         tickFormatter={(value) => `$${value}`}
                                     />
                                     <Tooltip
-                                        formatter={(value) => [`$${value.toLocaleString()}`, "Ganancia"]}
+                                        formatter={(value) => [`$${value.toLocaleString('es-CO')}`, "Ganancia"]}
                                         cursor={{ fill: 'transparent' }}
                                     />
                                     <Bar dataKey="total" fill="#16a34a" radius={[4, 4, 0, 0]} barSize={40} />

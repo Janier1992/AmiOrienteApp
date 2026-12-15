@@ -78,7 +78,7 @@ const AgroProductCard = ({ product, onEdit, onDelete }) => {
                 <div className="flex items-center justify-between mt-2 pt-2 border-t border-green-50">
                     <div>
                         <p className="text-xs text-gray-500">Precio / Kg</p>
-                        <span className="text-lg font-bold text-slate-900">${Number(product.price).toLocaleString()}</span>
+                        <span className="text-lg font-bold text-slate-900">${Number(product.price).toLocaleString('es-CO')}</span>
                     </div>
                     <div className="text-right">
                         <p className="text-xs text-gray-500">Disponible</p>

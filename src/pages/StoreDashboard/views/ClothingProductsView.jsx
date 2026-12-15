@@ -94,7 +94,7 @@ const ClothingProductCard = ({ product, onEdit, onDelete }) => {
 
                 <div className="mt-auto flex justify-between items-end border-t pt-3">
                     <div className="flex flex-col">
-                        <span className="text-sm font-medium text-slate-900">${Number(product.price).toLocaleString()}</span>
+                        <span className="text-sm font-medium text-slate-900">${Number(product.price).toLocaleString('es-CO')}</span>
                     </div>
                     <span className="text-xs text-gray-500">Total: {product.stock} un.</span>
                 </div>

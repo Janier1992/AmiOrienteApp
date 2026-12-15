@@ -70,7 +70,7 @@ const HotelRoomsTab = ({ storeId }) => {
                 <Key className="h-5 w-5 opacity-50" />
               </div>
               <p className="text-sm font-medium mb-1">{room.type}</p>
-              <p className="text-xs opacity-75 mb-3">${Number(room.price_per_night).toLocaleString()}/noche</p>
+              <p className="text-xs opacity-75 mb-3">${Number(room.price_per_night).toLocaleString('es-CO')}/noche</p>
               <Badge variant="outline" className="w-full justify-center bg-white/50 border-current font-bold">
                 {getStatusLabel(room.status)}
               </Badge>

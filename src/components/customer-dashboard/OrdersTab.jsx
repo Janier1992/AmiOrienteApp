@@ -86,8 +86,8 @@ export const OrdersTab = ({ orders, onOrdersChanged }) => {
                             <h3 className="font-bold text-lg">{order.stores?.name}</h3>
                             <Badge variant="outline" className="text-xs">{status.text}</Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">Pedido #{order.id.substring(0,8)} • {new Date(order.created_at).toLocaleDateString()}</p>
-                        <p className="font-medium mt-1 text-primary">{order.order_items?.length || 0} productos • ${Number(order.total).toLocaleString()}</p>
+                        <p className="text-sm text-muted-foreground">Pedido #{order.id.substring(0,8)} • {new Date(order.created_at).toLocaleDateString('es-CO')}</p>
+                        <p className="font-medium mt-1 text-primary">{order.order_items?.length || 0} productos • ${Number(order.total).toLocaleString('es-CO')}</p>
                     </div>
                 </div>
                 

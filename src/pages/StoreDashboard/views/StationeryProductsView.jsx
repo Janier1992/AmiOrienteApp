@@ -88,10 +88,10 @@ const StationeryProductCard = ({ product, onEdit, onDelete }) => {
                 </div>
 
                 <div className="flex items-center gap-2 mt-2">
-                    <span className="text-lg font-bold text-slate-900">${Number(product.price).toLocaleString()}</span>
+                    <span className="text-lg font-bold text-slate-900">${Number(product.price).toLocaleString('es-CO')}</span>
                     {product.discount > 0 && (
                         <span className="text-sm text-gray-500 line-through">
-                            ${(product.price * (1 + product.discount / 100)).toLocaleString()}
+                            ${(product.price * (1 + product.discount / 100)).toLocaleString('es-CO')}
                         </span>
                     )}
                 </div>

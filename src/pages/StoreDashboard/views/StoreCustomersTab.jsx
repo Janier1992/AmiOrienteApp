@@ -44,7 +44,7 @@ const StoreCustomersTab = () => {
                                             <ShoppingBag className="h-3 w-3 mr-1" /> {customer.total_orders} pedidos
                                         </Badge>
                                         <span className="text-xs font-bold text-green-700">
-                                            ${Number(customer.total_spent).toLocaleString()}
+                                            ${Number(customer.total_spent).toLocaleString('es-CO')}
                                         </span>
                                     </div>
                                 </div>

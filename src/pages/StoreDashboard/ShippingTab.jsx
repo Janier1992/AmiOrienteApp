@@ -112,7 +112,7 @@ const ShippingTab = ({ storeId }) => {
                     {rates[zone.id]?.map(rate => (
                       <TableRow key={rate.id}>
                         <TableCell>{rate.name}</TableCell>
-                        <TableCell className="text-right">${Number(rate.price).toLocaleString()}</TableCell>
+                        <TableCell className="text-right">${Number(rate.price).toLocaleString('es-CO')}</TableCell>
                         <TableCell className="text-right"><Button variant="ghost" size="icon" onClick={() => handleDeleteRate(rate.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                       </TableRow>
                     ))}

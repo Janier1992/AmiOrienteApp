@@ -5,6 +5,7 @@ import { DollarSign, ShoppingBag, Package, TrendingUp } from 'lucide-react';
 import { LineChart } from '@/components/ui/simple-charts';
 import { useStoreDashboard } from '@/stores/useStoreDashboard';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
+import { PLATFORM_COMMISSION_PERCENT } from '@/lib/constants';
 
 const OverviewTab = ({ storeId }) => {
   // Use specific loading state
@@ -37,7 +38,7 @@ const OverviewTab = ({ storeId }) => {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${Number(total_sales).toLocaleString()}</div>
+            <div className="text-2xl font-bold">${Number(total_sales).toLocaleString('es-CO')}</div>
             <p className="text-xs text-muted-foreground">Ventas históricas entregadas</p>
           </CardContent>
         </Card>
@@ -63,12 +64,12 @@ const OverviewTab = ({ storeId }) => {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Comisión Plataforma</CardTitle>
+            <CardTitle className="text-sm font-medium">Comisión de la plataforma ({Math.round(PLATFORM_COMMISSION_PERCENT * 100)} %)</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-500">{Number(platform_commission) > 0 ? '-' : ''}${Number(platform_commission).toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">Comisión por venta (ver «Comisión»)</p>
+            <div className="text-2xl font-bold text-foreground">${Number(platform_commission).toLocaleString('es-CO')}</div>
+            <p className="text-xs text-muted-foreground">Lo que la plataforma cobra por tus ventas ({Math.round(PLATFORM_COMMISSION_PERCENT * 100)} % del valor de los productos). Detalle en «Comisión».</p>
           </CardContent>
         </Card>
       </div>
@@ -84,7 +85,7 @@ const OverviewTab = ({ storeId }) => {
               data={monthlyIncome.length > 0 ? monthlyIncome : [{ mes: 'Hoy', total: 0 }]}
               index="mes"
               categories={["total"]}
-              valueFormatter={(number) => `$${Number(number).toLocaleString()}`}
+              valueFormatter={(number) => `$${Number(number).toLocaleString('es-CO')}`}
             />
           </CardContent>
         </Card>

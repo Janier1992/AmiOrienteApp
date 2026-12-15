@@ -24,7 +24,7 @@ const FinancialsTab = ({ storeId }) => {
                         <DollarSign className="h-4 w-4 text-green-700" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-700">${balance.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-green-700">${balance.toLocaleString('es-CO')}</div>
                         <p className="text-xs text-muted-foreground">Disponible para retirar</p>
                     </CardContent>
                 </Card>
@@ -34,7 +34,7 @@ const FinancialsTab = ({ storeId }) => {
                         <TrendingUp className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">${Number(stats?.total_sales || 0).toLocaleString()}</div>
+                        <div className="text-2xl font-bold">${Number(stats?.total_sales || 0).toLocaleString('es-CO')}</div>
                     </CardContent>
                 </Card>
                  <Card>
@@ -43,7 +43,7 @@ const FinancialsTab = ({ storeId }) => {
                         <CreditCard className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-muted-foreground">${Number(stats?.platform_commission || 0).toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-muted-foreground">${Number(stats?.platform_commission || 0).toLocaleString('es-CO')}</div>
                         <p className="text-xs text-muted-foreground">0% Tarifa preferencial</p>
                     </CardContent>
                 </Card>

@@ -118,6 +118,28 @@ const AdminDashboard = () => {
         suspended: stores.filter(s => s.status === 'suspended').length,
     }), [stores]);
 
+    // Botones de cada negocio: los usan la tabla (computador) y las tarjetas (celular).
+    const accionesDeNegocio = (store) => (
+        <>
+            <Button size="sm" variant="outline" className="min-h-[44px] md:min-h-0" onClick={() => handleOpenModules(store)}>
+                <SlidersHorizontal className="h-4 w-4 mr-1" /> Módulos
+            </Button>
+            <Button
+                size="sm"
+                variant={store.status === 'suspended' ? 'outline' : 'destructive'}
+                className="min-h-[44px] md:min-h-0"
+                onClick={() => handleToggleStatus(store)}
+                disabled={updatingId === store.id}
+            >
+                {store.status === 'suspended' ? (
+                    <><CheckCircle2 className="h-4 w-4 mr-1" /> Reactivar</>
+                ) : (
+                    <><Ban className="h-4 w-4 mr-1" /> Suspender</>
+                )}
+            </Button>
+        </>
+    );
+
     if (isLoading) return <LoadingSpinner />;
 
     return (
@@ -126,14 +148,14 @@ const AdminDashboard = () => {
                 <title>Panel de Administración - AmiOriente</title>
             </Helmet>
             <div className="container mx-auto px-4 py-8 space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl font-bold flex items-center gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
                             <Building2 className="h-7 w-7" /> Panel de Administración
                         </h1>
                         <p className="text-muted-foreground">Gestiona todos los negocios registrados en la plataforma.</p>
                     </div>
-                    <Button variant="outline" onClick={signOut}>
+                    <Button variant="outline" onClick={signOut} className="min-h-[44px] shrink-0">
                         <LogOut className="h-4 w-4 mr-2" /> Cerrar Sesión
                     </Button>
                 </div>
@@ -183,6 +205,31 @@ const AdminDashboard = () => {
                                 No se encontraron negocios.
                             </div>
                         ) : (
+                            <>
+                            {/* Celular: una tarjeta por negocio con todo visible (la tabla no cabe en 390 px). */}
+                            <ul className="space-y-3 md:hidden" aria-label="Negocios registrados">
+                                {filteredStores.map(store => {
+                                    const statusInfo = STATUS_LABEL[store.status] || STATUS_LABEL.active;
+                                    return (
+                                        <li key={store.id} className="rounded-lg border p-3 space-y-2">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold break-words">{store.name}</p>
+                                                    <p className="text-sm text-muted-foreground">{store.category || '—'}</p>
+                                                </div>
+                                                <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                                            </div>
+                                            <div className="text-sm">
+                                                <div>{store.profiles?.full_name || '—'}</div>
+                                                <div className="text-xs text-muted-foreground break-all">{store.profiles?.email}</div>
+                                                <div className="text-xs text-muted-foreground">Registrado: {new Date(store.created_at).toLocaleDateString('es-CO')}</div>
+                                            </div>
+                                            <div className="flex flex-wrap gap-2">{accionesDeNegocio(store)}</div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            <div className="hidden md:block">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -218,31 +265,15 @@ const AdminDashboard = () => {
                                                     <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                                                 </TableCell>
                                                 <TableCell className="text-right space-x-2">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={() => handleOpenModules(store)}
-                                                    >
-                                                        <SlidersHorizontal className="h-4 w-4 mr-1" /> Módulos
-                                                    </Button>
-                                                    <Button
-                                                        size="sm"
-                                                        variant={store.status === 'suspended' ? 'outline' : 'destructive'}
-                                                        onClick={() => handleToggleStatus(store)}
-                                                        disabled={updatingId === store.id}
-                                                    >
-                                                        {store.status === 'suspended' ? (
-                                                            <><CheckCircle2 className="h-4 w-4 mr-1" /> Reactivar</>
-                                                        ) : (
-                                                            <><Ban className="h-4 w-4 mr-1" /> Suspender</>
-                                                        )}
-                                                    </Button>
+                                                    {accionesDeNegocio(store)}
                                                 </TableCell>
                                             </TableRow>
                                         );
                                     })}
                                 </TableBody>
                             </Table>
+                            </div>
+                            </>
                         )}
                     </CardContent>
                 </Card>

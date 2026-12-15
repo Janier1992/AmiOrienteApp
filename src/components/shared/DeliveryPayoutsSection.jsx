@@ -61,7 +61,7 @@ export const DeliveryPayoutsSection = ({ storeId }) => {
                     <Bike className="h-5 w-5" /> Liquidaciones a Domiciliarios
                 </CardTitle>
                 <CardDescription>
-                    70% del costo de domicilio de cada pedido entregado. Pendiente por pagar: <strong>${totalPending.toLocaleString()}</strong>
+                    70% del costo de domicilio de cada pedido entregado. Pendiente por pagar: <strong>${totalPending.toLocaleString('es-CO')}</strong>
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -87,7 +87,7 @@ export const DeliveryPayoutsSection = ({ storeId }) => {
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className="font-bold">${Number(payout.amount).toLocaleString()}</span>
+                                    <span className="font-bold">${Number(payout.amount).toLocaleString('es-CO')}</span>
                                     {payout.status === 'paid' ? (
                                         <Badge variant="secondary" className="gap-1">
                                             <CheckCircle2 className="h-3 w-3" /> Pagado

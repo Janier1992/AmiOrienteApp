@@ -45,7 +45,7 @@ const ProductCard = ({ product, onAddToCart }) => {
                 <h3 className="font-semibold text-sm leading-tight mb-1 line-clamp-2">{product.name}</h3>
                 <p className="text-xs text-slate-500 mb-2">{product.category || 'General'}</p>
                 <div className="mt-auto flex items-center justify-between">
-                    <span className="font-bold text-blue-900">${parseFloat(product.price).toLocaleString()}</span>
+                    <span className="font-bold text-blue-900">${parseFloat(product.price).toLocaleString('es-CO')}</span>
                     <Button
                         size="sm"
                         className="h-7 w-7 rounded-full p-0"
@@ -108,7 +108,7 @@ const CartPanel = ({ cart, updateCartQty, removeFromCart, clearCart, subtotal, t
                                         <Plus className="h-3 w-3" />
                                     </button>
                                 </div>
-                                <span className="text-sm font-bold">${(item.price * item.qty).toLocaleString()}</span>
+                                <span className="text-sm font-bold">${(item.price * item.qty).toLocaleString('es-CO')}</span>
                             </div>
                         </div>
                         <button
@@ -132,12 +132,12 @@ const CartPanel = ({ cart, updateCartQty, removeFromCart, clearCart, subtotal, t
             <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-sm">
                     <span className="text-slate-500">Subtotal</span>
-                    <span>${subtotal.toLocaleString()}</span>
+                    <span>${subtotal.toLocaleString('es-CO')}</span>
                 </div>
                 <div className="border-b border-gray-200" />
                 <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
-                    <span className="text-blue-600">${total.toLocaleString()}</span>
+                    <span className="text-blue-600">${total.toLocaleString('es-CO')}</span>
                 </div>
             </div>
 
@@ -225,7 +225,7 @@ const GenericPOSView = ({ useStore, title = "Punto de Venta" }) => {
             customer: customerData,
             items: [...cart],
             total: total,
-            date: new Date().toLocaleString(),
+            date: new Date().toLocaleString('es-CO'),
             id: `POS-${Date.now().toString().slice(-6)}`,
             paymentMethod
         };
@@ -378,10 +378,10 @@ const GenericPOSView = ({ useStore, title = "Punto de Venta" }) => {
                                 <p><span className="text-slate-500">Cliente:</span> {lastOrder.customer.name}</p>
                                 <div className="border-t border-b py-2 space-y-1">
                                     {lastOrder.items.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between"><span>{item.qty}x {item.name}</span><span>${(item.price * item.qty).toLocaleString()}</span></div>
+                                        <div key={idx} className="flex justify-between"><span>{item.qty}x {item.name}</span><span>${(item.price * item.qty).toLocaleString('es-CO')}</span></div>
                                     ))}
                                 </div>
-                                <div className="flex justify-between text-lg font-bold pt-1"><span>TOTAL</span><span>${lastOrder.total.toLocaleString()}</span></div>
+                                <div className="flex justify-between text-lg font-bold pt-1"><span>TOTAL</span><span>${lastOrder.total.toLocaleString('es-CO')}</span></div>
                             </div>
                         </div>
                     )}

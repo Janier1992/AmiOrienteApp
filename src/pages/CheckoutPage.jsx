@@ -213,7 +213,7 @@ const CheckoutPage = () => {
         store_name: group.store_name,
         amount,
       });
-      toast({ title: "Cupón aplicado", description: `Descuento de $${amount.toLocaleString()} en ${group.store_name}.` });
+      toast({ title: "Cupón aplicado", description: `Descuento de $${amount.toLocaleString('es-CO')} en ${group.store_name}.` });
     } finally {
       setApplyingCoupon(false);
     }
@@ -331,7 +331,7 @@ const CheckoutPage = () => {
           if (diferencia !== 0) {
             toast({
               title: `El total de ${storeGroup.store_name} cambió`,
-              description: `Se recalculó con los precios actuales: $${Number(newOrder.total).toLocaleString()} (${diferencia > 0 ? '+' : '-'}$${Math.abs(diferencia).toLocaleString()} frente a lo mostrado).`,
+              description: `Se recalculó con los precios actuales: $${Number(newOrder.total).toLocaleString('es-CO')} (${diferencia > 0 ? '+' : '-'}$${Math.abs(diferencia).toLocaleString('es-CO')} frente a lo mostrado).`,
             });
           }
           orderPlacedRef.current = true; // evita que el carrito vacío nos saque de aquí
@@ -504,7 +504,7 @@ const CheckoutPage = () => {
                   <div key={group.store_id} className="border rounded-lg p-4 bg-slate-50">
                     <h3 className="font-bold mb-3 text-lg flex justify-between">
                       <span>{group.store_name}</span>
-                      <span className="text-sm font-normal text-muted-foreground">Subtotal: ${group.total.toLocaleString()}</span>
+                      <span className="text-sm font-normal text-muted-foreground">Subtotal: ${group.total.toLocaleString('es-CO')}</span>
                     </h3>
                     {shippingZones[group.store_id]?.length > 0 && (
                       <div className="mb-3 flex flex-col sm:flex-row gap-2 bg-card p-3 rounded border">
@@ -534,7 +534,7 @@ const CheckoutPage = () => {
                             <SelectTrigger className="sm:w-48 h-8 text-xs"><SelectValue placeholder="Tarifa" /></SelectTrigger>
                             <SelectContent>
                               {(shippingZones[group.store_id].find(z => z.id === selectedShipping[group.store_id].zoneId)?.shipping_rates || []).map(rate => (
-                                <SelectItem key={rate.id} value={rate.id}>{rate.name} - ${Number(rate.price).toLocaleString()}</SelectItem>
+                                <SelectItem key={rate.id} value={rate.id}>{rate.name} - ${Number(rate.price).toLocaleString('es-CO')}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -551,7 +551,7 @@ const CheckoutPage = () => {
                               <p className="text-xs text-muted-foreground">Cant: {item.quantity}</p>
                             </div>
                           </div>
-                          <p>${(item.price * item.quantity).toLocaleString()}</p>
+                          <p>${(item.price * item.quantity).toLocaleString('es-CO')}</p>
                         </div>
                       ))}
                     </div>
@@ -571,7 +571,7 @@ const CheckoutPage = () => {
                   <div className="flex items-center justify-between p-3 border border-green-200 bg-green-50 rounded-md">
                     <div>
                       <p className="font-semibold text-green-800">{appliedCoupon.code}</p>
-                      <p className="text-xs text-green-700 dark:text-green-400">-${appliedCoupon.amount.toLocaleString()} en {appliedCoupon.store_name}</p>
+                      <p className="text-xs text-green-700 dark:text-green-400">-${appliedCoupon.amount.toLocaleString('es-CO')} en {appliedCoupon.store_name}</p>
                     </div>
                     <Button variant="ghost" size="icon" onClick={handleRemoveCoupon}>
                       <X className="h-4 w-4" />
@@ -622,31 +622,31 @@ const CheckoutPage = () => {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal Productos</span>
-                    <span>${total.toLocaleString()}</span>
+                    <span>${total.toLocaleString('es-CO')}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Servicio</span>
-                    <span>${totals.serviceFeeTotal.toLocaleString()}</span>
+                    <span>${totals.serviceFeeTotal.toLocaleString('es-CO')}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Domicilio</span>
-                    <span>${totals.shippingTotal.toLocaleString()}</span>
+                    <span>${totals.shippingTotal.toLocaleString('es-CO')}</span>
                   </div>
                   {totals.taxTotal > 0 && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Impuestos</span>
-                      <span>${Math.round(totals.taxTotal).toLocaleString()}</span>
+                      <span>${Math.round(totals.taxTotal).toLocaleString('es-CO')}</span>
                     </div>
                   )}
                   {appliedCoupon && (
                     <div className="flex justify-between text-green-700 dark:text-green-400">
                       <span>Descuento ({appliedCoupon.code})</span>
-                      <span>-${appliedCoupon.amount.toLocaleString()}</span>
+                      <span>-${appliedCoupon.amount.toLocaleString('es-CO')}</span>
                     </div>
                   )}
                   <div className="border-t pt-2 flex justify-between font-bold text-lg">
                     <span>Total Estimado</span>
-                    <span>${Math.round(totals.grandTotal).toLocaleString()}</span>
+                    <span>${Math.round(totals.grandTotal).toLocaleString('es-CO')}</span>
                   </div>
                 </div>
 

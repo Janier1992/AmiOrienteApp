@@ -16,19 +16,23 @@ const OrderAlertsBar = ({ pendingCount, soundOn, onToggleSound, permission, onEn
         ? `${pendingCount} ${pendingCount === 1 ? 'pedido nuevo espera' : 'pedidos nuevos esperan'} tu respuesta`
         : 'Sin pedidos nuevos por atender'}
     </span>
-    <div className="ml-auto flex gap-2">
-      <Button type="button" variant="outline" size="sm" onClick={onToggleSound} aria-pressed={soundOn}>
+    <div className="ml-auto flex flex-wrap gap-2">
+      <Button type="button" variant="outline" size="sm" className="min-h-[44px] whitespace-nowrap" onClick={onToggleSound} aria-pressed={soundOn}>
         {soundOn ? <Volume2 className="mr-1 h-4 w-4" /> : <VolumeX className="mr-1 h-4 w-4" />}
         {soundOn ? 'Sonido activado' : 'Sonido apagado'}
       </Button>
       {permission === 'default' && (
-        <Button type="button" variant="outline" size="sm" onClick={onEnableNotifications}>
+        <Button type="button" variant="outline" size="sm" className="min-h-[44px]" onClick={onEnableNotifications}>
           <Bell className="mr-1 h-4 w-4" /> Activar avisos del navegador
         </Button>
       )}
       {permission === 'denied' && (
-        <span className="flex items-center text-xs text-muted-foreground">
-          <BellOff className="mr-1 h-4 w-4" /> Avisos del navegador bloqueados
+        <span className="flex basis-full items-start text-xs text-muted-foreground">
+          <BellOff className="mr-1 mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Avisos del navegador bloqueados
+            <span className="block">Para activarlos: toca el candado junto a la dirección → Notificaciones → Permitir.</span>
+          </span>
         </span>
       )}
     </div>

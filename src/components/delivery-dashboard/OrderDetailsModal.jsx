@@ -21,14 +21,14 @@ const OrderDetailsModal = ({ order, open, onOpenChange }) => (
                 <p className="text-sm text-muted-foreground">Cantidad: {item.quantity}</p>
               </div>
             </div>
-            <p className="font-semibold">${(item.price * item.quantity).toLocaleString()}</p>
+            <p className="font-semibold">${(item.price * item.quantity).toLocaleString('es-CO')}</p>
           </div>
         ))}
       </div>
       <DialogFooter className="pt-4 border-t">
         <div className="w-full flex justify-between font-bold text-lg">
           <span>Total a Recaudar:</span>
-          <span>${Number(order?.total).toLocaleString()}</span>
+          <span>${Number(order?.total).toLocaleString('es-CO')}</span>
         </div>
       </DialogFooter>
     </DialogContent>

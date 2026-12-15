@@ -130,7 +130,7 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
                       <div className="flex justify-between items-start">
                         <div className="flex flex-col">
                           <span className="font-mono font-bold text-slate-700">#{order.id.substring(0, 8)}</span>
-                          <span className="text-xs text-slate-500">{new Date(order.created_at).toLocaleDateString()}</span>
+                          <span className="text-xs text-slate-500">{new Date(order.created_at).toLocaleDateString('es-CO')}</span>
                         </div>
                         {getStatusBadge(order.status)}
                       </div>
@@ -143,28 +143,28 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
                         </div>
                         <div className="flex justify-between items-center text-sm">
                           <span className="text-slate-500">{order.order_items?.length || 0} ítems</span>
-                          <span className="font-bold text-lg text-slate-800">${Number(order.total).toLocaleString()}</span>
+                          <span className="font-bold text-lg text-slate-800">${Number(order.total).toLocaleString('es-CO')}</span>
                         </div>
                       </div>
 
-                      <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" className="h-8 flex-1" onClick={() => openDetails(order)}>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button variant="outline" size="sm" className="h-11 flex-1" onClick={() => openDetails(order)}>
                           Detalles
                         </Button>
 
                         {['Pendiente', 'Pendiente de pago en efectivo'].includes(order.status) && (
-                          <Button size="sm" className="h-8 bg-blue-600 flex-1" onClick={() => handleUpdateStatus(order.id, 'Confirmado')}>Confirmar</Button>
+                          <Button size="sm" className="h-11 bg-blue-600 flex-1" onClick={() => handleUpdateStatus(order.id, 'Confirmado')}>Confirmar</Button>
                         )}
                         {order.status === 'Confirmado' && (
-                          <Button size="sm" className="h-8 bg-purple-600 flex-1" onClick={() => handleUpdateStatus(order.id, 'En preparación')}>Preparar</Button>
+                          <Button size="sm" className="h-11 bg-purple-600 flex-1" onClick={() => handleUpdateStatus(order.id, 'En preparación')}>Preparar</Button>
                         )}
                         {order.status === 'En preparación' && (
-                          <Button size="sm" className="h-8 bg-indigo-600 flex-1" onClick={() => handleUpdateStatus(order.id, 'Listo para recogida')}>
+                          <Button size="sm" className="h-11 bg-indigo-600 flex-1" onClick={() => handleUpdateStatus(order.id, 'Listo para recogida')}>
                             Listo
                           </Button>
                         )}
                         {STORE_CANCELABLE_STATUSES.includes(order.status) && (
-                          <Button size="sm" variant="outline" className="h-8 text-red-600" onClick={() => setOrderToCancel(order)}>Cancelar</Button>
+                          <Button size="sm" variant="outline" className="h-11 ml-2 border-red-200 text-red-600" onClick={() => setOrderToCancel(order)}>Cancelar</Button>
                         )}
                       </div>
                     </CardContent>
@@ -212,14 +212,14 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
                     {/* Date */}
                     <div className="col-span-2 text-sm text-slate-600">
                       <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> {new Date(order.created_at).toLocaleDateString()}
+                        <Clock className="h-3 w-3" /> {new Date(order.created_at).toLocaleDateString('es-CO')}
                       </div>
                       <div className="text-xs text-gray-500">{new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                     </div>
 
                     {/* Total */}
                     <div className="col-span-2">
-                      <div className="font-bold text-slate-800">${Number(order.total).toLocaleString()}</div>
+                      <div className="font-bold text-slate-800">${Number(order.total).toLocaleString('es-CO')}</div>
                       <div className="text-xs text-slate-500">{order.order_items?.length || 0} ítems</div>
                     </div>
 
@@ -357,13 +357,13 @@ const OrdersTab = ({ storeId, terminology = {} }) => {
                       <div className="font-mono bg-white px-2 py-1 rounded border text-xs font-bold">{item.quantity}x</div>
                       <span className="font-medium text-slate-700">{item.products?.name}</span>
                     </div>
-                    <span className="font-bold text-slate-800">${(item.price * item.quantity).toLocaleString()}</span>
+                    <span className="font-bold text-slate-800">${(item.price * item.quantity).toLocaleString('es-CO')}</span>
                   </div>
                 ))}
               </div>
               <div className="flex justify-between items-center mt-4 p-4 bg-slate-100 rounded-lg">
                 <span className="font-bold text-lg text-slate-700">Total a Pagar</span>
-                <span className="font-bold text-2xl text-slate-900">${Number(selectedOrder?.total).toLocaleString()}</span>
+                <span className="font-bold text-2xl text-slate-900">${Number(selectedOrder?.total).toLocaleString('es-CO')}</span>
               </div>
             </div>
 

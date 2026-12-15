@@ -89,7 +89,7 @@ const NotificationsTab = ({ userId }) => {
                     <div className="flex-grow">
                         <h4 className={`text-sm ${notif.read ? 'font-medium' : 'font-bold'}`}>{notif.title}</h4>
                         <p className="text-sm text-muted-foreground mt-1">{notif.message}</p>
-                        <p className="text-xs text-muted-foreground mt-2">{new Date(notif.created_at).toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground mt-2">{new Date(notif.created_at).toLocaleString('es-CO')}</p>
                     </div>
                     {!notif.read && (
                         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => markAsRead(notif.id)}>

@@ -237,7 +237,7 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
                         <h3 className="font-semibold text-base truncate">{product.name}</h3>
                         <p className="text-sm text-muted-foreground">{product.category}</p>
                       </div>
-                      <span className="font-bold text-lg">${Number(product.price).toLocaleString()}</span>
+                      <span className="font-bold text-lg">${Number(product.price).toLocaleString('es-CO')}</span>
                     </div>
 
                     <div className="flex justify-between items-center mt-3">
@@ -298,7 +298,7 @@ const ProductsTab = ({ storeId, terminology = {} }) => {
                         <span className="text-xs text-muted-foreground sm:hidden">{product.category}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">${Number(product.price).toLocaleString()}</TableCell>
+                    <TableCell className="text-right">${Number(product.price).toLocaleString('es-CO')}</TableCell>
                     <TableCell className="text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${product.stock > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                         {product.stock}

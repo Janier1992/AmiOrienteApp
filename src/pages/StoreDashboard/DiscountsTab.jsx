@@ -115,7 +115,7 @@ const DiscountsTab = ({ storeId }) => {
                 <TableRow key={d.id}>
                   <TableCell className="font-mono">{d.code}</TableCell>
                   <TableCell>{d.discount_type === 'percentage' ? 'Porcentaje' : 'Monto Fijo'}</TableCell>
-                  <TableCell>{d.discount_type === 'percentage' ? `${d.value}%` : `$${Number(d.value).toLocaleString()}`}</TableCell>
+                  <TableCell>{d.discount_type === 'percentage' ? `${d.value}%` : `$${Number(d.value).toLocaleString('es-CO')}`}</TableCell>
                   <TableCell>{d.usage_count} / {d.usage_limit || '∞'}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="destructive" size="icon" onClick={() => handleDeleteDiscount(d.id)}><Trash2 className="h-4 w-4" /></Button>

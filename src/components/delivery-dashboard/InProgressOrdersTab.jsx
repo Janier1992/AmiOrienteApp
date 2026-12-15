@@ -189,7 +189,7 @@ const InProgressOrdersTab = ({ orders, onCompleteOrder, onReleaseOrder, onPicked
               <p className="text-sm text-muted-foreground"><MapPin className="inline h-4 w-4 mr-1 text-green-700 dark:text-green-400" />Entregar a: <span className="font-semibold">{order.deliveries?.delivery_address || 'N/A'}</span></p>
             </div>
             <div className="text-right">
-              <p className="text-lg font-bold text-green-700 dark:text-green-400">${Number(order.total).toLocaleString()}</p>
+              <p className="text-lg font-bold text-green-700 dark:text-green-400">${Number(order.total).toLocaleString('es-CO')}</p>
               {order.payment_method === 'efectivo' && <p className="text-xs font-semibold text-white bg-blue-600 px-2 py-1 rounded-full inline-block mt-1">Cobrar en Efectivo</p>}
               {order.payment_method === 'wompi' && <p className="text-xs font-semibold text-white bg-green-700 px-2 py-1 rounded-full inline-block mt-1">Ya está pagado: no cobres</p>}
             </div>

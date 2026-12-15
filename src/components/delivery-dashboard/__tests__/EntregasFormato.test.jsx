@@ -40,8 +40,8 @@ describe('Pantallas del domiciliario con los datos tal como llegan del servicio'
   });
   it('«Ganancias» suma las liquidaciones (antes siempre salía en $0)', () => {
     render(<EarningsTab history={formatearHistorial([filaHistorial(1, 'paid'), filaHistorial(2, 'pending'), filaHistorial(3, 'pending')])} />);
-    expect(screen.getByText('$8,400')).toBeTruthy(); // 3 × $2.800
-    expect(screen.getByText('$5,600')).toBeTruthy(); // pendiente: 2 × $2.800
+    expect(screen.getByText('$8.400')).toBeTruthy(); // 3 × $2.800
+    expect(screen.getByText('$5.600')).toBeTruthy(); // pendiente: 2 × $2.800
   });
 });
 
