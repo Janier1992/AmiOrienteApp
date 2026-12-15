@@ -37,6 +37,30 @@ jobs:
         # Bloquea si aparece una vulnerabilidad alta o crítica en lo que llega a producción.
         run: npm audit --omit=dev --audit-level=high
 
+  humo:
+    # Recorrido de humo en un navegador real (Chromium): las rutas cargan, no hay violaciones de la política
+    # de contenido ni errores de consola, las rutas protegidas no muestran datos sin sesión y en el celular
+    # no hay desplazamiento horizontal. La red a Supabase se simula: nunca toca el backend real.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - name: Compilación para la prueba (valores de relleno)
+        run: npx vite build --outDir dist-e2e
+        env:
+          VITE_SUPABASE_URL: https://prueba.supabase.co
+          VITE_SUPABASE_ANON_KEY: prueba
+      - name: Instalar el navegador de la prueba
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Recorrido de humo
+        run: node tools/e2e/humo.cjs
+
   base-de-datos:
     # Prueba las migraciones SQL (permisos, pedidos, cancelación, domiciliarios) contra un
     # PostgreSQL desechable; nunca toca el Supabase real.
