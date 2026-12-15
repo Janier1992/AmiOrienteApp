@@ -5,7 +5,19 @@ const luisa={full_name:'Luisa Marín',phone:'3000000003'}, carlos={full_name:'Ca
 const cart=['cart-storage-u-cliente',JSON.stringify({items:[{id:'p1',name:'Bandeja paisa',price:28000,quantity:2,image_url:null,store_id:'s1',stores:{name:'Restaurante La Brasa'}},{id:'p2',name:'Limonada de coco',price:9000,quantity:2,image_url:null,store_id:'s1',stores:{name:'Restaurante La Brasa'}}]})];
 const M={width:390,height:844};
 const delivOrder=(status)=>({...DELIV('Asignado'),orders:{...ord(ID.o3,status,25,{profiles:carlos}),order_items:[{quantity:2,products:{name:'Bandeja paisa'}},{quantity:2,products:{name:'Limonada de coco'}}]}});
+const P=[
+  {id:'p1',name:'Bandeja paisa',price:28000,stock:12,image_url:null,store_id:'s1',description:'Fríjoles, arroz, carne molida, chicharrón, huevo y arepa.'},
+  {id:'p2',name:'Sancocho de gallina',price:24000,stock:8,image_url:null,store_id:'s1',description:'Sancocho tradicional con gallina criolla.'},
+  {id:'p3',name:'Limonada de coco',price:9000,stock:30,image_url:null,store_id:'s1',description:'Limonada cremosa de coco.'},
+  {id:'p4',name:'Arepa con queso',price:6000,stock:25,image_url:null,store_id:'s1',description:'Arepa de maíz con queso fresco.'}];
+const D={width:1400,height:831};
+// Páginas públicas (sin sesión) y pantallas con el encabezado del sitio: muestran el logo.
 const jobs={
+ 'p-home':()=>shot('p-home',{role:'cliente',sinSesion:true,ruta:'/',vp:D,vars:{}}),
+ 'p-directorio':()=>shot('p-directorio',{role:'cliente',sinSesion:true,ruta:'/servicios',vp:{width:1400,height:875},vars:{}}),
+ 'p-productos':()=>shot('p-productos',{role:'cliente',ruta:'/productos',vp:{width:1400,height:875},vars:{products:P}}),
+ 'p-turismo':()=>shot('p-turismo',{role:'cliente',sinSesion:true,ruta:'/turismo',vp:D,vars:{}}),
+ 'p-precios':()=>shot('p-precios',{role:'cliente',sinSesion:true,ruta:'/precios',vp:D,vars:{}}),
  'c-checkout':()=>shot('c-checkout',{role:'cliente',ruta:'/checkout',vp:{width:1280,height:1000},seed:cart,pre:async p=>{await p.locator('input').first().fill('Cra 31 #27-10, barrio El Centro, Marinilla');await p.locator('textarea').first().fill('Portería, torre 2. Timbre 301.');}}),
  'c-confirmacion':()=>shot('c-confirmacion',{role:'cliente',ruta:'/confirmacion-pedido?order_id='+ID.o1,vars:{confirm:ord(ID.o1,'Pendiente de pago en efectivo',0)}}),
  'c-pendiente':()=>shot('c-pendiente',{role:'cliente',ruta:'/cliente/dashboard?tab=pedidos',vp:M,vars:{customerOrders:[ord(ID.o1,'Pendiente de pago en efectivo',2)]}}),

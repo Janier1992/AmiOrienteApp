@@ -18,7 +18,7 @@ node tools/manual-capturas/capturas.cjs /tmp/capturas t-       # solo las del ne
 
 - `harness.cjs`: servidor estático de `dist-e2e` y utilidades de sesión simulada.
 - `scenes.cjs`: datos de demostración y respuestas simuladas de la base de datos.
-- `capturas.cjs`: lista de pantallas (`c-` cliente, `t-` negocio, `d-` domiciliario, `a-` administración).
+- `capturas.cjs`: lista de pantallas (`c-` cliente, `t-` negocio, `d-` domiciliario, `a-` administración, `p-` páginas públicas con el encabezado y el logo: inicio, directorio, productos, turismo y tarifas).
 
 Después, optimizar a JPEG (≈1400 px de ancho en escritorio, ≈640 px en celular) y copiar a
 `docs/manual-usuario/fuente/img/`. El manual (`fuente/manual-v3.html`) se convierte a PDF con

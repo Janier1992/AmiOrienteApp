@@ -24,6 +24,8 @@ function handler(role,esc,vars){return async(r)=>{const u=decodeURIComponent(r.r
  const t=u.split('/rest/v1/')[1].split('?')[0];const q=u.split('?')[1]||'';
  const out=(a)=>J(obj?(a[0]??null):a);
  if(t==='profiles'){if(q.includes('select=role'))return out([{role}]);return out([{id:'u-'+role,full_name:role==='cliente'?'Andrés Gómez':'Camilo Restrepo',phone:'3000000001',email:'andres@ejemplo.co',address:'Cra 31 #27-10, Marinilla',role}]);}
+ if(t==='products')return out(vars.products||[]);
+ if(t==='tourism_spots')return out(vars.spots||[]);
  if(t==='stores')return out([STORE]);
  if(t==='store_members')return out(role==='tienda'?[{role:'owner',stores:STORE}]:[]);
  if(t==='orders'){
@@ -39,7 +41,7 @@ function handler(role,esc,vars){return async(r)=>{const u=decodeURIComponent(r.r
  if(t==='order_messages')return out(vars.messages||[]);
  if(t==='delivery_locations')return out([{lat:6.1745,lng:-75.3355}]);
  return out([]);};}
-async function shot(name,{role,ruta,vp,vars,pre,seed,after,full,clip}){
+async function shot(name,{role,ruta,vp,vars,pre,seed,after,full,clip,sinSesion}){
  const base=await start();const b=await chromium.launch({args:['--no-sandbox']});
  const c=await b.newContext({viewport:vp||{width:1280,height:800},deviceScaleFactor:vp&&vp.width<700?2:1.25,geolocation:{latitude:6.1755,longitude:-75.3338},permissions:['geolocation']});
  await c.route('**/*.supabase.co/**',handler(role,null,vars||{}));
@@ -53,7 +55,7 @@ async function shot(name,{role,ruta,vp,vars,pre,seed,after,full,clip}){
    if(/marker-shadow/.test(u))return r.fulfill({status:200,contentType:'image/png',body:img('shadow.png')});
    return r.abort();});
  const user={id:'u-'+role,aud:'authenticated',role:'authenticated',email:role+'@ejemplo.co',user_metadata:{role,full_name:'Demo'},app_metadata:{}};
- await c.addInitScript(([k,v])=>localStorage.setItem(k,v),['sb-prueba-auth-token',JSON.stringify({access_token:jwt(user.id),refresh_token:'r',expires_in:7200,expires_at:Math.floor(Date.now()/1000)+7200,token_type:'bearer',user})]);
+ if(!sinSesion) await c.addInitScript(([k,v])=>localStorage.setItem(k,v),['sb-prueba-auth-token',JSON.stringify({access_token:jwt(user.id),refresh_token:'r',expires_in:7200,expires_at:Math.floor(Date.now()/1000)+7200,token_type:'bearer',user})]);
  await c.addInitScript(()=>localStorage.setItem('amioriente-onboarding-storage',JSON.stringify({state:{seen:{'home:guest':'x','customer_dashboard:u-cliente':'x','store_dashboard:u-tienda':'x','delivery_dashboard:u-domiciliario':'x'}},version:3})));
  if(seed)await c.addInitScript(([k,v])=>localStorage.setItem(k,v),seed);
  const p=await c.newPage();p.on('pageerror',e=>console.log('  [pageerror]',name,String(e).slice(0,100)));
