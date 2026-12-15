@@ -61,7 +61,7 @@ const StoreCard = ({ store }) => (
       {store.logo_url ? (
         <img src={store.logo_url} alt={store.name} className="w-full h-full object-cover" />
       ) : (
-        <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} marcaReferencia tamano="h-14 w-14" />
+        <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} tamano="h-14 w-14" />
       )}
       <EstadoDeHorario horario={store.hours} />
       {store.star_rating && (

@@ -51,10 +51,10 @@ beforeEach(() => {
 });
 
 describe('registro del negocio: imagen opcional', () => {
-  it('explica que es opcional y que sin ella se muestra una imagen de referencia', () => {
+  it('explica que es opcional y que sin ella se muestra una ilustración por defecto', () => {
     montar();
     expect(screen.getByLabelText('Imagen de tu negocio (opcional)')).toBeTruthy();
-    expect(screen.getByText(/imagen de referencia de tu categoría/i)).toBeTruthy();
+    expect(screen.getByText(/ilustración por defecto de tu categoría/i)).toBeTruthy();
   });
 
   it('sin imagen no sube nada', async () => {

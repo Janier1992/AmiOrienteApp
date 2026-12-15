@@ -36,23 +36,18 @@ describe('ImagenDeCategoria', () => {
     expect(getByTestId('ilustracion')).toBeTruthy();
   });
 
-  it('la portada con foto conserva su nombre accesible y agrega un degradado para legibilidad', () => {
+  it('la portada de un negocio/producto/lugar sin foto nunca usa la foto de la categoría: solo la ilustración', () => {
     visual.foto = '/categorias/restaurante.webp';
-    const { getByRole, container } = render(<PortadaIlustrada categoria="Restaurante" etiqueta="Aja y Qué (sin foto)" />);
+    const { container, getByTestId, getByRole } = render(<PortadaIlustrada categoria="Restaurante" etiqueta="Aja y Qué (sin foto)" />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(getByTestId('ilustracion')).toBeTruthy();
     expect(getByRole('img', { name: 'Aja y Qué (sin foto)' })).toBeTruthy();
-    expect(container.querySelector('.bg-gradient-to-t')).toBeTruthy();
   });
 
-  it('la marca «Imagen de referencia» solo aparece si se pide y hay foto de categoría', () => {
+  it('ImagenDeCategoria con sinFoto ignora la foto', () => {
     visual.foto = '/categorias/restaurante.webp';
-    const con = render(<PortadaIlustrada categoria="Restaurante" marcaReferencia />);
-    expect(con.getByText('Imagen de referencia')).toBeTruthy();
-    con.unmount();
-    const sin = render(<PortadaIlustrada categoria="Restaurante" />);
-    expect(sin.queryByText('Imagen de referencia')).toBeNull();
-    sin.unmount();
-    visual.foto = null;
-    const sinFoto = render(<PortadaIlustrada categoria="Restaurante" marcaReferencia />);
-    expect(sinFoto.queryByText('Imagen de referencia')).toBeNull();
+    const { container, getByTestId } = render(<ImagenDeCategoria categoria="Restaurante" sinFoto />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(getByTestId('ilustracion')).toBeTruthy();
   });
 });
