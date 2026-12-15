@@ -5,38 +5,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import marinillaPhoto from '@/assets/marinilla.jpg';
 import { Helmet } from 'react-helmet';
 import {
-  Search, MapPin, Star, Utensils, ShoppingCart, Pill, Shirt,
-  Croissant, Sprout, Hotel, Store, Loader2, User, Truck, ArrowRight, BookOpen, PawPrint, LayoutGrid
+  Search, MapPin, Star, Store, Loader2, User, Truck, ArrowRight
 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { toast } from '@/components/ui/use-toast';
 import { customerService } from '@/services/customerService';
 import { SERVICE_CATEGORIES_LIST } from '@/data/sample-data';
+import { visualDeCategoria } from '@/config/categoriasVisuales';
+import PortadaIlustrada from '@/components/ilustraciones/PortadaIlustrada';
 
-// Mismo set de categorías que filtra StoresPage (stores.category real),
-// con un ícono por categoría para el grid del Home.
-const CATEGORY_ICON = {
-  'Restaurante': Utensils,
-  'Hotel': Hotel,
-  'Ropa': Shirt,
-  'Farmacia': Pill,
-  'Papelería': BookOpen,
-  'Panadería': Croissant,
-  'Supermercado': ShoppingCart,
-  'Cultivador': Sprout,
-  'Veterinaria': PawPrint,
-  'General': LayoutGrid,
-};
-
+// Mismo set de categorías que filtra StoresPage (stores.category real); el aspecto de cada una vive en
+// src/config/categoriasVisuales.js (ilustración propia y color).
 const CategoryTile = ({ name }) => {
-  const Icon = CATEGORY_ICON[name] || Store;
+  const { Ilustracion, tile } = visualDeCategoria(name);
   return (
     <Link
       to={`/servicios?categoria=${encodeURIComponent(name)}`}
-      className="flex flex-col items-center gap-2 group"
+      className="flex min-h-[44px] flex-col items-center gap-2 group"
     >
-      <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center transition-transform group-hover:-translate-y-0.5">
-        <Icon className="h-6 w-6 text-primary" />
+      <div className={`h-16 w-16 rounded-2xl ${tile} flex items-center justify-center shadow-sm ring-1 ring-black/5 transition-transform group-hover:-translate-y-0.5 group-active:scale-95`}>
+        <Ilustracion className="h-11 w-11" />
       </div>
       <span className="text-xs font-medium text-foreground text-center leading-tight">{name}</span>
     </Link>
@@ -52,9 +40,7 @@ const StoreCard = ({ store }) => (
       {store.logo_url ? (
         <img src={store.logo_url} alt={store.name} className="w-full h-full object-cover" />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-primary/10">
-          <Store className="h-7 w-7 text-primary/50" />
-        </div>
+        <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} tamano="h-14 w-14" />
       )}
       {store.star_rating && (
         <span className="absolute bottom-2 left-2 bg-white rounded-full px-2 py-0.5 text-[11px] font-bold text-amber-600 flex items-center gap-1">

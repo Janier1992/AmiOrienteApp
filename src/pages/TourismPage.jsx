@@ -1,8 +1,9 @@
 
-import imagenSinFoto from '@/assets/placeholder.svg';
+import PortadaIlustrada from '@/components/ilustraciones/PortadaIlustrada';
+import { visualDeCategoria } from '@/config/categoriasVisuales';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet';
-import { Map as MapIcon, Hotel, Utensils, Landmark, Mountain, Star, Search, Loader2, MapPin } from 'lucide-react';
+import { Map as MapIcon, Star, Search, Loader2, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -14,14 +15,6 @@ import marinillaPhoto from '@/assets/marinilla.jpg';
 import TourismSpotModal from '@/components/tourism/TourismSpotModal';
 import { urlMapaEstatico } from '@/lib/maps/config';
 
-const categoryIcons = {
-  'Hoteles': Hotel,
-  'Restaurantes': Utensils,
-  'Sitios de Interés': Landmark,
-  'Naturaleza': Mountain,
-  'Actividades': Star,
-};
-
 /**
  * Foto del lugar. Orden: foto real cargada → mapa de su ubicación (si hay MapTiler) → fondo neutro.
  * Si una imagen falla, pasa sola a la siguiente opción.
@@ -32,11 +25,14 @@ const FotoDelLugar = ({ spot }) => {
     if (spot.image_urls?.[0]) lista.push({ src: spot.image_urls[0], mapa: false });
     const mapa = urlMapaEstatico(spot.latitude, spot.longitude);
     if (mapa) lista.push({ src: mapa, mapa: true });
-    lista.push({ src: imagenSinFoto, mapa: false });
+    lista.push({ src: null, mapa: false, ilustrada: true }); // sin foto ni mapa: portada ilustrada de la categoría
     return lista;
   }, [spot.image_urls, spot.latitude, spot.longitude]);
   const [i, setI] = React.useState(0);
   const actual = opciones[Math.min(i, opciones.length - 1)];
+  if (actual.ilustrada) {
+    return <PortadaIlustrada categoria={spot.category_name} etiqueta={`${spot.name} (sin foto)`} tamano="h-24 w-24" className="absolute inset-0 group-hover:scale-105 transition-transform duration-500" />;
+  }
   return (
     <>
       <img
@@ -246,7 +242,7 @@ const TourismPage = () => {
                 Todos
               </Button>
               {categories.map((cat, idx) => {
-                const Icon = categoryIcons[cat.name] || MapIcon;
+                const { Ilustracion: Icon } = visualDeCategoria(cat.name);
                 return (
                   <Button 
                     key={cat.id || idx} 
@@ -254,7 +250,7 @@ const TourismPage = () => {
                     className={`rounded-full shadow-lg border-0 transition-all ${selectedCategory === cat.name ? 'bg-primary hover:bg-primary/90 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`}
                     onClick={() => setSelectedCategory(cat.name)}
                   >
-                    <Icon className="h-4 w-4 mr-2" />
+                    <Icon className="h-6 w-6 mr-2" />
                     {cat.name}
                   </Button>
                 );

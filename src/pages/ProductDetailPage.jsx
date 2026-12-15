@@ -1,5 +1,5 @@
 
-import imagenSinFoto from '@/assets/placeholder.svg';
+import PortadaIlustrada from '@/components/ilustraciones/PortadaIlustrada';
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import WishlistButton from '@/components/shared/WishlistButton';
@@ -27,7 +27,7 @@ const ProductDetailPage = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('products')
-        .select('*, stores(id, name)')
+        .select('*, stores(id, name, service_categories(name))')
         .eq('id', id)
         .single();
 
@@ -81,11 +81,17 @@ const ProductDetailPage = () => {
 
         <div className="grid md:grid-cols-2 gap-8">
           <Card className="overflow-hidden">
-            <img
-              src={product.image_url || imagenSinFoto}
-              alt={product.name}
-              className="w-full h-80 object-cover"
-            />
+            {product.image_url ? (
+              <img
+                src={product.image_url}
+                alt={product.name}
+                className="w-full h-80 object-cover"
+              />
+            ) : (
+              <div className="h-80 w-full">
+                <PortadaIlustrada categoria={product.stores?.service_categories?.name || product.category} etiqueta={`${product.name} (sin foto)`} tamano="h-32 w-32" />
+              </div>
+            )}
           </Card>
 
           <div className="space-y-4">
