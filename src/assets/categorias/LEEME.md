@@ -13,5 +13,6 @@ Recomendaciones:
 - Fotos propias o con permiso/licencia libre del autor (guardar el permiso). No usar imágenes tomadas de internet sin licencia.
 
 ## Estado actual
-Con foto: `hotel`, `restaurante`, `general`, `cultivador`, `supermercado`, `panaderia`, `farmacia` (recortadas 1:1, 640 px, WebP ≤ 80 KB).
-Siguen con ilustración: `ropa`, `papeleria`, `veterinaria`, `sitio`, `naturaleza`.
+Con foto: `hotel`, `restaurante`, `general`, `cultivador`, `supermercado`, `panaderia`, `farmacia`, `ropa`, `papeleria`, `veterinaria` (recortadas 1:1, 640 px, WebP ≤ 80 KB).
+Siguen con ilustración: `sitio`, `naturaleza` (turismo).
+Las fotos solo se usan en las baldosas de categoría del Home; los negocios sin imagen propia muestran la ilustración por defecto.
