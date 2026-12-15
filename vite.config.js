@@ -17,7 +17,7 @@ export default defineConfig({
 		VitePWA({
 			registerType: 'autoUpdate',
 			injectRegister: 'auto',
-			includeAssets: ['logo.png'], // Include the logo
+			includeAssets: ['logo.png', 'icons/*.png'], // Logo e iconos de la app instalada
 			manifest: {
 				name: 'AmiOriente - Servicios', // Shorter name
 				short_name: 'AmiOriente',
@@ -31,24 +31,11 @@ export default defineConfig({
 				start_url: '/',
 				categories: ['shopping', 'food', 'travel', 'lifestyle'],
 				icons: [
-					{
-						src: '/logo.png',
-						sizes: '192x192',
-						type: 'image/png',
-						purpose: 'any'
-					},
-					{
-						src: '/logo.png',
-						sizes: '512x512',
-						type: 'image/png',
-						purpose: 'any maskable'
-					},
-					{
-						src: '/logo.png',
-						sizes: '180x180',
-						type: 'image/png',
-						purpose: 'any'
-					}
+					{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+					{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+					// Con margen propio: Android recorta el icono en círculo o cuadrado redondeado.
+					{ src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+					{ src: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' }
 				]
 			},
 			workbox: {
