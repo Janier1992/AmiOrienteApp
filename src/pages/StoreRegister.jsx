@@ -14,6 +14,7 @@ import { LEGAL_VERSION } from '@/config/legal';
 import { Loader2, Home } from 'lucide-react';
 import { buildAuthRedirectUrl, isExistingUserResponse } from '@/lib/authRoutes';
 import { getPasswordError, PASSWORD_HINT } from '@/lib/passwordPolicy';
+import { validarImagen, subirImagenPublica, rutaDeImagen } from '@/lib/imageUpload';
 
 const StoreRegister = () => {
   const [email, setEmail] = useState('');
@@ -22,9 +23,46 @@ const StoreRegister = () => {
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [imagenFile, setImagenFile] = useState(null);
+  const [imagenPreview, setImagenPreview] = useState(null);
   const navigate = useNavigate();
   const { signUp, user } = useAuth();
   const location = useLocation();
+
+  // Vista previa de la imagen elegida (se libera al cambiarla o al salir).
+  useEffect(() => {
+    if (!imagenFile) { setImagenPreview(null); return undefined; }
+    const url = URL.createObjectURL(imagenFile);
+    setImagenPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imagenFile]);
+
+  const handleImagenChange = (e) => {
+    const archivo = e.target.files?.[0] || null;
+    if (!archivo) { setImagenFile(null); return; }
+    const mensaje = validarImagen(archivo);
+    if (mensaje) {
+      toast({ title: 'Imagen no válida', description: mensaje, variant: 'destructive' });
+      e.target.value = '';
+      setImagenFile(null);
+      return;
+    }
+    setImagenFile(archivo);
+  };
+
+  // Sube la imagen elegida a la carpeta del negocio recién creado (solo se puede con sesión abierta).
+  // Si algo falla no se bloquea el registro: la imagen se agrega luego en Configuración.
+  const subirImagenDelNegocio = async (userId) => {
+    try {
+      const { data: tienda } = await supabase.from('stores').select('id').eq('owner_id', userId).maybeSingle();
+      if (!tienda?.id) throw new Error('El negocio aún no está listo.');
+      const url = await subirImagenPublica(supabase, imagenFile, rutaDeImagen(tienda.id, imagenFile.name, 'logos'));
+      const { error } = await supabase.from('stores').update({ logo_url: url }).eq('id', tienda.id);
+      if (error) throw error;
+    } catch (err) {
+      toast({ title: 'Negocio creado sin imagen', description: 'No se pudo subir la imagen. Agrégala después en Configuración.' });
+    }
+  };
 
   // If user is already logged in, redirect them to dashboard to prevent "User already exists" errors
   // from accidental re-registration attempts.
@@ -127,13 +165,16 @@ const StoreRegister = () => {
       } else if (newUser) {
         if (session) {
           // Confirmación por correo desactivada: ya hay sesión, ir al panel.
+          if (imagenFile) await subirImagenDelNegocio(newUser.id);
           toast({ title: "Registro Exitoso", description: "¡Bienvenido a AmiOriente!" });
           navigate('/tienda/dashboard');
         } else {
           // Sin sesión el panel redirigiría al login sin explicación.
           toast({
             title: "Registro Exitoso",
-            description: "Hemos enviado un correo de confirmación. Actívalo para ingresar a tu panel.",
+            description: imagenFile
+              ? "Hemos enviado un correo de confirmación. Actívalo para ingresar y agrega la imagen de tu negocio en Configuración."
+              : "Hemos enviado un correo de confirmación. Actívalo para ingresar a tu panel.",
           });
           navigate('/auth/confirm');
         }
@@ -209,6 +250,16 @@ const StoreRegister = () => {
                 className="mt-1"
               />
               <p className="mt-1 text-xs text-muted-foreground">Al entrar a tu panel, en «Configuración» marcarás el punto exacto de tu negocio en el mapa.</p>
+            </div>
+            <div>
+              <Label htmlFor="imagen-negocio">Imagen de tu negocio (opcional)</Label>
+              <div className="mt-1 flex items-center gap-3">
+                {imagenPreview && <img src={imagenPreview} alt="Vista previa de la imagen de tu negocio" className="h-16 w-16 rounded-lg border object-cover" />}
+                <Input id="imagen-negocio" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImagenChange} />
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Una foto de tu local o tu logo. Si no la agregas, mostraremos una imagen de referencia de tu categoría y podrás cambiarla cuando quieras en «Configuración».
+              </p>
             </div>
             <div>
               <Label htmlFor="email">Email</Label>

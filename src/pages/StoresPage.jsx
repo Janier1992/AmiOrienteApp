@@ -33,7 +33,7 @@ const StoreCard = ({ store }) => (
             className="w-full h-full object-cover"
           />
         ) : (
-          <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} tamano="h-24 w-24" />
+          <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} marcaReferencia tamano="h-24 w-24" />
         )}
         {(store.star_rating || store.rating) && (
           <span className="absolute bottom-2 left-2 bg-white rounded-full px-2 py-0.5 text-[11px] font-bold text-amber-600 flex items-center gap-1 shadow-sm">
