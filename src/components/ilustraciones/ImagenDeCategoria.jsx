@@ -4,12 +4,12 @@ import { cn } from '@/lib/utils';
 
 /**
  * Imagen de una categoría: foto real si existe en `src/assets/categorias/` (ver LEEME.md allí) y, si no hay
- * foto o falla al cargar, su ilustración. Es decorativa (el texto ya nombra la categoría).
+ * foto o falla al cargar, su ilustración. Con `sinFoto` siempre usa la ilustración. Es decorativa (el texto ya nombra la categoría).
  */
-const ImagenDeCategoria = ({ categoria, className, ilustracionClassName = 'h-11 w-11' }) => {
+const ImagenDeCategoria = ({ categoria, className, ilustracionClassName = 'h-11 w-11', sinFoto = false }) => {
   const { foto, Ilustracion } = visualDeCategoria(categoria);
   const [fallo, setFallo] = React.useState(false);
-  if (foto && !fallo) {
+  if (foto && !fallo && !sinFoto) {
     return (
       <img
         src={foto}

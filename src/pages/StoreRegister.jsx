@@ -258,7 +258,7 @@ const StoreRegister = () => {
                 <Input id="imagen-negocio" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImagenChange} />
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Una foto de tu local o tu logo. Si no la agregas, mostraremos una imagen de referencia de tu categoría y podrás cambiarla cuando quieras en «Configuración».
+                Una foto de tu local o tu logo. Si no la agregas, mostraremos una ilustración por defecto de tu categoría y podrás agregar tu imagen cuando quieras en «Configuración».
               </p>
             </div>
             <div>
