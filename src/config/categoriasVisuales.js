@@ -1,5 +1,12 @@
 import { ILUSTRACIONES } from '@/components/ilustraciones/Ilustraciones';
 
+// Fotos reales opcionales: cualquier archivo `src/assets/categorias/<clave>.(webp|jpg|jpeg|png)` se detecta solo.
+// Vite las empaqueta con nombre único; sin archivos, el resultado es {} y se usa la ilustración.
+const FOTOS = import.meta.glob('/src/assets/categorias/*.{webp,jpg,jpeg,png}', { eager: true, as: 'url' });
+const FOTO_POR_CLAVE = Object.fromEntries(
+  Object.entries(FOTOS).map(([ruta, url]) => [ruta.split('/').pop().replace(/\.[^.]+$/, ''), url])
+);
+
 /**
  * Aspecto de cada categoría (ilustración + colores). Única fuente para el Home, el directorio de servicios,
  * productos y turismo: así una categoría se ve igual en todas partes.
@@ -45,8 +52,8 @@ export const claveVisual = (categoria) => {
   return regla ? regla[0] : 'general';
 };
 
-/** { clave, Ilustracion, nombre, tile, portada } de la categoría indicada. */
+/** { clave, Ilustracion, foto, nombre, tile, portada } de la categoría indicada (foto: url o null). */
 export const visualDeCategoria = (categoria) => {
   const clave = claveVisual(categoria);
-  return { clave, Ilustracion: ILUSTRACIONES[clave], ...VISUALES[clave] };
+  return { clave, Ilustracion: ILUSTRACIONES[clave], foto: FOTO_POR_CLAVE[clave] || null, ...VISUALES[clave] };
 };

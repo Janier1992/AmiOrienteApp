@@ -12,24 +12,45 @@ import { toast } from '@/components/ui/use-toast';
 import { customerService } from '@/services/customerService';
 import { SERVICE_CATEGORIES_LIST } from '@/data/sample-data';
 import { visualDeCategoria } from '@/config/categoriasVisuales';
+import ImagenDeCategoria from '@/components/ilustraciones/ImagenDeCategoria';
+import { estadoDeHorario } from '@/lib/horarioDeAtencion';
 import PortadaIlustrada from '@/components/ilustraciones/PortadaIlustrada';
 
 // Mismo set de categorías que filtra StoresPage (stores.category real); el aspecto de cada una vive en
 // src/config/categoriasVisuales.js (ilustración propia y color).
 const CategoryTile = ({ name }) => {
-  const { Ilustracion, tile } = visualDeCategoria(name);
+  const { tile, foto } = visualDeCategoria(name);
   return (
     <Link
       to={`/servicios?categoria=${encodeURIComponent(name)}`}
       className="flex min-h-[44px] flex-col items-center gap-2 group"
     >
-      <div className={`h-16 w-16 rounded-2xl ${tile} flex items-center justify-center shadow-sm ring-1 ring-black/5 transition-transform group-hover:-translate-y-0.5 group-active:scale-95`}>
-        <Ilustracion className="h-11 w-11" />
+      <div className={`h-16 w-16 overflow-hidden rounded-2xl ${tile} flex items-center justify-center shadow-md ring-1 ring-black/5 transition-transform group-hover:-translate-y-0.5 group-active:scale-95 ${foto ? '' : 'bg-gradient-to-b from-white/50 to-transparent'}`}>
+        <ImagenDeCategoria categoria={name} ilustracionClassName="h-12 w-12 drop-shadow-sm" />
       </div>
       <span className="text-xs font-medium text-foreground text-center leading-tight">{name}</span>
     </Link>
   );
 };
+
+const EstadoDeHorario = ({ horario }) => {
+  const estado = estadoDeHorario(horario);
+  if (!estado) return null; // solo se muestra cuando el horario permite saberlo con certeza
+  const abierto = estado === 'abierto';
+  return (
+    <span className={`absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-sm ${abierto ? 'bg-green-600 text-white' : 'bg-slate-700/90 text-white'}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${abierto ? 'bg-green-200' : 'bg-slate-300'}`} aria-hidden="true" />
+      {abierto ? 'Abierto' : 'Cerrado'}
+    </span>
+  );
+};
+
+const TarjetaEsqueleto = () => (
+  <div className="flex-shrink-0 w-44 rounded-2xl border border-border bg-card overflow-hidden animate-pulse" aria-hidden="true">
+    <div className="h-24 bg-muted" />
+    <div className="p-3 space-y-2"><div className="h-3 w-3/4 rounded bg-muted" /><div className="h-2.5 w-1/2 rounded bg-muted" /></div>
+  </div>
+);
 
 const StoreCard = ({ store }) => (
   <Link
@@ -42,6 +63,7 @@ const StoreCard = ({ store }) => (
       ) : (
         <PortadaIlustrada categoria={store.category} etiqueta={`${store.name} (sin foto)`} tamano="h-14 w-14" />
       )}
+      <EstadoDeHorario horario={store.hours} />
       {store.star_rating && (
         <span className="absolute bottom-2 left-2 bg-white rounded-full px-2 py-0.5 text-[11px] font-bold text-amber-600 flex items-center gap-1">
           <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
@@ -254,8 +276,8 @@ const HomePage = () => {
               <Link to="/servicios" className="inline-flex min-h-[44px] items-center px-2 -mr-2 text-sm font-semibold text-primary">Ver todo</Link>
             </div>
             {loadingStores ? (
-              <div className="flex items-center justify-center py-10 text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin mr-2" /> Cargando negocios...
+              <div className="flex gap-3 overflow-hidden" role="status" aria-label="Cargando negocios">
+                {[0, 1, 2].map((i) => <TarjetaEsqueleto key={i} />)}
               </div>
             ) : nearbyStores.length === 0 ? (
               <p className="text-sm text-muted-foreground py-6 text-center border border-dashed rounded-xl">

@@ -71,3 +71,9 @@ describe('barra de navegación inferior', () => {
     container.querySelectorAll('nav svg').forEach((s) => expect(s.getAttribute('aria-hidden')).toBe('true'));
   });
 });
+
+describe('foto real opcional por categoría', () => {
+  it('sin archivos en src/assets/categorias, ninguna categoría trae foto (se usa la ilustración)', () => {
+    SERVICE_CATEGORIES_LIST.forEach((c) => expect(visualDeCategoria(c).foto).toBeNull());
+  });
+});
