@@ -16,8 +16,10 @@ const TourismSpotModal = ({ spot, isOpen, onClose }) => {
 
   if (!spot) return null;
 
-  // Default to Marinilla coordinates if none provided
-  const position = [spot.latitude || 6.17, spot.longitude || -75.33];
+  // El mapa solo se dibuja con coordenadas reales: sin ellas el marcador quedaría en un punto inventado.
+  const tieneCoordenadas = Number.isFinite(Number(spot.latitude)) && Number.isFinite(Number(spot.longitude))
+    && spot.latitude !== null && spot.longitude !== null && spot.latitude !== '' && spot.longitude !== '';
+  const position = tieneCoordenadas ? [Number(spot.latitude), Number(spot.longitude)] : null;
   const isHotel = spot.category_name === 'Hoteles';
   const isRestaurant = spot.category_name === 'Restaurantes';
   const whatsappUrl = buildWhatsAppUrl(spot.contact_phone, `Hola ${spot.name}, quiero hacer un pedido. Enviado desde AmiOriente.`);
@@ -132,14 +134,20 @@ const TourismSpotModal = ({ spot, isOpen, onClose }) => {
           {!actionMode && (
             <div className="mt-auto pt-4 border-t">
               <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Ubicación</p>
-              <div className="h-48 w-full rounded-lg overflow-hidden border bg-slate-100 relative z-0">
-                <MapContainer center={position} zoom={15} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
-                  <MapTileLayer />
-                  <Marker position={position}>
-                    <Popup>{spot.name}</Popup>
-                  </Marker>
-                </MapContainer>
-              </div>
+              {position ? (
+                <div className="h-48 w-full rounded-lg overflow-hidden border bg-slate-100 relative z-0">
+                  <MapContainer center={position} zoom={15} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
+                    <MapTileLayer />
+                    <Marker position={position}>
+                      <Popup>{spot.name}</Popup>
+                    </Marker>
+                  </MapContainer>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {spot.address ? `${spot.address}. ` : ''}Toca «Ver ubicación en Google Maps» para ver cómo llegar.
+                </p>
+              )}
             </div>
           )}
         </div>

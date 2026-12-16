@@ -241,7 +241,7 @@ const TourismPage = () => {
               >
                 Todos
               </Button>
-              {categories.map((cat, idx) => {
+              {categories.filter((cat) => spots.some((s) => s.category_name === cat.name)).map((cat, idx) => {
                 const { Ilustracion: Icon } = visualDeCategoria(cat.name);
                 return (
                   <Button 

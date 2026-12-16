@@ -142,6 +142,11 @@ FROM (
         (to_regprocedure('public.complete_delivery(uuid)') IS NULL
          OR NOT has_function_privilege('authenticated', to_regprocedure('public.complete_delivery(uuid)'), 'EXECUTE'))
         AND (to_regprocedure('public.get_store_stats(uuid)') IS NULL
-             OR (SELECT proconfig IS NOT NULL FROM pg_proc WHERE oid = to_regprocedure('public.get_store_stats(uuid)'))))
+             OR (SELECT proconfig IS NOT NULL FROM pg_proc WHERE oid = to_regprocedure('public.get_store_stats(uuid)')))),
+    (30, '20261035_tourism_refresh (Turismo: lugares reales de Marinilla y el Oriente, sin duplicados ni datos de ejemplo)',
+        (SELECT count(*) FROM public.tourism_spots) >= 16
+        AND NOT EXISTS (SELECT 1 FROM public.tourism_spots GROUP BY lower(name) HAVING count(*) > 1)
+        AND EXISTS (SELECT 1 FROM public.tourism_spots WHERE name = 'Capilla de Jesús Nazareno')
+        AND NOT EXISTS (SELECT 1 FROM public.tourism_spots WHERE image_urls[1] LIKE '%unsplash.com%'))
 ) AS t(orden, migracion, aplicada)
 ORDER BY orden;
