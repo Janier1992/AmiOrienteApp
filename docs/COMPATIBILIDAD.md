@@ -41,3 +41,10 @@ Con `viewport-fit=cover` la app ocupa toda la pantalla, también bajo la hora/ba
 - La cabecera (`SiteHeader`) suma `env(safe-area-inset-top)` y la barra inferior (`BottomNavBar`) suma `env(safe-area-inset-bottom)`; el contenido deja ese espacio extra.
 - El color de la barra de estado (`theme-color`) cambia con el tema (blanco/oscuro) para no mostrar una franja de otro color (`ThemeContext.aplicarColorBarraEstado`).
 - Qué probar en el iPhone: Safari y la app instalada en pantalla de inicio, modo claro y oscuro: la hora no queda sobre la cabecera, la barra inferior no toca el indicador de inicio y no hay franja verde arriba.
+
+## Cómo llegan las versiones nuevas al celular
+
+- Cada despliegue en Vercel publica un service worker nuevo. La app lo busca al abrirse, al volver a primer plano (máximo una vez cada 5 minutos), al recuperar la red y cada 30 minutos con la app visible (`src/lib/actualizacionDeVersion.js`).
+- Cuando el service worker nuevo toma el control, la app se **recarga sola** si la persona no está escribiendo ni en checkout, pago o registro; en esos casos aparece el aviso «Hay una versión nueva de AmiOriente» con el botón «Actualizar». El carrito y la sesión se conservan.
+- Los celulares suspenden los temporizadores en segundo plano: la comprobación importante es la de **volver a la app**. Puede tardar unos minutos en verse un cambio recién desplegado.
+- Si un teléfono no se actualiza: cerrar la app desde las apps recientes y abrirla dos veces; si sigue igual, borrar la caché y los datos del sitio (se vuelve a iniciar sesión) o reinstalar la app. El primer despliegue que trae esta función todavía requiere esa doble apertura una vez.
