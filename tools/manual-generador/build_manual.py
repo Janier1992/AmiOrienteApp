@@ -359,7 +359,7 @@ add(cap('05', 'Parte B · Paso 0', 'Antes de que llegue el primer pedido',
 add(cap('06', 'Parte B · Paso 1', 'El cliente compra',
         'El cliente explora, arma su carrito y confirma. Todo el recorrido toma menos de dos minutos.') + R_CLI + '''
 <h3>Explorar (sin necesidad de cuenta)</h3>
-<p>En <b>Inicio</b> el cliente escribe lo que necesita («hamburguesa», «droguería») o toca una categoría. También puede ver el <b>directorio de Servicios</b>, todos los <b>Productos</b> o el <b>Turismo</b> de la región.</p>''' + fig('home', 'Inicio: buscador, categorías de negocios y la imagen de Marinilla como fondo.', '150mm') + '''
+<p>En <b>Inicio</b> el cliente escribe lo que necesita («hamburguesa», «droguería») o toca una categoría. También puede ver el <b>directorio de Servicios</b>, todos los <b>Productos</b> o el <b>Turismo</b> de la región.</p>''' + fig('home', 'Inicio: buscador, categorías de negocios (con su foto) y la imagen de Marinilla como fondo.', '150mm') + '''
 <h3>Armar el carrito y finalizar la compra</h3>''' + pasos([
     'Añade productos con el botón verde de cada uno. El carrito flotante muestra cuántos llevas. Puedes mezclar productos de varios negocios.',
     'Abre el carrito y pulsa <b>finalizar compra</b>. Si aún no tienes cuenta, la app te lleva a <b>crearla (registro)</b> y, al terminar, vuelves directo al pago con tu carrito intacto.',
@@ -513,7 +513,8 @@ add('<section class="cap" style="break-before:auto">' + '''<h3>Mi cuenta: el men
 
 add(cap('13', 'Parte C · Guía de cada pantalla', 'Negocio', 'Todo lo que necesitas para vender: productos, pedidos en vivo, caja, equipo y las herramientas propias de tu tipo de negocio.') + '''
 <h3>Registro y tipo de negocio</h3>
-<p>Al registrar el negocio se elige su tipo. A partir de esa elección el panel cambia los nombres (por ejemplo, «Platos» en un restaurante o «Medicamentos» en una farmacia) y muestra solo las herramientas que ese negocio necesita. El negocio queda activo al registrarse; el administrador puede suspenderlo si es necesario.</p>''' + fig('registro-negocio', 'Registro de negocio: se elige primero el tipo de negocio.', '150mm') + tabla(['Tipo de negocio', 'Cómo llama a sus cosas', 'Herramientas propias'], [
+<p>Al registrar el negocio se elige su tipo. A partir de esa elección el panel cambia los nombres (por ejemplo, «Platos» en un restaurante o «Medicamentos» en una farmacia) y muestra solo las herramientas que ese negocio necesita. El negocio queda activo al registrarse; el administrador puede suspenderlo si es necesario.</p>
+<p><b>Imagen opcional:</b> al registrarse se puede elegir una foto o el logo; si no, se usa una ilustración por defecto y se sube después en <b>Configuración</b>.</p>''' + fig('registro-negocio', 'Registro de negocio: se elige primero el tipo de negocio.', '150mm') + tabla(['Tipo de negocio', 'Cómo llama a sus cosas', 'Herramientas propias'], [
     ['Restaurante', 'Platos, comandas, ingredientes', 'Mesas, menú digital, mantenimiento de cocina, punto de venta'],
     ['Farmacia / Droguería', 'Medicamentos, stock', 'Ficha de medicamento, inventario rápido, punto de venta'],
     ['Mercado / Supermercado', 'Productos, stock', 'Catálogo, inventario rápido, punto de venta'],

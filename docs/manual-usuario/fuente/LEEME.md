@@ -13,3 +13,6 @@
 La portada de cada manual incrusta el logo de la app (`public/logo.svg`) en lugar de la letra «A» provisional.
 Las capturas con encabezado del sitio (`home`, `directorio`, `productos`, `turismo`, `precios`, `confirmacion`, `admin`)
 se regeneraron con el logo nuevo y la interfaz vigente (la de tarifas ahora muestra «Todo es por comisión · 12 %»).
+
+## Capturas con las fotos de categoría (diciembre 2026)
+`home`, `directorio`, `productos` y `turismo` se regeneraron con la interfaz vigente: baldosas de categoría con foto en Inicio y portadas con la ilustración por defecto para negocios y productos sin imagen propia. El capítulo del negocio menciona la imagen opcional del registro. Se regeneraron los 5 PDF (completo v5 y los 4 por perfil v3); las páginas siguen en 41/16/15/14/19.
