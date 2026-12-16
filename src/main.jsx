@@ -10,10 +10,23 @@ import { iniciarRegistroDeErrores } from '@/lib/errorReporter';
 import { limpiarCachesDeDatos } from '@/lib/limpiarCaches';
 import { leerRetornoDePago } from '@/lib/pagosEnLinea';
 import { recargarUnaVez } from '@/lib/recargaPorVersion';
+import { iniciarActualizacionDeVersion } from '@/lib/actualizacionDeVersion';
+import { toast } from '@/components/ui/use-toast';
+import { ToastAction } from '@/components/ui/toast';
 import './index.css';
 
-// Service worker registration is handled automatically by vite-plugin-pwa
-// (injectRegister: 'auto' in vite.config.js) — no manual registration needed.
+// El registro del service worker lo inyecta vite-plugin-pwa (injectRegister: 'auto'); aquí solo se busca y se
+// aplica la versión nueva cuando la persona vuelve a la app (ver src/lib/actualizacionDeVersion.js).
+if (import.meta.env.PROD) {
+  iniciarActualizacionDeVersion({
+    notificar: ({ alActualizar }) => toast({
+      title: 'Hay una versión nueva de AmiOriente',
+      description: 'Actualiza cuando termines lo que estás haciendo.',
+      duration: 600000,
+      action: <ToastAction altText="Actualizar la app ahora" onClick={alActualizar}>Actualizar</ToastAction>,
+    }),
+  });
+}
 
 // Retorno de Wompi: si la aplicación se abrió en /pago-resultado.html (en vez de la página estática),
 // se entra a la pantalla de resultado conservando el pedido y la transacción.
