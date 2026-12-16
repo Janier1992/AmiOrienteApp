@@ -16,3 +16,6 @@ se regeneraron con el logo nuevo y la interfaz vigente (la de tarifas ahora mues
 
 ## Capturas con las fotos de categoría (diciembre 2026)
 `home`, `directorio`, `productos` y `turismo` se regeneraron con la interfaz vigente: baldosas de categoría con foto en Inicio y portadas con la ilustración por defecto para negocios y productos sin imagen propia. El capítulo del negocio menciona la imagen opcional del registro. Se regeneraron los 5 PDF (completo v5 y los 4 por perfil v3); las páginas siguen en 41/16/15/14/19.
+
+## Captura de Turismo (diciembre 2026)
+`img/turismo.jpg` se regeneró con los lugares reales de Marinilla y el Oriente (datos de demostración sin fotos externas: se ven las ilustraciones de respaldo). Hoy ningún manual la incluye; queda lista para cuando se agregue una pantalla de Turismo. `tools/manual-capturas/capturas.cjs` (`p-turismo`) trae la lista de lugares y categorías de demostración.
