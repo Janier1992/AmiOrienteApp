@@ -78,7 +78,7 @@ describe('foto real opcional por categoría', () => {
       const { foto } = visualDeCategoria(c);
       expect(foto === null || typeof foto === 'string').toBe(true);
     });
-    expect(visualDeCategoria('Ropa').foto).toBeNull();
+    expect(visualDeCategoria('Turismo sitio de interés').foto).toBeNull();
     expect(visualDeCategoria('Restaurante').foto).toMatch(/restaurante/);
   });
 });
