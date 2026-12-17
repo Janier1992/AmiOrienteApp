@@ -4,8 +4,11 @@ Qué hacer antes de llevar AmiOriente a campo, cómo recorrerla con cuentas real
 revisar cada día mientras dura el piloto. Complementa `docs/ESTADO_DEL_PROYECTO.md`
 (qué funciona) y el plan de implementación (fases 0 a 5).
 
-Alcance del piloto: 3 a 5 negocios conocidos, sus domiciliarios y clientes invitados,
-con pago en efectivo o transferencia (todavía no hay pasarela en línea).
+Alcance del piloto: unos pocos negocios conocidos, sus domiciliarios y clientes invitados, con pago
+en efectivo. El pago en línea con Wompi y los avisos con la pantalla apagada se ofrecen solo después
+de probarlos (ver `docs/CHECKLIST_PILOTO_2026-12.md`, puntos A4 y A5).
+
+> **Lista corta y actualizada de lo que falta antes de invitar a nadie:** `docs/CHECKLIST_PILOTO_2026-12.md`.
 
 ---
 
@@ -41,7 +44,7 @@ con pago en efectivo o transferencia (todavía no hay pasarela en línea).
    `20261015_order_chat.sql` y `20261018_client_error_log.sql`: así quedan programados
    los borrados automáticos de chats y errores a los 30 días. La última fila del verificador
    (pg_cron) debe salir en `true`.
-5. Vuelve a ejecutar el verificador: las 25 filas deben salir en `true`.
+5. Vuelve a ejecutar el verificador: las 30 filas deben salir en `true`.
 
 > Las pruebas de `tools/db-test/` usan una base de prueba con datos inventados. **No**
 > se ejecutan en el Supabase real: borran y crean registros de prueba.
@@ -119,7 +122,7 @@ Marca cada paso; si algo falla, revisa «Errores de la app» en el panel del adm
 **Administrador**
 - [ ] Entrar a `/#/admin`: ver negocios, declaraciones de domiciliarios, soporte, reportes del chat y errores de la app.
 - [ ] Resolver el reporte de prueba con una nota.
-- [ ] Cambiar el plan de un negocio.
+- [ ] Suspender y reactivar un negocio, y cambiar los módulos que ve (ya no hay planes: todo es por comisión del 12 %).
 
 **Ensayo tras la auditoría integral (versión de diciembre)** — hazlo una vez más, completo, antes de invitar a nadie
 - [ ] Cliente: pide con dirección completa y **«Usar mi ubicación actual»**; el total mostrado coincide con el del pedido.
