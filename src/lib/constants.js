@@ -222,9 +222,14 @@ export const DEFAULT_CACHE_DURATION = 120000;
 export const NETWORK_TIMEOUT = 15000;
 
 /**
- * Intervalo de actualización de ubicación del domiciliario (30 segundos).
+ * Intervalo de «latido» de la ubicación del domiciliario: aunque esté quieto, se renueva su posición
+ * cada 60 segundos para que el cliente sepa que sigue conectado.
  */
-export const LOCATION_UPDATE_INTERVAL = 30000;
+export const LOCATION_UPDATE_INTERVAL = 60000;
+
+/** Mientras el domiciliario se mueve: como mínimo cada 8 segundos y al recorrer al menos 15 metros. */
+export const LOCATION_MIN_INTERVAL_MS = 8000;
+export const LOCATION_MIN_DISTANCE_M = 15;
 
 // =============================================================================
 // CONFIGURACIÓN DE UI
