@@ -5,7 +5,10 @@
  * cambiar de proveedor (MapTiler hoy, un servidor propio en el VPS mañana) no toque las pantallas.
  *
  * Variables de entorno (se definen en Vercel / .env, ver .env.example):
- *  - VITE_MAP_PROVIDER: 'maptiler' | 'osm'. Si no se define, se usa MapTiler cuando hay llave y OSM si no.
+ *  - VITE_MAP_PROVIDER: 'maptiler' | 'osm' | 'google'. Si no se define, se usa MapTiler cuando hay llave y OSM si no.
+ *    Con 'google' (y VITE_GOOGLE_MAPS_KEY) las pantallas ya migradas usan Google Maps; las demás siguen con MapTiler/OSM.
+ *  - VITE_GOOGLE_MAPS_KEY: llave de Google Maps Platform. Es pública en el navegador: restríngela por sitio web y por API
+ *    en Google Cloud. VITE_GOOGLE_MAP_ID: identificador de mapa (Map ID) de Google; sin él se usa «DEMO_MAP_ID» (solo pruebas).
  *  - VITE_MAPTILER_KEY: llave de MapTiler. Es pública en el navegador: restríngela por dominio en el panel de MapTiler.
  *  - VITE_MAPTILER_STYLE: estilo del mapa (por defecto 'streets-v2').
  *  - VITE_MAP_TILES_URL: (opcional) plantilla propia de imágenes, para un servidor de mapas autoalojado en el VPS,
@@ -25,7 +28,21 @@ export function leerEntorno(env = import.meta.env) {
     llaveMapTiler: (env?.VITE_MAPTILER_KEY || '').trim(),
     estilo: (env?.VITE_MAPTILER_STYLE || 'streets-v2').trim(),
     plantillaPropia: (env?.VITE_MAP_TILES_URL || '').trim(),
+    llaveGoogle: (env?.VITE_GOOGLE_MAPS_KEY || '').trim(),
+    idMapaGoogle: (env?.VITE_GOOGLE_MAP_ID || '').trim() || 'DEMO_MAP_ID',
   };
+}
+
+/** true si hay que usar Google Maps: proveedor 'google' elegido a propósito y llave presente (no cambia nada si falta alguno). */
+export function usarGoogleMaps(env) {
+  const e = leerEntorno(env);
+  return e.proveedor === 'google' && e.llaveGoogle !== '';
+}
+
+/** Llave y Map ID de Google (para el cargador del mapa). */
+export function configuracionGoogle(env) {
+  const e = leerEntorno(env);
+  return { llave: e.llaveGoogle, idMapa: e.idMapaGoogle };
 }
 
 /** Proveedor efectivo: 'custom' | 'maptiler' | 'osm'. */
@@ -33,7 +50,8 @@ export function proveedorActivo(env) {
   const e = leerEntorno(env);
   if (e.plantillaPropia) return 'custom';
   if (e.proveedor === 'osm') return 'osm';
-  if (e.llaveMapTiler && (e.proveedor === '' || e.proveedor === 'maptiler')) return 'maptiler';
+  // Con 'google' las pantallas que aún no migraron siguen usando MapTiler (o OSM si no hay llave).
+  if (e.llaveMapTiler && (e.proveedor === '' || e.proveedor === 'maptiler' || e.proveedor === 'google')) return 'maptiler';
   return 'osm';
 }
 
