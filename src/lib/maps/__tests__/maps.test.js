@@ -74,3 +74,18 @@ describe('mapa estático de un lugar', () => {
     expect(urlMapaEstatico(6.1, -75.3, {}, { VITE_MAPTILER_KEY: 'k', VITE_MAP_PROVIDER: 'osm' })).toBeNull();
   });
 });
+
+describe('Google Maps (opt-in)', () => {
+  it('solo se usa con proveedor «google» elegido y llave; sin eso nada cambia', async () => {
+    const { usarGoogleMaps, configuracionGoogle, proveedorActivo } = await import('../config');
+    expect(usarGoogleMaps({})).toBe(false);
+    expect(usarGoogleMaps({ VITE_GOOGLE_MAPS_KEY: 'k' })).toBe(false);
+    expect(usarGoogleMaps({ VITE_MAP_PROVIDER: 'google' })).toBe(false);
+    expect(usarGoogleMaps({ VITE_MAP_PROVIDER: 'google', VITE_GOOGLE_MAPS_KEY: 'k' })).toBe(true);
+    expect(configuracionGoogle({ VITE_GOOGLE_MAPS_KEY: 'k' })).toEqual({ llave: 'k', idMapa: 'DEMO_MAP_ID' });
+    expect(configuracionGoogle({ VITE_GOOGLE_MAPS_KEY: 'k', VITE_GOOGLE_MAP_ID: 'abc' }).idMapa).toBe('abc');
+    // las pantallas que aún no migraron conservan MapTiler/OSM
+    expect(proveedorActivo({ VITE_MAP_PROVIDER: 'google', VITE_MAPTILER_KEY: 'm' })).toBe('maptiler');
+    expect(proveedorActivo({ VITE_MAP_PROVIDER: 'google' })).toBe('osm');
+  });
+});

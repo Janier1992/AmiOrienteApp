@@ -13,9 +13,14 @@ describe('encabezados de seguridad (vercel.json)', () => {
     expect(encabezados).not.toHaveProperty('Content-Security-Policy-Report-Only');
   });
 
-  it('no permite scripts en línea, eval ni orígenes externos', () => {
-    expect(directiva('script-src')).toBe("script-src 'self'");
+  it('no permite scripts en línea ni eval; solo carga scripts propios y los de Google Maps', () => {
+    expect(directiva('script-src')).toBe("script-src 'self' https://maps.googleapis.com https://maps.gstatic.com");
     expect(csp).not.toMatch(/unsafe-eval/);
+    expect(csp).not.toMatch(/unsafe-inline.*script-src|script-src[^;]*unsafe-inline/);
+  });
+
+  it('los trabajadores solo pueden ser propios o blob: (los usa el mapa vectorial)', () => {
+    expect(directiva('worker-src')).toBe("worker-src 'self' blob:");
   });
 
   it('bloquea plugins, marcos externos y cambios de base o formularios', () => {
@@ -25,8 +30,11 @@ describe('encabezados de seguridad (vercel.json)', () => {
     expect(directiva('form-action')).toBe("form-action 'self'");
   });
 
-  it('solo se conecta a la propia app, Supabase y los geocodificadores (MapTiler y respaldo de pruebas)', () => {
+  it('solo se conecta a la propia app, Supabase, los mapas (MapTiler, Nominatim de respaldo) y Google Maps', () => {
     const origenes = directiva('connect-src').split(' ').slice(1);
-    expect(origenes).toEqual(["'self'", 'https://*.supabase.co', 'wss://*.supabase.co', 'https://nominatim.openstreetmap.org', 'https://api.maptiler.com']);
+    expect(origenes).toEqual([
+      "'self'", 'https://*.supabase.co', 'wss://*.supabase.co', 'https://nominatim.openstreetmap.org', 'https://api.maptiler.com',
+      'https://maps.googleapis.com', 'https://places.googleapis.com', 'https://routes.googleapis.com',
+    ]);
   });
 });

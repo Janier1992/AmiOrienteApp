@@ -18,7 +18,8 @@ No hay TypeScript: no existe revisión de tipos.
 |---|---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Proyecto de Supabase (la llave `anon` es pública por diseño; la de servicio **nunca** va en la app) | Sí |
 | `VITE_MAPTILER_KEY` | Mapas y búsqueda de direcciones (restringida al dominio en el panel de MapTiler). Sin ella usa OpenStreetMap (solo pruebas) | Recomendada |
-| `VITE_MAPTILER_STYLE`, `VITE_MAP_PROVIDER`, `VITE_MAP_TILES_URL` | Estilo del mapa, proveedor forzado, servidor de mapas propio | No |
+| `VITE_MAPTILER_STYLE`, `VITE_MAP_PROVIDER`, `VITE_MAP_TILES_URL` | Estilo del mapa, proveedor forzado (`maptiler`, `osm` o `google`), servidor de mapas propio | No |
+| `VITE_GOOGLE_MAPS_KEY`, `VITE_GOOGLE_MAP_ID` | Google Maps para el seguimiento del pedido (de pago por uso; ver `docs/MAPAS_GOOGLE.md`). Solo se usa con `VITE_MAP_PROVIDER=google` | No |
 | `VITE_LEGAL_NAME`, `VITE_LEGAL_NIT`, `VITE_LEGAL_ADDRESS`, `VITE_LEGAL_PHONE`, `VITE_LEGAL_EMAIL` | Datos de quien opera la plataforma (Términos, Privacidad, Contacto) | Sí, antes de comercializar |
 | `VITE_DEMO_MODE` | Datos de ejemplo para presentaciones. **Nunca en producción** | No |
 | `VITE_APP_VERSION` | La pone el compilador con el commit; la usa el registro de errores | Automática |
