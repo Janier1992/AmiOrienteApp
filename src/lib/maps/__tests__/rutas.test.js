@@ -45,11 +45,11 @@ describe('debeRecalcularRuta (cada cálculo se cobra)', () => {
   it('si cambia el destino, sí (aunque sea pronto)', () => {
     expect(debeRecalcularRuta({ ultimo, origen: A, destino: [6.2, -75.3], ahora: 1000 })).toBe(true);
   });
-  it('antes de 30 s no, aunque se haya movido', () => {
-    expect(debeRecalcularRuta({ ultimo, origen: [6.18, -75.34], destino: B, ahora: 10000 })).toBe(false);
+  it('antes de 60 s no, aunque se haya movido', () => {
+    expect(debeRecalcularRuta({ ultimo, origen: [6.18, -75.34], destino: B, ahora: 30000 })).toBe(false);
   });
-  it('pasados 30 s: solo si se movió 100 m o más', () => {
-    expect(debeRecalcularRuta({ ultimo, origen: [6.1701, -75.34], destino: B, ahora: 31000 })).toBe(false); // ~11 m
-    expect(debeRecalcularRuta({ ultimo, origen: [6.172, -75.34], destino: B, ahora: 31000 })).toBe(true); // ~220 m
+  it('pasados 60 s: solo si se movió 200 m o más', () => {
+    expect(debeRecalcularRuta({ ultimo, origen: [6.171, -75.34], destino: B, ahora: 61000 })).toBe(false); // ~110 m
+    expect(debeRecalcularRuta({ ultimo, origen: [6.172, -75.34], destino: B, ahora: 61000 })).toBe(true); // ~220 m
   });
 });

@@ -19,7 +19,7 @@ tráfico). Las demás pantallas con mapa (domiciliario, selector de ubicación, 
 
 ## Qué consume y cómo se limita el costo
 - Cada vez que el cliente abre un pedido «En curso» con el mapa, se cuenta una carga del mapa.
-- La ruta por calles (Routes) se recalcula solo si cambió el destino, o pasaron 30 s **y** el domiciliario se movió 100 m o más (`src/lib/maps/recalculoDeRuta.js`).
+- La ruta por calles (Routes) se recalcula solo si cambió el destino, o pasaron 60 s **y** el domiciliario se movió 200 m o más (`src/lib/maps/recalculoDeRuta.js`).
 - Sin ruta (falla, cuota agotada), la pantalla muestra una línea recta punteada y el tiempo aproximado.
 
 ## Seguridad
